@@ -35,41 +35,41 @@
               <el-collapse>
                 <el-collapse-item title="高级筛选" name="search">
                   <el-form :inline="true" :model="searchModel" label-width="90px" class="search-form">
-                    <el-row :gutter="16">
+                    <el-row :gutter="20">
                       <el-col :span="8">
                         <el-form-item label="成果名称" class="form-item">
-                          <el-input v-model="searchModel.resultsName" placeholder="请输入成果名称" clearable size="small" />
+                          <el-input v-model="searchModel.resultsName" placeholder="请输入成果名称" clearable size="small" style="width: 100%;" />
                         </el-form-item>
                       </el-col>
                       <el-col :span="8">
                         <el-form-item label="所属学校" class="form-item">
-                          <el-select v-model="searchModel.resultsSchoolId" placeholder="请选择学校" filterable clearable size="small">
+                          <el-select v-model="searchModel.resultsSchoolId" placeholder="请选择学校" filterable clearable size="small" style="width: 100%;">
                             <el-option v-for="item in schoolList" :key="item.schoolId" :label="item.schoolName" :value="item.schoolId" />
                           </el-select>
                         </el-form-item>
                       </el-col>
                       <el-col :span="8">
                         <el-form-item label="负责人" class="form-item">
-                          <el-input v-model="searchModel.resultsChargeName" placeholder="请输入负责人" clearable size="small" />
+                          <el-input v-model="searchModel.resultsChargeName" placeholder="请输入负责人" clearable size="small" style="width: 100%;" />
                         </el-form-item>
                       </el-col>
                     </el-row>
-                    <el-row :gutter="16">
+                    <el-row :gutter="20">
                       <el-col :span="8">
                         <el-form-item label="成果学科" class="form-item">
-                          <el-input v-model="searchModel.resultsSubject" placeholder="请输入学科" clearable size="small" />
+                          <el-input v-model="searchModel.resultsSubject" placeholder="请输入学科" clearable size="small" style="width: 100%;" />
                         </el-form-item>
                       </el-col>
                       <el-col :span="8">
                         <el-form-item label="成果类别" class="form-item">
-                          <el-select v-model="searchModel.typeId" placeholder="请选择类别" filterable clearable size="small">
+                          <el-select v-model="searchModel.typeId" placeholder="请选择类别" filterable clearable size="small" style="width: 100%;">
                             <el-option v-for="item in resultsTypeList" :key="item.resultsTypeId" :label="item.resultsTypeDesc" :value="item.resultsTypeId" />
                           </el-select>
                         </el-form-item>
                       </el-col>
                       <el-col :span="8">
                         <el-form-item label="审核状态" class="form-item">
-                          <el-select v-model="searchModel.resultsStatusId" placeholder="请选择状态" filterable clearable size="small">
+                          <el-select v-model="searchModel.resultsStatusId" placeholder="请选择状态" filterable clearable size="small" style="width: 100%;">
                             <el-option v-for="item in statusList" :key="item.statusId" :label="item.statusDesc" :value="item.statusId" />
                           </el-select>
                         </el-form-item>
@@ -221,27 +221,60 @@
           </template>
           <div class="tab-content">
             <div class="search-section">
-              <el-card class="query-card">
-                <el-form :inline="true" :model="queryModel" class="query-form">
-                  <el-form-item label="成果名称">
-                    <el-input v-model="queryModel.resultsName" placeholder="请输入成果名称" clearable size="small" />
-                  </el-form-item>
-                  <el-form-item label="所属学校">
-                    <el-select v-model="queryModel.resultsSchoolId" placeholder="请选择学校" filterable clearable size="small">
-                      <el-option v-for="item in schoolList" :key="item.schoolId" :label="item.schoolName" :value="item.schoolId" />
-                    </el-select>
-                  </el-form-item>
-                  <el-form-item label="成果状态">
-                    <el-select v-model="queryModel.resultsStatusId" placeholder="请选择状态" filterable clearable size="small">
-                      <el-option v-for="item in statusList" :key="item.statusId" :label="item.statusDesc" :value="item.statusId" />
-                    </el-select>
-                  </el-form-item>
-                  <el-form-item>
-                    <el-button type="primary" icon="el-icon-search" size="small" @click="handleQuery">查询</el-button>
-                    <el-button icon="el-icon-refresh" size="small" @click="handleQueryReset">重置</el-button>
-                  </el-form-item>
-                </el-form>
-              </el-card>
+              <el-collapse>
+                <el-collapse-item title="高级筛选" name="query-search">
+                  <el-form :inline="true" :model="queryModel" label-width="90px" class="search-form">
+                    <el-row :gutter="20">
+                      <el-col :span="8">
+                        <el-form-item label="成果名称" class="form-item">
+                          <el-input v-model="queryModel.resultsName" placeholder="请输入成果名称" clearable size="small" style="width: 100%;" />
+                        </el-form-item>
+                      </el-col>
+                      <el-col :span="8">
+                        <el-form-item label="所属学校" class="form-item">
+                          <el-select v-model="queryModel.resultsSchoolId" placeholder="请选择学校" filterable clearable size="small" style="width: 100%;">
+                            <el-option v-for="item in schoolList" :key="item.schoolId" :label="item.schoolName" :value="item.schoolId" />
+                          </el-select>
+                        </el-form-item>
+                      </el-col>
+                      <el-col :span="8">
+                        <el-form-item label="成果状态" class="form-item">
+                          <el-select v-model="queryModel.resultsStatusId" placeholder="请选择状态" filterable clearable size="small" style="width: 100%;">
+                            <el-option v-for="item in statusList" :key="item.statusId" :label="item.statusDesc" :value="item.statusId" />
+                          </el-select>
+                        </el-form-item>
+                      </el-col>
+                    </el-row>
+                    <el-row :gutter="20">
+                      <el-col :span="8">
+                        <el-form-item label="成果学科" class="form-item">
+                          <el-input v-model="queryModel.resultsSubject" placeholder="请输入学科" clearable size="small" style="width: 100%;" />
+                        </el-form-item>
+                      </el-col>
+                      <el-col :span="8">
+                        <el-form-item label="成果类别" class="form-item">
+                          <el-select v-model="queryModel.typeId" placeholder="请选择类别" filterable clearable size="small" style="width: 100%;">
+                            <el-option v-for="item in resultsTypeList" :key="item.resultsTypeId" :label="item.resultsTypeDesc" :value="item.resultsTypeId" />
+                          </el-select>
+                        </el-form-item>
+                      </el-col>
+                      <el-col :span="8">
+                        <el-form-item label="负责人" class="form-item">
+                          <el-input v-model="queryModel.resultsChargeName" placeholder="请输入负责人" clearable size="small" style="width: 100%;" />
+                        </el-form-item>
+                      </el-col>
+                    </el-row>
+                    <el-row :gutter="16">
+                      <el-col :span="24" class="button-group">
+                        <el-form-item class="form-item">
+                          <el-button type="primary" icon="el-icon-search" size="small" style="margin-right: 20px; padding: 10px 20px;" @click="handleQuery">查询</el-button>
+                          <el-button icon="el-icon-refresh" size="small" style="padding: 10px 20px;" @click="handleQueryReset">重置</el-button>
+                        </el-form-item>
+                      </el-col>
+                    </el-row>
+                  </el-form>
+                </el-collapse-item>
+              </el-collapse>
             </div>
             <div class="table-section">
               <el-table :data="queryResultsList" stripe border v-loading="queryLoading" :header-cell-style="tableHeaderStyle">
