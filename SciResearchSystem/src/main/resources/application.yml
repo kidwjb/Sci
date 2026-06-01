@@ -1,0 +1,37 @@
+server:
+#  ip: 121.41.43.164
+  ip: localhost
+  port: 9999
+
+spring:
+  datasource:
+    username: root
+    password: liao2004
+    url: jdbc:mysql://localhost:3306/sys_db?autoReconnect=true&useUnicode=true&characterEncoding=utf8&serverTimezone=GMT%2B8
+  redis:
+    port:6379
+    host:localhost
+    password:123456
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+logging:
+  level:
+    com.xh: debug
+
+#设置逻辑删除
+mybatis-plus:
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-not-delete-value: 0
+      logic-delete-value: 1
+      id-type: auto
+  configuration:
+    map-underscore-to-camel-case: true
+
+files:
+  upload:
+    path: E:/Github/SciResearchSystem-main/SciResearchSystem-main/SciResearchSystem/files/
