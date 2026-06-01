@@ -1,6 +1,28 @@
 <template>
-  <div>
-    <el-card>
+  <div class="approval-manage-container">
+    <div class="page-header">
+      <div class="header-left">
+        <i class="el-icon-s-check"></i>
+        <h2>审核管理</h2>
+        <span class="header-subtitle">上级科研管理部门</span>
+      </div>
+      <div class="header-stats">
+        <div class="stat-item stat-pending">
+          <span class="stat-value">{{ projectTotal }}</span>
+          <span class="stat-label">待审批</span>
+        </div>
+        <div class="stat-item stat-pass">
+          <span class="stat-value">{{ conclusionTotal }}</span>
+          <span class="stat-label">待结题</span>
+        </div>
+        <div class="stat-item stat-reject">
+          <span class="stat-value">{{ extensionTotal }}</span>
+          <span class="stat-label">待延期</span>
+        </div>
+      </div>
+    </div>
+
+    <el-card class="main-card">
       <el-tabs v-model="activeTab" type="border-card">
         <!-- 立项审批 -->
         <el-tab-pane label="立项审批" name="projectAudit">
@@ -19,19 +41,19 @@
             </el-row>
           </el-card>
           <el-card>
-            <el-table :data="projectList" stripe>
-              <el-table-column label="序号" width="60">
+            <el-table :data="projectList" stripe border v-loading="loading" :header-cell-style="tableHeaderStyle" :cell-style="tableCellStyle">
+              <el-table-column label="序号" width="60" align="center">
                 <template slot-scope="scope">{{ (projectSearch.pageNo - 1) * projectSearch.pageSize + scope.$index + 1 }}</template>
               </el-table-column>
-              <el-table-column prop="proName" label="项目名称" width="200" />
-              <el-table-column prop="userName" label="负责人" width="100" />
-              <el-table-column prop="schoolName" label="所属学校" width="150" />
-              <el-table-column prop="proSubject" label="学科" width="100" />
-              <el-table-column prop="statusName" label="状态" width="120">
+              <el-table-column prop="proName" label="项目名称" width="200" align="center" />
+              <el-table-column prop="userName" label="负责人" width="100" align="center" />
+              <el-table-column prop="schoolName" label="所属学校" width="150" align="center" />
+              <el-table-column prop="proSubject" label="学科" width="100" align="center" />
+              <el-table-column prop="statusName" label="状态" width="120" align="center">
                 <template slot-scope="scope"><el-tag>{{ scope.row.statusName }}</el-tag></template>
               </el-table-column>
-              <el-table-column prop="submitTime" label="提交时间" width="110" />
-              <el-table-column label="操作" width="200">
+              <el-table-column prop="submitTime" label="提交时间" width="110" align="center" />
+              <el-table-column label="操作" width="200" align="center" fixed="right">
                 <template slot-scope="scope">
                   <el-button type="text" @click="viewProjectDetail(scope.row)">查看</el-button>
                   <el-button type="text" style="color: #67C23A;" @click="passProject(scope.row)">通过</el-button>
@@ -45,6 +67,7 @@
               :page-size="projectSearch.pageSize"
               layout="total, sizes, prev, pager, next"
               :total="projectTotal"
+              class="pagination"
               @size-change="handleProjectSizeChange"
               @current-change="handleProjectCurrentChange"
             />
@@ -66,20 +89,20 @@
             </el-row>
           </el-card>
           <el-card>
-            <el-table :data="conclusionList" stripe>
-              <el-table-column label="序号" width="60">
+            <el-table :data="conclusionList" stripe border :header-cell-style="tableHeaderStyle" :cell-style="tableCellStyle">
+              <el-table-column label="序号" width="60" align="center">
                 <template slot-scope="scope">{{ (conclusionSearch.pageNo - 1) * conclusionSearch.pageSize + scope.$index + 1 }}</template>
               </el-table-column>
-              <el-table-column prop="proName" label="项目名称" width="200" />
-              <el-table-column prop="schoolName" label="所属学校" width="150" />
-              <el-table-column prop="conclusionStatus" label="结项状态" width="100">
+              <el-table-column prop="proName" label="项目名称" width="200" align="center" />
+              <el-table-column prop="schoolName" label="所属学校" width="150" align="center" />
+              <el-table-column prop="conclusionStatus" label="结项状态" width="100" align="center">
                 <template slot-scope="scope">
                   <el-tag :type="scope.row.conclusionStatus === '已结项' ? 'success' : 'info'">{{ scope.row.conclusionStatus }}</el-tag>
                 </template>
               </el-table-column>
-              <el-table-column prop="conclusionDate" label="结项日期" width="120" />
-              <el-table-column prop="conclusionOpinion" label="结项意见" show-overflow-tooltip />
-              <el-table-column label="操作" width="180">
+              <el-table-column prop="conclusionDate" label="结项日期" width="120" align="center" />
+              <el-table-column prop="conclusionOpinion" label="结项意见" show-overflow-tooltip align="center" />
+              <el-table-column label="操作" width="180" align="center" fixed="right">
                 <template slot-scope="scope">
                   <el-button type="text" @click="viewConclusionDetail(scope.row)">查看</el-button>
                   <el-button v-if="scope.row.conclusionStatus !== '已结项'" type="primary" size="small" @click="openOpinionDialog(scope.row)">添加意见</el-button>
@@ -93,6 +116,7 @@
               :page-size="conclusionSearch.pageSize"
               layout="total, sizes, prev, pager, next"
               :total="conclusionTotal"
+              class="pagination"
               @size-change="handleConclusionSizeChange"
               @current-change="handleConclusionCurrentChange"
             />
@@ -114,20 +138,20 @@
             </el-row>
           </el-card>
           <el-card>
-            <el-table :data="extensionList" stripe>
-              <el-table-column label="序号" width="60">
+            <el-table :data="extensionList" stripe border :header-cell-style="tableHeaderStyle" :cell-style="tableCellStyle">
+              <el-table-column label="序号" width="60" align="center">
                 <template slot-scope="scope">{{ (extensionSearch.pageNo - 1) * extensionSearch.pageSize + scope.$index + 1 }}</template>
               </el-table-column>
-              <el-table-column prop="proName" label="项目名称" width="180" />
-              <el-table-column prop="userName" label="申请人" width="100" />
-              <el-table-column prop="schoolName" label="所属学院" width="120" />
-              <el-table-column prop="originalEndDate" label="原结束日期" width="110" />
-              <el-table-column prop="newEndDate" label="申请延期至" width="110" />
-              <el-table-column prop="extensionReason" label="延期原因" width="150" show-overflow-tooltip />
-              <el-table-column prop="statusName" label="状态" width="120">
+              <el-table-column prop="proName" label="项目名称" width="180" align="center" />
+              <el-table-column prop="userName" label="申请人" width="100" align="center" />
+              <el-table-column prop="schoolName" label="所属学院" width="120" align="center" />
+              <el-table-column prop="originalEndDate" label="原结束日期" width="110" align="center" />
+              <el-table-column prop="newEndDate" label="申请延期至" width="110" align="center" />
+              <el-table-column prop="extensionReason" label="延期原因" width="150" show-overflow-tooltip align="center" />
+              <el-table-column prop="statusName" label="状态" width="120" align="center">
                 <template slot-scope="scope"><el-tag :type="getStatusType(scope.row.extensionStatusId)">{{ scope.row.statusName }}</el-tag></template>
               </el-table-column>
-              <el-table-column label="操作" width="150">
+              <el-table-column label="操作" width="150" align="center" fixed="right">
                 <template slot-scope="scope">
                   <el-button v-if="canSuperiorAudit(scope.row)" type="primary" size="small" @click="openAuditDialog(scope.row)">审核</el-button>
                   <el-button type="text" @click="viewExtensionDetail(scope.row)">查看</el-button>
@@ -140,6 +164,7 @@
               :page-size="extensionSearch.pageSize"
               layout="total, sizes, prev, pager, next"
               :total="extensionTotal"
+              class="pagination"
               @size-change="handleExtensionSizeChange"
               @current-change="handleExtensionCurrentChange"
             />
@@ -218,6 +243,7 @@ export default {
       activeTab: 'projectAudit',
       schoolList: [],
       statusList: [],
+      loading: false,
       projectDialogVisible: false,
       opinionDialogVisible: false,
       auditDialogVisible: false,
@@ -250,6 +276,12 @@ export default {
     this.getExtensionList()
   },
   methods: {
+    tableHeaderStyle({ row, column, rowIndex, columnIndex }) {
+      return 'text-align: center; background-color: #ecf5ff; color: #409EFF; font-weight: 500;'
+    },
+    tableCellStyle({ row, column, rowIndex, columnIndex }) {
+      return 'text-align: center;'
+    },
     getAllSchool() {
       schoolApi.getAllSchool().then(res => { this.schoolList = res.data })
     },
@@ -361,6 +393,125 @@ export default {
 </script>
 
 <style scoped>
+.approval-manage-container {
+  padding: 20px;
+  background: #e8f4fd;
+  min-height: calc(100vh - 84px);
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 20px 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.1);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-left i {
+  font-size: 28px;
+  color: #409eff;
+}
+
+.header-left h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: #1a5f7a;
+}
+
+.header-subtitle {
+  padding: 4px 12px;
+  background: #409eff;
+  border-radius: 20px;
+  font-size: 12px;
+  color: #fff;
+}
+
+.header-stats {
+  display: flex;
+  gap: 20px;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 20px;
+  border-radius: 8px;
+  min-width: 80px;
+  transition: transform 0.3s;
+  background: #87ceeb;
+}
+
+.stat-item:hover {
+  transform: translateY(-2px);
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.9);
+  margin-top: 4px;
+}
+
+.stat-pending { background: #b0c4de; }
+.stat-pass { background: #98d8c8; }
+.stat-reject { background: #ffb6b6; }
+
+.main-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.1);
+  overflow: hidden;
+}
+
+.main-card >>> .el-tabs__header {
+  background: #f0f9ff;
+  margin: 0;
+}
+
+.main-card >>> .el-tabs__item {
+  height: 50px;
+  line-height: 50px;
+  font-size: 14px;
+  transition: all 0.3s;
+}
+
+.main-card >>> .el-tabs__item:hover {
+  color: #409eff;
+}
+
+.main-card >>> .el-tabs__item.is-active {
+  color: #409eff;
+  font-weight: 600;
+}
+
+.main-card >>> .el-tabs__nav-wrap::after {
+  height: 0;
+}
+
+.main-card >>> .el-tabs__content {
+  padding: 0;
+}
+
+.pagination {
+  margin-top: 20px;
+  text-align: right;
+}
+
 .el-col { margin-bottom: 10px; }
 .el-input, .el-select { margin-right: 10px; width: 180px; }
 </style>

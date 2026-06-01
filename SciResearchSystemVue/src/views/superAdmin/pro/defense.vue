@@ -1,45 +1,70 @@
 <template>
   <div class="defense-container">
-    <el-card class="search-card">
-      <el-form :inline="true" :model="searchModel" class="search-form">
-        <el-form-item label="项目名称" style="margin-right: 35px;">
-          <el-input v-model="searchModel.proName" placeholder="请输入项目名称" clearable prefix-icon="el-icon-search" style="width: 260px;" />
-        </el-form-item>
-        <el-form-item label="学校" style="margin-right: 35px;">
-          <el-select v-model="searchModel.schoolId" placeholder="请选择学校" clearable filterable style="width: 260px;">
-            <el-option v-for="school in schoolList" :key="school.schoolId" :label="school.schoolName" :value="school.schoolId" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="答辩状态" style="margin-right: 35px;">
-          <el-select v-model="searchModel.defenseStatus" placeholder="请选择状态" clearable style="width: 260px;">
-            <el-option label="待发布" value="pending" />
-            <el-option label="已发布" value="published" />
-            <el-option label="已完成" value="completed" />
-          </el-select>
-        </el-form-item>
-      </el-form>
-      <el-form :inline="true" :model="searchModel" class="search-form" style="margin-top: 10px;">
-        <el-form-item label="答辩日期" style="margin-right: 35px;">
-          <el-date-picker v-model="searchModel.defenseDate" type="date" placeholder="选择日期" value-format="yyyy-MM-dd" clearable style="width: 260px;" />
-        </el-form-item>
-        <el-form-item style="width: 400px; margin-right: 40px;"></el-form-item>
-        <el-form-item>
-          <el-button type="primary" icon="el-icon-search" @click="getDefenseList">查询</el-button>
-          <el-button icon="el-icon-refresh" @click="resetSearch">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card class="table-card">
-      <div slot="header" class="table-header">
-        <span><i class="el-icon-data-analysis"></i> 答辩安排管理</span>
-        <div>
-          <el-button type="primary" icon="el-icon-plus"><span style="color: #fff;">发布答辩通知</span></el-button>
-          <el-button type="success" icon="el-icon-download"><span style="color: #fff;">导出数据</span></el-button>
-        </div>
+    <div class="page-header">
+      <div class="header-left">
+        <i class="el-icon-data-analysis"></i>
+        <h2>答辩管理</h2>
+        <span class="header-subtitle">上级科研管理部门</span>
       </div>
+    </div>
 
-      <el-table :data="defenseList" stripe border v-loading="loading">
+    <el-card class="main-card">
+      <div class="tab-content">
+        <div class="search-section">
+          <el-collapse>
+            <el-collapse-item title="高级筛选" name="search">
+              <el-form :inline="true" :model="searchModel" label-width="90px" class="search-form">
+                <el-row :gutter="20" style="margin-bottom: 5px;">
+                  <el-col :span="8">
+                    <el-form-item label="项目名称" class="form-item">
+                      <el-input v-model="searchModel.proName" placeholder="请输入项目名称" clearable size="small" style="width: 225px;" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="8">
+                    <el-form-item label="学校" class="form-item">
+                      <el-select v-model="searchModel.schoolId" placeholder="请选择学校" clearable filterable size="small" style="width: 225px;">
+                        <el-option v-for="school in schoolList" :key="school.schoolId" :label="school.schoolName" :value="school.schoolId" />
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="8">
+                    <el-form-item label="答辩状态" class="form-item">
+                      <el-select v-model="searchModel.defenseStatus" placeholder="请选择状态" clearable size="small" style="width: 225px;">
+                        <el-option label="待发布" value="pending" />
+                        <el-option label="已发布" value="published" />
+                        <el-option label="已完成" value="completed" />
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                  <el-col :span="8">
+                    <el-form-item label="答辩日期" class="form-item">
+                      <el-date-picker v-model="searchModel.defenseDate" type="date" placeholder="选择日期" value-format="yyyy-MM-dd" clearable size="small" style="width: 225px;" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="16" style="text-align: right; padding-right: 25px;">
+                    <el-form-item class="form-item" style="display: inline-block;">
+                      <el-button type="primary" icon="el-icon-search" size="small" style="margin-right: 30px; padding: 10px 20px;" @click="getDefenseList">查询</el-button>
+                      <el-button icon="el-icon-refresh" size="small" style="padding: 10px 20px;" @click="resetSearch">重置</el-button>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </el-form>
+            </el-collapse-item>
+          </el-collapse>
+        </div>
+
+        <div class="table-section">
+          <div class="table-toolbar">
+            <span class="table-title"><i class="el-icon-document"></i> 答辩安排列表</span>
+            <div class="toolbar-actions">
+              <el-button type="primary" icon="el-icon-plus" size="small" @click="openPublishDialog">发布答辩通知</el-button>
+              <el-button type="success" icon="el-icon-download" size="small" @click="exportDefenseList">导出数据</el-button>
+            </div>
+          </div>
+
+          <el-table :data="defenseList" stripe border v-loading="loading" :header-cell-style="tableHeaderStyle" :cell-style="tableCellStyle">
         <el-table-column type="index" label="序号" width="60" align="center" />
         <el-table-column prop="proName" label="项目名称" min-width="180" show-overflow-tooltip align="center" />
         <el-table-column prop="schoolName" label="所属学校" width="150" align="center" />
@@ -76,26 +101,27 @@
           </template>
         </el-table-column>
         <el-table-column label="操作" width="240" align="center" fixed="right">
-          <template slot-scope="scope">
-            <el-button type="text" size="small" icon="el-icon-view" @click="viewDetail(scope.row)"><span style="color: #fff;">查看</span></el-button>
-            <el-button type="text" size="small" icon="el-icon-edit" @click="editDefense(scope.row)"><span style="color: #fff;">编辑</span></el-button>
-            <el-button type="text" size="small" icon="el-icon-document-checked" @click="openResultDialog(scope.row)"><span style="color: #fff;">录入结果</span></el-button>
-            <el-button type="text" size="small" icon="el-icon-message" @click="sendNotification(scope.row)"><span style="color: #fff;">通知</span></el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <el-pagination
-        :current-page="searchModel.pageNo"
-        :page-sizes="[5, 10, 20, 50]"
-        :page-size="searchModel.pageSize"
-        layout="total, sizes, prev, pager, next, jumper"
-        :total="total"
-        class="pagination"
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-      />
-    </el-card>
+                <template slot-scope="scope">
+                  <el-button type="text" size="small" icon="el-icon-view" @click="viewDetail(scope.row)">查看</el-button>
+                  <el-button type="text" size="small" icon="el-icon-edit" @click="editDefense(scope.row)">编辑</el-button>
+                  <el-button type="text" size="small" icon="el-icon-document-checked" @click="openResultDialog(scope.row)">录入结果</el-button>
+                  <el-button type="text" size="small" icon="el-icon-message" @click="sendNotification(scope.row)">通知</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <el-pagination
+              :current-page="searchModel.pageNo"
+              :page-sizes="[5, 10, 20, 50]"
+              :page-size="searchModel.pageSize"
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="total"
+              class="pagination"
+              @size-change="handleSizeChange"
+              @current-change="handleCurrentChange"
+            />
+          </div>
+        </div>
+      </el-card>
 
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="700px" :close-on-click-modal="false" class="defense-dialog">
       <el-form ref="defenseFormRef" :model="defenseForm" :rules="defenseRules" label-width="110px">
@@ -282,6 +308,12 @@ export default {
     this.getProjectList()
   },
   methods: {
+    tableHeaderStyle({ row, column, rowIndex, columnIndex }) {
+      return 'text-align: center; background-color: #ecf5ff; color: #409EFF; font-weight: 500;'
+    },
+    tableCellStyle({ row, column, rowIndex, columnIndex }) {
+      return 'text-align: center;'
+    },
     getDefenseList() {
       this.loading = true
       defenseApi.getDefenseList(this.searchModel).then(res => {
@@ -405,46 +437,123 @@ export default {
 <style scoped>
 .defense-container {
   padding: 20px;
-  background-color: #f5f7fa;
+  background: #e8f4fd;
   min-height: calc(100vh - 84px);
 }
 
-.search-card {
-  margin-bottom: 16px;
-  border-radius: 8px;
-}
-.search-row {
-  margin-bottom: 15px;
+.page-header {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
+  margin-bottom: 20px;
+  padding: 20px 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.1);
 }
-.search-row:last-child {
-  margin-bottom: 0;
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
-.search-label {
-  display: inline-block;
-  width: 70px;
-  text-align: right;
-  margin-right: 10px;
-  color: #606266;
-  font-size: 14px;
+
+.header-left i {
+  font-size: 28px;
+  color: #409eff;
 }
-.search-row /deep/ .el-select,
-.search-row /deep/ .el-date-editor {
-  width: calc(100% - 80px);
+
+.header-left h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: #1a5f7a;
 }
-.search-row /deep/ .el-input {
+
+.header-subtitle {
+  padding: 4px 12px;
+  background: #409eff;
+  border-radius: 20px;
+  font-size: 12px;
+  color: #fff;
+}
+
+.main-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.1);
+  overflow: hidden;
+}
+
+.tab-content {
+  padding: 15px;
+  background: #fff;
+}
+
+.search-section {
+  margin-bottom: 5px;
+}
+
+.search-form {
+  padding: 5px;
+}
+
+.search-form >>> .el-collapse-item__header {
+  font-size: 15px;
+  font-weight: 600;
+  color: #409eff;
+  padding-left: 5px;
+}
+
+.search-form >>> .el-collapse-item__wrap {
+  border-top: none;
+}
+
+.search-form >>> .el-collapse-item__content {
+  padding: 5px 5px 0 5px;
+}
+
+.form-item {
   width: 100%;
 }
+
 .button-group {
+  text-align: right;
+}
+
+.table-section {
+  margin-top: 20px;
+}
+
+.table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.table-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.table-title i {
+  margin-right: 8px;
+  color: #667eea;
+}
+
+.toolbar-actions {
   display: flex;
   gap: 10px;
 }
 
-.table-header { display: flex; justify-content: space-between; align-items: center; }
-.table-header span { font-size: 15px; font-weight: 600; color: #303133; }
-.table-header i { margin-right: 6px; color: #409eff; }
-.table-header div { display: flex; gap: 10px; }
-.pagination { margin-top: 15px; text-align: right; }
+.pagination {
+  margin-top: 20px;
+  text-align: right;
+}
+
+.text-muted { color: #909399; }
+
 .option-sub { color: #909399; font-size: 12px; margin-left: 10px; }
 .info-card { margin-bottom: 15px; }
 .card-header { font-size: 14px; font-weight: 600; }
@@ -456,7 +565,6 @@ export default {
 .result-label.fail { color: #f56c6c; }
 .result-label i { margin-right: 4px; }
 .score-hint { color: #909399; margin-left: 10px; font-size: 12px; }
-.text-muted { color: #909399; }
 .result-form { margin-top: 15px; }
 .detail-card { margin-bottom: 15px; }
 </style>
