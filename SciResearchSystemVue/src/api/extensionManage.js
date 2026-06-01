@@ -1,48 +1,35 @@
 import request from '@/utils/request'
 
 export default {
-  getSciExtensionList(searchModel) {
+  getExtensionList(searchModel) {
     return request({
-      url: '/extension/sciList',
+      url: '/extension/list',
       method: 'get',
       params: {
-        userId: searchModel.userId,
-        proName: searchModel.proName,
-        pageNo: searchModel.pageNo,
-        pageSize: searchModel.pageSize
+        proName: searchModel.proName || '',
+        userName: searchModel.userName || '',
+        statusId: searchModel.statusId || null,
+        pageNo: searchModel.pageNo || 1,
+        pageSize: searchModel.pageSize || 10
       }
     })
   },
-  getSchoolExtensionList(searchModel) {
+  getExtensionByProId(proId) {
     return request({
-      url: '/extension/schoolList',
-      method: 'get',
-      params: {
-        proName: searchModel.proName,
-        userName: searchModel.userName,
-        statusId: searchModel.statusId,
-        pageNo: searchModel.pageNo,
-        pageSize: searchModel.pageSize
-      }
+      url: `/extension/byPro/${proId}`,
+      method: 'get'
     })
   },
   addExtension(extension) {
     return request({
-      url: '/extension/add',
+      url: '/extension',
       method: 'post',
       data: extension
     })
   },
-  schoolAudit(extension) {
+  updateExtension(extension) {
     return request({
-      url: '/extension/schoolAudit',
-      method: 'put',
-      data: extension
-    })
-  },
-  superiorAudit(extension) {
-    return request({
-      url: '/extension/superiorAudit',
+      url: '/extension',
       method: 'put',
       data: extension
     })
@@ -53,10 +40,11 @@ export default {
       method: 'delete'
     })
   },
-  getExtensionById(extensionId) {
+  superiorAudit(auditForm) {
     return request({
-      url: `/extension/${extensionId}`,
-      method: 'get'
+      url: '/extension/superiorAudit',
+      method: 'post',
+      data: auditForm
     })
   }
 }

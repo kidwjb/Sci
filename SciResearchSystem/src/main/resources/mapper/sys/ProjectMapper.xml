@@ -3,26 +3,26 @@
 <mapper namespace="com.sys.mapper.ProjectMapper">
     <select id="getSchoolDescByProId" parameterType="Integer" resultType="String">
         SELECT b.school_desc
-        FROM `project` a, `school` b
-        WHERE a.pro_school_id = b.school_id
-        AND a.pro_id=#{proId}
+        FROM `project` a
+        INNER JOIN `school` b ON a.user_school_id = b.school_id
+        WHERE a.pro_id=#{proId}
     </select>
     <select id="getChargeNameByProId" parameterType="Integer" resultType="String">
         SELECT b.username
-        FROM `project` a, `user` b
-        WHERE a.pro_charge_id = b.user_id
-        AND a.pro_id=#{proId}
+        FROM `project` a
+        INNER JOIN `user` b ON a.user_id = b.user_id
+        WHERE a.pro_id=#{proId}
     </select>
     <select id="getResultsTypeDescByProId" parameterType="Integer" resultType="String">
         SELECT b.results_type_desc
-        FROM `project` a, `results_type` b
-        WHERE a.results_type_id = b.results_type_id
-        AND a.pro_id=#{proId}
+        FROM `project` a
+        INNER JOIN `results_type` b ON a.results_type_id = b.results_type_id
+        WHERE a.pro_id=#{proId}
     </select>
     <select id="getProStatusDescByProId" parameterType="Integer" resultType="String">
         SELECT b.status_desc
-        FROM `project` a, `status` b
-        WHERE a.pro_status_id = b.status_id
-        AND a.pro_id=#{proId}
+        FROM `project` a
+        INNER JOIN `status` b ON a.pro_status_id = b.status_id
+        WHERE a.pro_id=#{proId}
     </select>
 </mapper>

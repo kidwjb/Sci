@@ -7,7 +7,8 @@ export default {
       method: 'get',
       params: {
         proId: searchModel.proId,
-        conclusionType: searchModel.conclusionType,
+        proName: searchModel.proName,
+        conclusionStatus: searchModel.conclusionStatus,
         pageNo: searchModel.pageNo,
         pageSize: searchModel.pageSize
       }
@@ -19,7 +20,7 @@ export default {
       method: 'get'
     })
   },
-  addConclusion(opinion) {
+  addOpinion(opinion) {
     return request({
       url: '/conclusion/add',
       method: 'post',
@@ -43,6 +44,12 @@ export default {
     return request({
       url: `/conclusion/${opinionId}`,
       method: 'get'
+    })
+  },
+  finalizeProject(proId) {
+    return request({
+      url: `/conclusion/finalize/${proId}`,
+      method: 'put'
     })
   }
 }

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -205,5 +206,107 @@ public class ProjectController {
             pro.setStatusDesc(projectMapper.getProStatusDescByProId(pro.getProId()));
         }
         ExcelUtil.writeExcel("项目表",response, list, Project.class);
+    }
+
+    @ApiOperation("上级科研管理部门项目审批列表")
+    @GetMapping("/superiorAuditList")
+    public Result<Map<String, Object>> getSuperiorAuditList(
+            @RequestParam(value = "proName", required = false) String proName,
+            @RequestParam(value = "proSchoolId", required = false) Integer proSchoolId,
+            @RequestParam(value = "proStatusId", required = false) Integer proStatusId,
+            @RequestParam(value = "pageNo") Long pageNo,
+            @RequestParam(value = "pageSize") Long pageSize) {
+        LambdaQueryWrapper<Project> wrapper = new LambdaQueryWrapper<>();
+        wrapper.like(org.springframework.util.StringUtils.hasLength(proName), Project::getProName, proName);
+        wrapper.eq(proSchoolId != null, Project::getProSchoolId, proSchoolId);
+        wrapper.eq(proStatusId != null, Project::getProStatusId, proStatusId);
+        wrapper.in(Project::getProStatusId, 8, 9, 10);
+        wrapper.orderByDesc(Project::getSubmitTime);
+
+        Page<Project> page = new Page<>(pageNo, pageSize);
+        projectService.page(page, wrapper);
+
+        page.getRecords().forEach(index -> {
+            index.setSchoolDesc(projectMapper.getSchoolDescByProId(index.getProId()));
+            index.setProChargeName(projectMapper.getChargeNameByProId(index.getProId()));
+            index.setResultsTypeDesc(projectMapper.getResultsTypeDescByProId(index.getProId()));
+            index.setStatusDesc(projectMapper.getProStatusDescByProId(index.getProId()));
+        });
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("total", page.getTotal());
+        data.put("records", page.getRecords());
+        return Result.success(data);
+    }
+
+    @ApiOperation("通过项目立项（上级审批）")
+    @PutMapping("/pass/{id}")
+    public Result<?> passProject(@PathVariable("id") Integer proId) {
+        Project project = projectService.getProById(proId);
+        if (project != null) {
+            project.setProStatusId(9);
+            projectService.updatePro(project);
+        }
+        return Result.success("立项成功");
+    }
+
+    @ApiOperation("驳回项目（上级审批）")
+    @PutMapping("/reject/{id}")
+    public Result<?> rejectProject(@PathVariable("id") Integer proId,
+                                   @RequestParam(value = "reason", required = false) String reason) {
+        Project project = projectService.getProById(proId);
+        if (project != null) {
+            project.setProStatusId(10);
+            projectService.updatePro(project);
+        }
+        return Result.success("驳回成功");
+    }
+
+    @ApiOperation("获取延期申请列表")
+    @GetMapping("/extensionList")
+    public Result<Map<String, Object>> getExtensionList(
+            @RequestParam(value = "proName", required = false) String proName,
+            @RequestParam(value = "userName", required = false) String userName,
+            @RequestParam(value = "statusId", required = false) Integer statusId,
+            @RequestParam(value = "pageNo") Long pageNo,
+            @RequestParam(value = "pageSize") Long pageSize) {
+        LambdaQueryWrapper<Project> wrapper = new LambdaQueryWrapper<>();
+        wrapper.like(StringUtils.hasLength(proName), Project::getProName, proName);
+        wrapper.eq(StringUtils.hasLength(String.valueOf(statusId)), Project::getProStatusId, statusId);
+        wrapper.in(Project::getProStatusId, 24, 25, 26, 27);
+        wrapper.orderByDesc(Project::getUpdateTime);
+
+        Page<Project> page = new Page<>(pageNo, pageSize);
+        projectService.page(page, wrapper);
+
+        page.getRecords().forEach(index -> {
+            index.setSchoolDesc(projectMapper.getSchoolDescByProId(index.getProId()));
+            index.setProChargeName(projectMapper.getChargeNameByProId(index.getProId()));
+            index.setResultsTypeDesc(projectMapper.getResultsTypeDescByProId(index.getProId()));
+            index.setStatusDesc(projectMapper.getProStatusDescByProId(index.getProId()));
+        });
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("total", page.getTotal());
+        data.put("records", page.getRecords());
+        return Result.success(data);
+    }
+
+    @ApiOperation("上级审核延期申请")
+    @PostMapping("/superiorAudit")
+    public Result<?> superiorAudit(@RequestBody Map<String, Object> auditForm) {
+        Integer proId = (Integer) auditForm.get("proId");
+        Integer extensionStatusId = (Integer) auditForm.get("extensionStatusId");
+
+        Project project = projectService.getProById(proId);
+        if (project != null) {
+            if (extensionStatusId == 26) {
+                project.setProStatusId(26);
+            } else if (extensionStatusId == 27) {
+                project.setProStatusId(27);
+            }
+            projectService.updatePro(project);
+        }
+        return Result.success("审核成功");
     }
 }

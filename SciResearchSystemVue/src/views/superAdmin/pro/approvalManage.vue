@@ -30,7 +30,7 @@
             <el-row>
               <el-col :span="20">
                 <el-input v-model="projectSearch.proName" placeholder="项目名" clearable />
-                <el-select v-model="projectSearch.proSchoolId" placeholder="所属学校" filterable clearable>
+                <el-select v-model="projectSearch.proSchoolId" placeholder="所属学院" filterable clearable>
                   <el-option v-for="item in schoolList" :key="item.schoolId" :label="item.schoolName" :value="item.schoolId" />
                 </el-select>
                 <el-select v-model="projectSearch.proStatusId" placeholder="项目状态" filterable clearable>
@@ -94,7 +94,7 @@
                 <template slot-scope="scope">{{ (conclusionSearch.pageNo - 1) * conclusionSearch.pageSize + scope.$index + 1 }}</template>
               </el-table-column>
               <el-table-column prop="proName" label="项目名称" width="200" align="center" />
-              <el-table-column prop="schoolName" label="所属学校" width="150" align="center" />
+              <el-table-column prop="schoolName" label="所属学院" width="150" align="center" />
               <el-table-column prop="conclusionStatus" label="结项状态" width="100" align="center">
                 <template slot-scope="scope">
                   <el-tag :type="scope.row.conclusionStatus === '已结项' ? 'success' : 'info'">{{ scope.row.conclusionStatus }}</el-tag>
@@ -105,8 +105,8 @@
               <el-table-column label="操作" width="180" align="center" fixed="right">
                 <template slot-scope="scope">
                   <el-button type="text" @click="viewConclusionDetail(scope.row)">查看</el-button>
-                  <el-button v-if="scope.row.conclusionStatus !== '已结项'" type="primary" size="small" @click="openOpinionDialog(scope.row)">添加意见</el-button>
-                  <el-button v-if="scope.row.conclusionStatus !== '已结项'" type="success" size="small" @click="finalizeProject(scope.row)">正式结题</el-button>
+                  <el-button v-if="scope.row.conclusionStatus !== '已结项'" type="text" style="color: #409EFF;" @click="openOpinionDialog(scope.row)">意见</el-button>
+                  <el-button v-if="scope.row.conclusionStatus !== '已结项'" type="text" style="color: #67C23A;" @click="finalizeProject(scope.row)">结题</el-button>
                 </template>
               </el-table-column>
             </el-table>
@@ -173,9 +173,452 @@
       </el-tabs>
     </el-card>
 
-    <!-- 项目详情弹窗 -->
-    <el-dialog :title="dialogTitle" :visible.sync="projectDialogVisible" width="70%" top="5vh">
-      <project-detail v-if="projectDialogVisible" :project-id="currentProjectId" />
+    <!-- 立项详情弹窗 -->
+    <el-dialog
+      :title="'项目详情 - ' + projectDetail.proName"
+      :visible.sync="projectDialogVisible"
+      width="900px"
+      :close-on-click-modal="false"
+      class="detail-dialog project-detail-dialog"
+    >
+      <el-tabs v-model="activeDetailTab" type="border-card">
+        <!-- 立项申请信息 -->
+        <el-tab-pane label="立项申请" name="basic">
+          <div class="detail-header">
+            <el-tag type="primary" size="medium">
+              <i class="el-icon-document"></i> 立项审批阶段
+            </el-tag>
+            <span class="detail-tip">项目正在申请立项，请审核项目信息</span>
+          </div>
+
+          <div class="basic-info-container">
+            <el-card class="info-card core-card" shadow="hover">
+              <div slot="header" class="card-header-custom">
+                <i class="el-icon-collection"></i>
+                <span>项目基本信息</span>
+              </div>
+              <div class="info-item full-width">
+                <div class="info-label"><i class="el-icon-document"></i>项目名称</div>
+                <div class="info-value pro-name-value">{{ projectDetail.proName || '暂无' }}</div>
+              </div>
+              <div class="info-grid">
+                <div class="info-item">
+                  <div class="info-label"><i class="el-icon-user"></i>项目负责人</div>
+                  <div class="info-value">
+                    <el-tag size="small" type="primary">{{ projectDetail.proChargeName || '未指定' }}</el-tag>
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label"><i class="el-icon-office-building"></i>所属单位</div>
+                  <div class="info-value">{{ projectDetail.schoolDesc || projectDetail.schoolName || '未指定' }}</div>
+                </div>
+              </div>
+              <div class="info-grid">
+                <div class="info-item">
+                  <div class="info-label"><i class="el-icon-notebook-2"></i>项目学科</div>
+                  <div class="info-value">{{ projectDetail.proSubject || '未指定' }}</div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label"><i class="el-icon-postcard"></i>成果类别</div>
+                  <div class="info-value">{{ projectDetail.resultsTypeDesc || '未指定' }}</div>
+                </div>
+              </div>
+              <div class="info-grid">
+                <div class="info-item">
+                  <div class="info-label"><i class="el-icon-data-line"></i>项目层次</div>
+                  <div class="info-value">{{ projectDetail.proLevel || '未指定' }}</div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label"><i class="el-icon-folder-opened"></i>项目类别</div>
+                  <div class="info-value">{{ projectDetail.proCategory || '未指定' }}</div>
+                </div>
+              </div>
+            </el-card>
+
+            <el-card class="info-card budget-card" shadow="hover">
+              <div slot="header" class="card-header-custom">
+                <i class="el-icon-coin"></i>
+                <span>项目预算</span>
+              </div>
+              <div class="budget-display">
+                <div class="budget-item">
+                  <div class="budget-label">申请预算</div>
+                  <div class="budget-value primary">¥ {{ formatDetailBudget(projectDetail.budget) }}</div>
+                </div>
+              </div>
+            </el-card>
+
+            <el-card class="info-card timeline-card" shadow="hover">
+              <div slot="header" class="card-header-custom">
+                <i class="el-icon-time"></i>
+                <span>项目周期</span>
+              </div>
+              <el-timeline>
+                <el-timeline-item :timestamp="formatDetailDate(projectDetail.startDate)" placement="top" type="primary" icon="el-icon-date">
+                  <el-card shadow="never" class="timeline-card-item">
+                    <h4>预计开始</h4>
+                    <p>{{ formatDetailDate(projectDetail.startDate) }}</p>
+                  </el-card>
+                </el-timeline-item>
+                <el-timeline-item :timestamp="formatDetailDate(projectDetail.endDate)" placement="top" type="warning" icon="el-icon-finished">
+                  <el-card shadow="never" class="timeline-card-item">
+                    <h4>预计结束</h4>
+                    <p>{{ formatDetailDate(projectDetail.endDate) }}</p>
+                  </el-card>
+                </el-timeline-item>
+              </el-timeline>
+            </el-card>
+          </div>
+        </el-tab-pane>
+
+        <!-- 立项方案 -->
+        <el-tab-pane label="项目方案" name="detail">
+          <div class="detail-section">
+            <h4><i class="el-icon-aim"></i> 立项目的与意义</h4>
+            <el-input type="textarea" v-model="projectDetail.purpose" :rows="4" readonly placeholder="暂无立项目的信息" />
+          </div>
+          <div class="detail-section">
+            <h4><i class="el-icon-document"></i> 预期成果</h4>
+            <el-input type="textarea" v-model="projectDetail.expectedResult" :rows="4" readonly placeholder="暂无预期成果信息" />
+          </div>
+          <div class="detail-section">
+            <h4><i class="el-icon-data-analysis"></i> 研究方案</h4>
+            <el-input type="textarea" v-model="projectDetail.schemeAnalysis" :rows="5" readonly placeholder="暂无研究方案信息" />
+          </div>
+        </el-tab-pane>
+
+        <!-- 立项材料 -->
+        <el-tab-pane label="申报材料" name="files">
+          <div class="file-section">
+            <el-card class="file-card">
+              <div slot="header" class="file-card-header">
+                <span><i class="el-icon-paperclip"></i> 项目申报书</span>
+              </div>
+              <div v-if="projectDetail.proProposalUrl" class="file-item">
+                <i class="el-icon-document file-icon"></i>
+                <span class="file-name">{{ getDetailFileName(projectDetail.proProposalUrl) }}</span>
+                <el-button type="primary" size="small" icon="el-icon-view" @click="previewDetailFile(projectDetail.proProposalUrl)">预览</el-button>
+                <el-button type="success" size="small" icon="el-icon-download" @click="downloadDetailFile(projectDetail.proProposalUrl)">下载</el-button>
+              </div>
+              <el-empty v-else description="暂无申报书" :image-size="80"></el-empty>
+            </el-card>
+          </div>
+        </el-tab-pane>
+
+        <!-- 立项审核历史 -->
+        <el-tab-pane label="审核历史" name="history">
+          <el-timeline v-if="auditHistory.length > 0">
+            <el-timeline-item v-for="(item, index) in auditHistory" :key="index" :timestamp="formatDetailDateTime(item.auditTime)" :type="getDetailAuditType(item.auditType)" :hollow="true">
+              <el-card shadow="never" class="audit-card">
+                <h5>{{ getDetailAuditTitle(item.auditType) }}</h5>
+                <p class="audit-info"><i class="el-icon-user"></i>审核人：{{ item.auditorName || '系统' }}</p>
+                <p class="audit-info"><i class="el-icon-chat-line-round"></i>审核意见：{{ item.auditOpinion || '无' }}</p>
+              </el-card>
+            </el-timeline-item>
+          </el-timeline>
+          <el-empty v-else description="暂无审核记录" :image-size="100"></el-empty>
+        </el-tab-pane>
+      </el-tabs>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="projectDialogVisible = false">关 闭</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 结题详情弹窗 -->
+    <el-dialog
+      :title="'结题详情 - ' + conclusionDetail.proName"
+      :visible.sync="conclusionDialogVisible"
+      width="900px"
+      :close-on-click-modal="false"
+      class="detail-dialog conclusion-detail-dialog"
+    >
+      <el-tabs v-model="activeConclusionTab" type="border-card">
+        <!-- 结题信息 -->
+        <el-tab-pane label="结题信息" name="conclusionInfo">
+          <div class="detail-header">
+            <el-tag :type="getConclusionTagType(conclusionDetail.conclusionStatus)" size="medium">
+              <i :class="getConclusionIcon(conclusionDetail.conclusionStatus)"></i>
+              {{ conclusionDetail.conclusionStatus || '待结题' }}
+            </el-tag>
+            <span class="detail-tip">项目结题审核阶段，请审核结题材料</span>
+          </div>
+
+          <div class="basic-info-container">
+            <el-card class="info-card core-card" shadow="hover">
+              <div slot="header" class="card-header-custom">
+                <i class="el-icon-finished"></i>
+                <span>结题基本信息</span>
+              </div>
+              <div class="info-item full-width">
+                <div class="info-label"><i class="el-icon-document"></i>项目名称</div>
+                <div class="info-value pro-name-value">{{ conclusionDetail.proName || '暂无' }}</div>
+              </div>
+              <div class="info-grid">
+                <div class="info-item">
+                  <div class="info-label"><i class="el-icon-user"></i>项目负责人</div>
+                  <div class="info-value">
+                    <el-tag size="small" type="primary">{{ conclusionDetail.proChargeName || '未指定' }}</el-tag>
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label"><i class="el-icon-office-building"></i>所属单位</div>
+                  <div class="info-value">{{ conclusionDetail.schoolDesc || conclusionDetail.schoolName || '未指定' }}</div>
+                </div>
+              </div>
+              <div class="info-grid">
+                <div class="info-item">
+                  <div class="info-label"><i class="el-icon-date"></i>结题日期</div>
+                  <div class="info-value highlight">{{ formatDetailDate(conclusionDetail.conclusionDate) }}</div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label"><i class="el-icon-s-flag"></i>结题状态</div>
+                  <div class="info-value">
+                    <el-tag :type="getConclusionTagType(conclusionDetail.conclusionStatus)" size="small">
+                      {{ conclusionDetail.conclusionStatus || '待结题' }}
+                    </el-tag>
+                  </div>
+                </div>
+              </div>
+            </el-card>
+
+            <el-card class="info-card budget-card" shadow="hover">
+              <div slot="header" class="card-header-custom">
+                <i class="el-icon-coin"></i>
+                <span>经费使用</span>
+              </div>
+              <div class="budget-display">
+                <div class="budget-item">
+                  <div class="budget-label">项目预算</div>
+                  <div class="budget-value primary">¥ {{ formatDetailBudget(conclusionDetail.budget) }}</div>
+                </div>
+                <div class="budget-divider"><i class="el-icon-right"></i></div>
+                <div class="budget-item">
+                  <div class="budget-label">实际使用</div>
+                  <div class="budget-value success">¥ {{ formatDetailBudget(conclusionDetail.actualFund) }}</div>
+                </div>
+              </div>
+              <el-progress
+                :percentage="getBudgetPercentage(conclusionDetail.budget, conclusionDetail.actualFund)"
+                :color="getBudgetColor(conclusionDetail.budget, conclusionDetail.actualFund)"
+                :stroke-width="10"
+              />
+            </el-card>
+
+            <el-card class="info-card opinion-card" shadow="hover">
+              <div slot="header" class="card-header-custom">
+                <i class="el-icon-chat-line-square"></i>
+                <span>结题意见</span>
+              </div>
+              <div class="opinion-item">
+                <div class="opinion-label">意见类型</div>
+                <div class="opinion-value">{{ conclusionDetail.conclusionType || '暂无' }}</div>
+              </div>
+              <div class="opinion-item">
+                <div class="opinion-label">结题结论</div>
+                <div class="opinion-value">
+                  <el-tag v-if="conclusionDetail.conclusionResult" :type="getConclusionResultType(conclusionDetail.conclusionResult)">
+                    {{ conclusionDetail.conclusionResult }}
+                  </el-tag>
+                  <span v-else>待评定</span>
+                </div>
+              </div>
+              <div class="opinion-item full-width">
+                <div class="opinion-label">详细意见</div>
+                <div class="opinion-content">{{ conclusionDetail.conclusionOpinion || '暂无详细意见' }}</div>
+              </div>
+            </el-card>
+          </div>
+        </el-tab-pane>
+
+        <!-- 结题材料 -->
+        <el-tab-pane label="结题材料" name="conclusionFiles">
+          <div class="file-section">
+            <el-card class="file-card">
+              <div slot="header" class="file-card-header">
+                <span><i class="el-icon-s-order"></i> 中期检查报告</span>
+              </div>
+              <div v-if="conclusionDetail.interInspectUrl" class="file-item">
+                <i class="el-icon-document file-icon"></i>
+                <span class="file-name">{{ getDetailFileName(conclusionDetail.interInspectUrl) }}</span>
+                <el-button type="primary" size="small" icon="el-icon-view" @click="previewDetailFile(conclusionDetail.interInspectUrl)">预览</el-button>
+                <el-button type="success" size="small" icon="el-icon-download" @click="downloadDetailFile(conclusionDetail.interInspectUrl)">下载</el-button>
+              </div>
+              <el-empty v-else description="暂无中期检查报告" :image-size="80"></el-empty>
+            </el-card>
+
+            <el-card class="file-card">
+              <div slot="header" class="file-card-header">
+                <span><i class="el-icon-finished"></i> 项目结项书</span>
+              </div>
+              <div v-if="conclusionDetail.proEndfileUrl" class="file-item">
+                <i class="el-icon-document file-icon"></i>
+                <span class="file-name">{{ getDetailFileName(conclusionDetail.proEndfileUrl) }}</span>
+                <el-button type="primary" size="small" icon="el-icon-view" @click="previewDetailFile(conclusionDetail.proEndfileUrl)">预览</el-button>
+                <el-button type="success" size="small" icon="el-icon-download" @click="downloadDetailFile(conclusionDetail.proEndfileUrl)">下载</el-button>
+              </div>
+              <el-empty v-else description="暂无结项书" :image-size="80"></el-empty>
+            </el-card>
+          </div>
+        </el-tab-pane>
+
+        <!-- 审核历史 -->
+        <el-tab-pane label="审核历史" name="conclusionHistory">
+          <el-timeline v-if="conclusionAuditHistory.length > 0">
+            <el-timeline-item v-for="(item, index) in conclusionAuditHistory" :key="index" :timestamp="formatDetailDateTime(item.auditTime)" :type="getDetailAuditType(item.auditType)" :hollow="true">
+              <el-card shadow="never" class="audit-card">
+                <h5>{{ getDetailAuditTitle(item.auditType) }}</h5>
+                <p class="audit-info"><i class="el-icon-user"></i>审核人：{{ item.auditorName || '系统' }}</p>
+                <p class="audit-info"><i class="el-icon-chat-line-round"></i>审核意见：{{ item.auditOpinion || '无' }}</p>
+              </el-card>
+            </el-timeline-item>
+          </el-timeline>
+          <el-empty v-else description="暂无审核记录" :image-size="100"></el-empty>
+        </el-tab-pane>
+      </el-tabs>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="conclusionDialogVisible = false">关 闭</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 延期详情弹窗 -->
+    <el-dialog
+      :title="'延期详情 - ' + extensionDetail.proName"
+      :visible.sync="extensionDialogVisible"
+      width="900px"
+      :close-on-click-modal="false"
+      class="detail-dialog extension-detail-dialog"
+    >
+      <el-tabs v-model="activeExtensionTab" type="border-card">
+        <!-- 延期申请信息 -->
+        <el-tab-pane label="延期申请" name="extensionInfo">
+          <div class="detail-header">
+            <el-tag :type="getExtensionTagType(extensionDetail.extensionStatusId)" size="medium">
+              <i :class="getExtensionIcon(extensionDetail.extensionStatusId)"></i>
+              {{ extensionDetail.statusName || '待审核' }}
+            </el-tag>
+            <span class="detail-tip">项目延期申请，请审核延期理由</span>
+          </div>
+
+          <div class="basic-info-container">
+            <el-card class="info-card core-card" shadow="hover">
+              <div slot="header" class="card-header-custom">
+                <i class="el-icon-time"></i>
+                <span>延期基本信息</span>
+              </div>
+              <div class="info-item full-width">
+                <div class="info-label"><i class="el-icon-document"></i>项目名称</div>
+                <div class="info-value pro-name-value">{{ extensionDetail.proName || '暂无' }}</div>
+              </div>
+              <div class="info-grid">
+                <div class="info-item">
+                  <div class="info-label"><i class="el-icon-user"></i>申请人</div>
+                  <div class="info-value">
+                    <el-tag size="small" type="primary">{{ extensionDetail.userName || '未指定' }}</el-tag>
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label"><i class="el-icon-office-building"></i>所属单位</div>
+                  <div class="info-value">{{ extensionDetail.schoolName || '未指定' }}</div>
+                </div>
+              </div>
+              <div class="info-item full-width">
+                <div class="info-label"><i class="el-icon-edit"></i>延期原因</div>
+                <div class="info-value reason-value">{{ extensionDetail.extensionReason || '暂无延期原因' }}</div>
+              </div>
+            </el-card>
+
+            <el-card class="info-card timeline-card" shadow="hover">
+              <div slot="header" class="card-header-custom">
+                <i class="el-icon-date"></i>
+                <span>时间变更对比</span>
+              </div>
+              <div class="timeline-comparison">
+                <div class="timeline-original">
+                  <div class="timeline-title">
+                    <el-tag type="info" size="small">原计划</el-tag>
+                  </div>
+                  <div class="timeline-content">
+                    <p><strong>开始日期：</strong>{{ formatDetailDate(extensionDetail.originalStartDate) }}</p>
+                    <p><strong>结束日期：</strong>{{ formatDetailDate(extensionDetail.originalEndDate) }}</p>
+                  </div>
+                </div>
+                <div class="timeline-arrow">
+                  <i class="el-icon-right"></i>
+                </div>
+                <div class="timeline-new">
+                  <div class="timeline-title">
+                    <el-tag type="warning" size="small">申请延期</el-tag>
+                  </div>
+                  <div class="timeline-content">
+                    <p><strong>开始日期：</strong>{{ formatDetailDate(extensionDetail.newStartDate) }}</p>
+                    <p><strong>结束日期：</strong>{{ formatDetailDate(extensionDetail.newEndDate) }}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="extension-duration">
+                <el-tag type="danger" size="medium">
+                  <i class="el-icon-warning"></i>
+                  延期时长：{{ calculateExtensionDays(extensionDetail.originalEndDate, extensionDetail.newEndDate) }} 天
+                </el-tag>
+              </div>
+            </el-card>
+
+            <el-card class="info-card audit-card" shadow="hover">
+              <div slot="header" class="card-header-custom">
+                <i class="el-icon-s-check"></i>
+                <span>审核意见</span>
+              </div>
+              <div class="info-item full-width">
+                <div class="info-label"><i class="el-icon-user"></i>审核状态</div>
+                <div class="info-value">
+                  <el-tag :type="getExtensionTagType(extensionDetail.extensionStatusId)" size="small">
+                    {{ extensionDetail.statusName || '待审核' }}
+                  </el-tag>
+                </div>
+              </div>
+              <div class="info-item full-width">
+                <div class="info-label"><i class="el-icon-chat-line-round"></i>上级意见</div>
+                <div class="info-value">{{ extensionDetail.superiorAuditComment || '暂无审核意见' }}</div>
+              </div>
+            </el-card>
+          </div>
+        </el-tab-pane>
+
+        <!-- 延期材料 -->
+        <el-tab-pane label="延期材料" name="extensionFiles">
+          <div class="file-section">
+            <el-card class="file-card">
+              <div slot="header" class="file-card-header">
+                <span><i class="el-icon-document"></i> 项目申报书</span>
+              </div>
+              <div v-if="extensionDetail.proProposalUrl" class="file-item">
+                <i class="el-icon-document file-icon"></i>
+                <span class="file-name">{{ getDetailFileName(extensionDetail.proProposalUrl) }}</span>
+                <el-button type="primary" size="small" icon="el-icon-view" @click="previewDetailFile(extensionDetail.proProposalUrl)">预览</el-button>
+                <el-button type="success" size="small" icon="el-icon-download" @click="downloadDetailFile(extensionDetail.proProposalUrl)">下载</el-button>
+              </div>
+              <el-empty v-else description="暂无申报书" :image-size="80"></el-empty>
+            </el-card>
+          </div>
+        </el-tab-pane>
+
+        <!-- 审核历史 -->
+        <el-tab-pane label="审核历史" name="extensionHistory">
+          <el-timeline v-if="extensionAuditHistory.length > 0">
+            <el-timeline-item v-for="(item, index) in extensionAuditHistory" :key="index" :timestamp="formatDetailDateTime(item.auditTime)" :type="getDetailAuditType(item.auditType)" :hollow="true">
+              <el-card shadow="never" class="audit-card">
+                <h5>{{ getDetailAuditTitle(item.auditType) }}</h5>
+                <p class="audit-info"><i class="el-icon-user"></i>审核人：{{ item.auditorName || '系统' }}</p>
+                <p class="audit-info"><i class="el-icon-chat-line-round"></i>审核意见：{{ item.auditOpinion || '无' }}</p>
+              </el-card>
+            </el-timeline-item>
+          </el-timeline>
+          <el-empty v-else description="暂无审核记录" :image-size="100"></el-empty>
+        </el-tab-pane>
+      </el-tabs>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="extensionDialogVisible = false">关 闭</el-button>
+      </div>
     </el-dialog>
 
     <!-- 结题意见弹窗 -->
@@ -232,6 +675,7 @@ import projectApi from '@/api/proManage'
 import schoolApi from '@/api/schoolManage'
 import statusApi from '@/api/statusManage'
 import conclusionApi from '@/api/conclusionManage'
+import extensionApi from '@/api/extensionManage'
 
 export default {
   name: 'SuperAdminApprovalManage',
@@ -245,10 +689,21 @@ export default {
       statusList: [],
       loading: false,
       projectDialogVisible: false,
+      conclusionDialogVisible: false,
+      extensionDialogVisible: false,
       opinionDialogVisible: false,
       auditDialogVisible: false,
       currentProjectId: null,
       dialogTitle: '项目详情',
+      activeDetailTab: 'basic',
+      activeConclusionTab: 'conclusionInfo',
+      activeExtensionTab: 'extensionInfo',
+      projectDetail: {},
+      conclusionDetail: {},
+      extensionDetail: {},
+      auditHistory: [],
+      conclusionAuditHistory: [],
+      extensionAuditHistory: [],
       projectSearch: { proName: '', proSchoolId: null, proStatusId: null, pageNo: 1, pageSize: 10 },
       projectList: [],
       projectTotal: 0,
@@ -286,10 +741,10 @@ export default {
       schoolApi.getAllSchool().then(res => { this.schoolList = res.data })
     },
     getAllStatus() {
-      statusApi.getAllStatus().then(res => { this.statusList = res.data })
+      statusApi.getAllProStatusList().then(res => { this.statusList = res.data })
     },
     getProjectAuditList() {
-      projectApi.getProAuditList(this.projectSearch).then(res => {
+      projectApi.getSuperiorAuditList(this.projectSearch).then(res => {
         this.projectList = res.data.records
         this.projectTotal = res.data.total
       })
@@ -321,15 +776,36 @@ export default {
     },
     viewProjectDetail(row) {
       this.currentProjectId = row.proId
+      this.activeDetailTab = 'basic'
+      projectApi.getProById(row.proId).then(res => {
+        this.projectDetail = res.data || {}
+        this.auditHistory = res.data.auditHistory || []
+      }).catch(() => {
+        this.$message.error('加载项目详情失败')
+      })
       this.projectDialogVisible = true
     },
     viewConclusionDetail(row) {
       this.currentProjectId = row.proId
-      this.projectDialogVisible = true
+      this.activeConclusionTab = 'conclusionInfo'
+      conclusionApi.getConclusionDetail(row.proId).then(res => {
+        this.conclusionDetail = res.data || {}
+        this.conclusionAuditHistory = res.data.auditHistory || []
+      }).catch(() => {
+        this.$message.error('加载结题详情失败')
+      })
+      this.conclusionDialogVisible = true
     },
     viewExtensionDetail(row) {
       this.currentProjectId = row.proId
-      this.projectDialogVisible = true
+      this.activeExtensionTab = 'extensionInfo'
+      projectApi.getExtensionDetail(row.proId).then(res => {
+        this.extensionDetail = res.data || {}
+        this.extensionAuditHistory = res.data.auditHistory || []
+      }).catch(() => {
+        this.$message.error('加载延期详情失败')
+      })
+      this.extensionDialogVisible = true
     },
     passProject(row) {
       this.$confirm('确认通过该项目立项?', '提示', { confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning' })
@@ -387,6 +863,143 @@ export default {
           })
         }
       })
+    },
+    getDetailStatusType(statusId) {
+      const types = {
+        1: 'info',
+        2: 'warning',
+        3: 'success',
+        8: 'warning',
+        9: 'success',
+        10: 'danger',
+        24: 'info',
+        25: 'warning',
+        26: 'success',
+        27: 'danger',
+        11: 'success'
+      }
+      return types[statusId] || 'info'
+    },
+    formatDetailBudget(value) {
+      if (!value) return '0'
+      return Number(value).toLocaleString()
+    },
+    formatDetailDate(date) {
+      if (!date) return '未设置'
+      const d = new Date(date)
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+    },
+    formatDetailDateTime(dateTime) {
+      if (!dateTime) return '未设置'
+      const d = new Date(dateTime)
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
+    },
+    getDetailFileName(url) {
+      if (!url) return ''
+      return url.split('/').pop() || '文件'
+    },
+    previewDetailFile(url) {
+      if (url) {
+        window.open(url, '_blank')
+      }
+    },
+    downloadDetailFile(url) {
+      if (url) {
+        const link = document.createElement('a')
+        link.href = url
+        link.download = this.getDetailFileName(url)
+        link.click()
+      }
+    },
+    getDetailAuditType(type) {
+      const typeMap = {
+        'pass': 'success',
+        'reject': 'danger',
+        'submit': 'primary',
+        'default': 'info'
+      }
+      return typeMap[type] || 'info'
+    },
+    getDetailAuditTitle(type) {
+      const titleMap = {
+        'pass': '✓ 审核通过',
+        'reject': '✗ 审核驳回',
+        'submit': '↑ 提交上级',
+        'default': '● 状态更新'
+      }
+      return titleMap[type] || '状态更新'
+    },
+    parseMembers(members) {
+      if (!members) return []
+      if (typeof members === 'string') {
+        return members.split(/[,，;；、]/).filter(m => m.trim())
+      }
+      return []
+    },
+    getMemberType(index) {
+      const types = ['primary', 'success', 'warning', 'info', 'danger']
+      return types[index % types.length]
+    },
+    getBudgetPercentage(budget, actual) {
+      if (!budget || budget === 0) return 0
+      const percentage = ((actual || 0) / budget) * 100
+      return Math.min(Math.round(percentage), 100)
+    },
+    getBudgetColor(budget, actual) {
+      const percentage = this.getBudgetPercentage(budget, actual)
+      if (percentage < 50) return '#E6A23C'
+      if (percentage < 80) return '#409EFF'
+      return '#67C23A'
+    },
+    getConclusionTagType(status) {
+      const typeMap = {
+        '已结项': 'success',
+        '未结项': 'info',
+        '待审核': 'warning'
+      }
+      return typeMap[status] || 'info'
+    },
+    getConclusionIcon(status) {
+      const iconMap = {
+        '已结项': 'el-icon-circle-check',
+        '未结项': 'el-icon-circle-close',
+        '待审核': 'el-icon-question'
+      }
+      return iconMap[status] || 'el-icon-info'
+    },
+    getConclusionResultType(result) {
+      const typeMap = {
+        '优秀': 'success',
+        '良好': 'primary',
+        '合格': 'warning',
+        '不合格': 'danger'
+      }
+      return typeMap[result] || 'info'
+    },
+    getExtensionTagType(statusId) {
+      const typeMap = {
+        24: 'info',
+        25: 'warning',
+        26: 'success',
+        27: 'danger'
+      }
+      return typeMap[statusId] || 'info'
+    },
+    getExtensionIcon(statusId) {
+      const iconMap = {
+        24: 'el-icon-time',
+        25: 'el-icon-question',
+        26: 'el-icon-circle-check',
+        27: 'el-icon-circle-close'
+      }
+      return iconMap[statusId] || 'el-icon-info'
+    },
+    calculateExtensionDays(originalDate, newDate) {
+      if (!originalDate || !newDate) return 0
+      const original = new Date(originalDate)
+      const newD = new Date(newDate)
+      const diff = newD.getTime() - original.getTime()
+      return Math.ceil(diff / (1000 * 60 * 60 * 24))
     }
   }
 }
@@ -514,4 +1127,436 @@ export default {
 
 .el-col { margin-bottom: 10px; }
 .el-input, .el-select { margin-right: 10px; width: 180px; }
+
+/* 项目详情弹窗样式 */
+.basic-info-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 8px;
+}
+
+.info-card {
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+
+.info-card:hover {
+  transform: translateY(-2px);
+}
+
+.core-card {
+  grid-column: 1 / -1;
+}
+
+.card-header-custom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.card-header-custom i {
+  font-size: 18px;
+  color: #409EFF;
+}
+
+.info-item {
+  margin-bottom: 16px;
+}
+
+.info-item:last-child {
+  margin-bottom: 0;
+}
+
+.info-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #909399;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.info-label i {
+  font-size: 14px;
+  color: #409EFF;
+}
+
+.info-value {
+  font-size: 14px;
+  color: #303133;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.pro-name-value {
+  font-size: 16px;
+  color: #409EFF;
+  font-weight: 600;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, #ecf5ff 0%, #f0f9ff 100%);
+  border-radius: 6px;
+  border-left: 3px solid #409EFF;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.status-item {
+  padding-top: 12px;
+  border-top: 1px dashed #ebeef5;
+}
+
+.timeline-card {
+  grid-column: 1 / -1;
+}
+
+.timeline-card-item {
+  background: #fafafa;
+}
+
+.timeline-card-item h4 {
+  margin: 0 0 4px 0;
+  font-size: 13px;
+  color: #909399;
+}
+
+.timeline-card-item p {
+  margin: 0;
+  font-size: 15px;
+  color: #303133;
+  font-weight: 600;
+}
+
+.budget-card {
+  grid-column: 1 / -1;
+}
+
+.budget-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  margin-bottom: 20px;
+  padding: 16px 0;
+}
+
+.budget-item {
+  text-align: center;
+  flex: 1;
+}
+
+.budget-label {
+  font-size: 13px;
+  color: #909399;
+  margin-bottom: 8px;
+}
+
+.budget-value {
+  font-size: 24px;
+  font-weight: 700;
+  font-family: 'Monaco', 'Menlo', monospace;
+}
+
+.budget-value.primary {
+  color: #409EFF;
+}
+
+.budget-value.success {
+  color: #67C23A;
+}
+
+.budget-divider {
+  padding: 0 16px;
+  color: #dcdfe6;
+  font-size: 20px;
+}
+
+.members-card {
+  grid-column: 1 / -1;
+}
+
+.members-display {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.member-tag {
+  padding: 8px 16px;
+  font-size: 14px;
+  border-radius: 20px;
+  transition: all 0.3s;
+}
+
+.member-tag:hover {
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.member-tag i {
+  margin-right: 6px;
+}
+
+.detail-section {
+  margin-bottom: 24px;
+}
+
+.detail-section:last-child {
+  margin-bottom: 0;
+}
+
+.detail-section h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.detail-section h4 i {
+  font-size: 18px;
+  color: #409EFF;
+}
+
+.file-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.file-card {
+  border-radius: 8px;
+}
+
+.file-card-header {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  color: #303133;
+}
+
+.file-card-header i {
+  margin-right: 8px;
+  color: #409EFF;
+  font-size: 18px;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #f5f7fa;
+  border-radius: 6px;
+}
+
+.file-icon {
+  font-size: 32px;
+  color: #409EFF;
+}
+
+.file-name {
+  flex: 1;
+  font-size: 14px;
+  color: #606266;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.audit-card {
+  background: #fafafa;
+}
+
+.audit-card h5 {
+  margin: 0 0 8px 0;
+  font-size: 15px;
+  color: #303133;
+  font-weight: 600;
+}
+
+.audit-info {
+  margin: 4px 0;
+  font-size: 13px;
+  color: #606266;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.audit-info i {
+  color: #409EFF;
+}
+
+.dialog-footer {
+  text-align: center;
+  padding: 12px 0;
+}
+
+/* 详情头部样式 */
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e8f4fd 100%);
+  border-radius: 8px;
+  border-left: 4px solid #409EFF;
+}
+
+.detail-tip {
+  font-size: 13px;
+  color: #606266;
+  flex: 1;
+}
+
+/* 结题意见样式 */
+.opinion-card {
+  grid-column: 1 / -1;
+}
+
+.opinion-item {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.opinion-item:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.opinion-label {
+  font-size: 13px;
+  color: #909399;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.opinion-value {
+  font-size: 14px;
+  color: #303133;
+  font-weight: 500;
+}
+
+.opinion-content {
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.8;
+  padding: 12px;
+  background: #fafafa;
+  border-radius: 6px;
+  border-left: 3px solid #409EFF;
+}
+
+/* 延期时间对比样式 */
+.timeline-comparison {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  background: #f5f7fa;
+  border-radius: 8px;
+}
+
+.timeline-original,
+.timeline-new {
+  flex: 1;
+  padding: 12px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.timeline-title {
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.timeline-content {
+  font-size: 13px;
+}
+
+.timeline-content p {
+  margin: 8px 0;
+  color: #606266;
+}
+
+.timeline-content strong {
+  color: #303133;
+}
+
+.timeline-arrow {
+  font-size: 24px;
+  color: #409EFF;
+  flex-shrink: 0;
+}
+
+.extension-duration {
+  margin-top: 16px;
+  text-align: center;
+  padding: 12px;
+  background: #fef0f0;
+  border-radius: 6px;
+}
+
+.extension-duration .el-tag {
+  font-size: 14px;
+}
+
+.reason-value {
+  padding: 12px;
+  background: #fef9f3;
+  border-radius: 6px;
+  border-left: 3px solid #E6A23C;
+  line-height: 1.8;
+}
+
+/* 弹窗特定样式 */
+.project-detail-dialog .el-dialog__header {
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
+}
+
+.project-detail-dialog .el-dialog__title {
+  color: #fff;
+  font-weight: 600;
+}
+
+.conclusion-detail-dialog .el-dialog__header {
+  background: linear-gradient(135deg, #67C23A 0%, #85ce61 100%);
+}
+
+.conclusion-detail-dialog .el-dialog__title {
+  color: #fff;
+  font-weight: 600;
+}
+
+.extension-detail-dialog .el-dialog__header {
+  background: linear-gradient(135deg, #E6A23C 0%, #ebb563 100%);
+}
+
+.extension-detail-dialog .el-dialog__title {
+  color: #fff;
+  font-weight: 600;
+}
+
+.highlight {
+  color: #409EFF;
+  font-weight: 600;
+}
+
+.info-item.full-width {
+  grid-column: 1 / -1;
+}
 </style>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sys.mapper.DefenseMapper">
+
+    <select id="getSchoolNameByProId" resultType="string">
+        SELECT school_name FROM project p, school s 
+        WHERE p.user_school_id = s.school_id AND p.pro_id = #{proId}
+    </select>
+
+    <select id="getUserNameByProId" resultType="string">
+        SELECT username FROM project p, user u 
+        WHERE p.user_id = u.user_id AND p.pro_id = #{proId}
+    </select>
+
+    <select id="getProNameByProId" resultType="string">
+        SELECT pro_name FROM project WHERE pro_id = #{proId}
+    </select>
+
+</mapper>

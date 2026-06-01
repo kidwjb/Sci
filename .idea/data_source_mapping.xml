@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$PROJECT_DIR$/SciResearchSystem/src/main/java/com/sys/mapper/ConclusionMapper.java" value="e7bce8e2-db96-41c5-ac4f-f127ec18bd1b" />
+    <file url="file://$PROJECT_DIR$/SciResearchSystem/src/main/java/com/sys/mapper/CreditRecordMapper.java" value="e7bce8e2-db96-41c5-ac4f-f127ec18bd1b" />
+    <file url="file://$PROJECT_DIR$/SciResearchSystem/src/main/java/com/sys/mapper/DefenseMapper.java" value="e7bce8e2-db96-41c5-ac4f-f127ec18bd1b" />
+    <file url="file://$PROJECT_DIR$/SciResearchSystem/src/main/java/com/sys/mapper/ExtensionMapper.java" value="e7bce8e2-db96-41c5-ac4f-f127ec18bd1b" />
+    <file url="file://$PROJECT_DIR$/SciResearchSystem/src/main/java/com/sys/mapper/MidtermCheckMapper.java" value="e7bce8e2-db96-41c5-ac4f-f127ec18bd1b" />
+    <file url="file://$PROJECT_DIR$/SciResearchSystem/src/main/resources/mapper/sys/ConclusionMapper.xml" value="e7bce8e2-db96-41c5-ac4f-f127ec18bd1b" />
+    <file url="file://$PROJECT_DIR$/SciResearchSystem/src/main/resources/mapper/sys/ExtensionMapper.xml" value="e7bce8e2-db96-41c5-ac4f-f127ec18bd1b" />
+    <file url="file://$PROJECT_DIR$/SciResearchSystem/src/main/resources/mapper/sys/ProjectMapper.xml" value="e7bce8e2-db96-41c5-ac4f-f127ec18bd1b" />
+  </component>
+</project>

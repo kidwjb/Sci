@@ -1,0 +1,15 @@
+package com.sys.service.impl;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sys.entity.Defense;
+import com.sys.mapper.DefenseMapper;
+import com.sys.service.IDefenseService;
+import org.springframework.stereotype.Service;
+
+/**
+ * 结题答辩Service实现类
+ */
+@Service
+public class DefenseServiceImpl extends ServiceImpl<DefenseMapper, Defense> implements IDefenseService {
+
+}
