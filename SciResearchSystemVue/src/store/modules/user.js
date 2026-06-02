@@ -5,6 +5,8 @@ import { resetRouter } from '@/router'
 const getDefaultState = () => {
   return {
     token: getToken(),
+    userId: null,
+    userSchoolId: null,
     name: '',
     avatar: '',
     menuList: []
@@ -28,6 +30,12 @@ const mutations = {
   },
   SET_MENU_LIST: (state, menuList) => {
     state.menuList = menuList
+  },
+  SET_USER_ID: (state, userId) => {
+    state.userId = userId
+  },
+  SET_USER_SCHOOL_ID: (state, userSchoolId) => {
+    state.userSchoolId = userSchoolId
   }
 }
 
@@ -76,11 +84,13 @@ const actions = {
           reject('Verification failed, please Login again.')
         }
 
-        const { name, avatar, menuList } = data
+        const { name, avatar, menuList, userId, userSchoolId } = data
 
         commit('SET_NAME', name)
         commit('SET_AVATAR', avatar)
         commit('SET_MENU_LIST', menuList)
+        commit('SET_USER_ID', userId)
+        commit('SET_USER_SCHOOL_ID', userSchoolId)
         resolve(data)
       }).catch(error => {
         reject(error)
@@ -118,4 +128,3 @@ export default {
   mutations,
   actions
 }
-

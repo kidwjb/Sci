@@ -7,7 +7,10 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 
 /**
  * 结题答辩实体类
@@ -37,35 +40,18 @@ public class Defense implements Serializable {
     private String proName;
 
     /**
-     * 项目负责人ID
+     * 答辩日期
      */
-    @TableField("user_id")
-    private Integer userId;
-
-    /**
-     * 所属学院ID
-     */
-    @TableField("user_school_id")
-    private Integer userSchoolId;
-
-    /**
-     * 项目负责人名称（非数据库字段）
-     */
-    @TableField(exist = false)
-    private String userName;
-
-    /**
-     * 所属学院名称（非数据库字段）
-     */
-    @TableField(exist = false)
-    private String schoolName;
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @TableField("defense_date")
+    private LocalDate defenseDate;
 
     /**
      * 答辩时间
      */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm")
+    @JsonFormat(pattern = "HH:mm")
     @TableField("defense_time")
-    private LocalDateTime defenseTime;
+    private LocalTime defenseTime;
 
     /**
      * 答辩地点
@@ -77,7 +63,7 @@ public class Defense implements Serializable {
      * 答辩委员会成员
      */
     @TableField("defense_committee")
-    private String expertGroup;
+    private String defenseCommittee;
 
     /**
      * 答辩须知
@@ -86,10 +72,16 @@ public class Defense implements Serializable {
     private String defenseNotice;
 
     /**
-     * 答辩结果（通过/不通过）
+     * 答辩结果
      */
     @TableField("defense_result")
     private String defenseResult;
+
+    /**
+     * 答辩评语
+     */
+    @TableField("defense_comment")
+    private String defenseComment;
 
     /**
      * 发布人ID
@@ -105,18 +97,17 @@ public class Defense implements Serializable {
     private LocalDateTime publishTime;
 
     /**
-     * 创建时间
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @TableField("update_time")
-    private LocalDateTime createTime;
-
-    /**
      * 更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @TableField("update_time")
     private LocalDateTime updateTime;
+
+    /**
+     * 删除标志
+     */
+    @TableField("deleted")
+    private Integer deleted;
 
     public Integer getDefenseId() {
         return defenseId;
@@ -142,35 +133,19 @@ public class Defense implements Serializable {
         this.proName = proName;
     }
 
-    public Integer getUserId() {
-        return userId;
+    public LocalDate getDefenseDate() {
+        return defenseDate;
     }
 
-    public void setUserId(Integer userId) {
-        this.userId = userId;
+    public void setDefenseDate(LocalDate defenseDate) {
+        this.defenseDate = defenseDate;
     }
 
-    public String getUserName() {
-        return userName;
-    }
-
-    public void setUserName(String userName) {
-        this.userName = userName;
-    }
-
-    public String getSchoolName() {
-        return schoolName;
-    }
-
-    public void setSchoolName(String schoolName) {
-        this.schoolName = schoolName;
-    }
-
-    public LocalDateTime getDefenseTime() {
+    public LocalTime getDefenseTime() {
         return defenseTime;
     }
 
-    public void setDefenseTime(LocalDateTime defenseTime) {
+    public void setDefenseTime(LocalTime defenseTime) {
         this.defenseTime = defenseTime;
     }
 
@@ -182,12 +157,20 @@ public class Defense implements Serializable {
         this.defenseLocation = defenseLocation;
     }
 
-    public String getExpertGroup() {
-        return expertGroup;
+    public String getDefenseCommittee() {
+        return defenseCommittee;
     }
 
-    public void setExpertGroup(String expertGroup) {
-        this.expertGroup = expertGroup;
+    public void setDefenseCommittee(String defenseCommittee) {
+        this.defenseCommittee = defenseCommittee;
+    }
+
+    public String getDefenseNotice() {
+        return defenseNotice;
+    }
+
+    public void setDefenseNotice(String defenseNotice) {
+        this.defenseNotice = defenseNotice;
     }
 
     public String getDefenseResult() {
@@ -198,13 +181,28 @@ public class Defense implements Serializable {
         this.defenseResult = defenseResult;
     }
 
-
-    public LocalDateTime getCreateTime() {
-        return createTime;
+    public String getDefenseComment() {
+        return defenseComment;
     }
 
-    public void setCreateTime(LocalDateTime createTime) {
-        this.createTime = createTime;
+    public void setDefenseComment(String defenseComment) {
+        this.defenseComment = defenseComment;
+    }
+
+    public Integer getPublisherId() {
+        return publisherId;
+    }
+
+    public void setPublisherId(Integer publisherId) {
+        this.publisherId = publisherId;
+    }
+
+    public LocalDateTime getPublishTime() {
+        return publishTime;
+    }
+
+    public void setPublishTime(LocalDateTime publishTime) {
+        this.publishTime = publishTime;
     }
 
     public LocalDateTime getUpdateTime() {
@@ -213,5 +211,13 @@ public class Defense implements Serializable {
 
     public void setUpdateTime(LocalDateTime updateTime) {
         this.updateTime = updateTime;
+    }
+
+    public Integer getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(Integer deleted) {
+        this.deleted = deleted;
     }
 }

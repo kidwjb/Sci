@@ -156,6 +156,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         if(loginUser!=null){
             Map<String, Object> data = new HashMap<>();
             data.put("id",loginUser.getUserId());
+            data.put("userId",loginUser.getUserId());
+            data.put("userSchoolId",loginUser.getUserSchoolId());
             data.put("name",loginUser.getUsername());
             data.put("avatar", loginUser.getUserAvatar());
             //角色

@@ -12,4 +12,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class DefenseServiceImpl extends ServiceImpl<DefenseMapper, Defense> implements IDefenseService {
 
+    @Override
+    public String getProNameByProId(Integer proId) {
+        return this.baseMapper.getProNameByProId(proId);
+    }
 }

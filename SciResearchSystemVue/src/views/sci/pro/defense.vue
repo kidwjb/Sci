@@ -77,7 +77,6 @@
         <el-descriptions-item label="答辩地点">
           <i class="el-icon-location" /> {{ detailForm.defenseLocation }}
         </el-descriptions-item>
-        <el-descriptions-item label="答辩时长">{{ detailForm.defenseDuration || '20-30分钟' }}</el-descriptions-item>
         <el-descriptions-item label="答辩委员会" :span="2">{{ detailForm.defenseCommittee }}</el-descriptions-item>
         <el-descriptions-item label="答辩须知" :span="2">
           <div class="notice-content">{{ detailForm.defenseNotice || '请提前15分钟到达答辩地点做好准备' }}</div>
@@ -87,11 +86,11 @@
             <i :class="getResultIcon(detailForm.defenseResult)" /> {{ detailForm.defenseResult }}
           </el-tag>
         </el-descriptions-item>
-        <el-descriptions-item v-if="detailForm.defenseScore" label="答辩评分">
-          <el-rate v-model="detailForm.defenseScore" disabled text-color="#ff9900" />
-        </el-descriptions-item>
         <el-descriptions-item v-if="detailForm.defenseComment" label="答辩评语" :span="2">
           <div class="comment-content">{{ detailForm.defenseComment }}</div>
+        </el-descriptions-item>
+        <el-descriptions-item v-if="detailForm.defenseNotice" label="答辩须知" :span="2">
+          <div class="notice-content">{{ detailForm.defenseNotice }}</div>
         </el-descriptions-item>
       </el-descriptions>
       <div slot="footer" class="dialog-footer">
