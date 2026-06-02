@@ -65,36 +65,142 @@
     />
 
     <!--答辩详情对话框-->
-    <el-dialog title="答辩详情" :visible.sync="detailDialogVisible" width="650px" class="detail-dialog">
-      <el-descriptions :column="2" border class="detail-descriptions">
-        <el-descriptions-item label="项目名称" :span="2">{{ detailForm.proName }}</el-descriptions-item>
-        <el-descriptions-item label="答辩日期">
-          <i class="el-icon-calendar" /> {{ detailForm.defenseDate }}
-        </el-descriptions-item>
-        <el-descriptions-item label="答辩时间">
-          <el-tag type="warning" size="small">{{ detailForm.defenseTime }}</el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="答辩地点">
-          <i class="el-icon-location" /> {{ detailForm.defenseLocation }}
-        </el-descriptions-item>
-        <el-descriptions-item label="答辩委员会" :span="2">{{ detailForm.defenseCommittee }}</el-descriptions-item>
-        <el-descriptions-item label="答辩须知" :span="2">
-          <div class="notice-content">{{ detailForm.defenseNotice || '请提前15分钟到达答辩地点做好准备' }}</div>
-        </el-descriptions-item>
-        <el-descriptions-item v-if="detailForm.defenseResult" label="答辩结果">
-          <el-tag :type="getResultType(detailForm.defenseResult)" size="medium">
-            <i :class="getResultIcon(detailForm.defenseResult)" /> {{ detailForm.defenseResult }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item v-if="detailForm.defenseComment" label="答辩评语" :span="2">
-          <div class="comment-content">{{ detailForm.defenseComment }}</div>
-        </el-descriptions-item>
-        <el-descriptions-item v-if="detailForm.defenseNotice" label="答辩须知" :span="2">
-          <div class="notice-content">{{ detailForm.defenseNotice }}</div>
-        </el-descriptions-item>
-      </el-descriptions>
+    <el-dialog
+      title="答辩详情"
+      :visible.sync="detailDialogVisible"
+      width="750px"
+      class="detail-dialog"
+      :close-on-click-modal="false"
+      center
+      custom-class="defense-detail-dialog"
+    >
+      <!--顶部装饰条-->
+      <div class="dialog-header-banner">
+        <div class="banner-bg-pattern"></div>
+        <div class="banner-content">
+          <div class="banner-icon">
+            <i class="el-icon-mic"></i>
+            <div class="icon-pulse"></div>
+          </div>
+          <div class="banner-text">
+            <h3>答辩详情</h3>
+            <p>请提前15分钟到达答辩地点做好准备</p>
+          </div>
+          <div class="banner-badge" v-if="!detailForm.defenseResult">
+            <span class="badge-pulse"></span>
+            <span class="badge-text">待答辩</span>
+          </div>
+          <div class="banner-badge success" v-else>
+            <i :class="getResultIcon(detailForm.defenseResult)"></i>
+            <span>{{ detailForm.defenseResult }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog-body-content">
+        <!--项目信息卡片-->
+        <div class="info-card project-card">
+          <div class="card-icon">
+            <i class="el-icon-folder-opened"></i>
+          </div>
+          <div class="card-content">
+            <span class="label">项目名称</span>
+            <span class="value project-name">{{ detailForm.proName }}</span>
+          </div>
+          <div class="card-decoration"></div>
+        </div>
+
+        <!--答辩基本信息-->
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="item-icon date-icon">
+              <i class="el-icon-calendar"></i>
+            </div>
+            <div class="item-content">
+              <span class="item-label">答辩日期</span>
+              <span class="item-value">{{ detailForm.defenseDate }}</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="item-icon time-icon">
+              <i class="el-icon-time"></i>
+            </div>
+            <div class="item-content">
+              <span class="item-label">答辩时间</span>
+              <el-tag type="warning" size="small" effect="dark" class="time-tag">{{ detailForm.defenseTime }}</el-tag>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="item-icon location-icon">
+              <i class="el-icon-location"></i>
+            </div>
+            <div class="item-content">
+              <span class="item-label">答辩地点</span>
+              <span class="item-value location-text">{{ detailForm.defenseLocation }}</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="item-icon status-icon" :class="{ 'has-result': detailForm.defenseResult }">
+              <i :class="detailForm.defenseResult ? 'el-icon-circle-check' : 'el-icon-time'"></i>
+            </div>
+            <div class="item-content">
+              <span class="item-label">答辩状态</span>
+              <el-tag v-if="detailForm.defenseResult" :type="getResultType(detailForm.defenseResult)" effect="dark" size="small">
+                <i :class="getResultIcon(detailForm.defenseResult)"></i> {{ detailForm.defenseResult }}
+              </el-tag>
+              <el-tag v-else type="info" size="small" effect="plain">待答辩</el-tag>
+            </div>
+          </div>
+        </div>
+
+        <!--答辩委员会-->
+        <div class="info-section committee-section">
+          <div class="section-header">
+            <div class="section-icon"><i class="el-icon-user-solid"></i></div>
+            <span class="section-title">答辩委员会</span>
+          </div>
+          <div class="committee-content">
+            <i class="el-icon-info"></i>
+            {{ detailForm.defenseCommittee || '暂未安排委员会成员' }}
+          </div>
+        </div>
+
+        <!--答辩须知-->
+        <div class="info-section notice-section" v-if="detailForm.defenseNotice">
+          <div class="section-header">
+            <div class="section-icon notice-icon"><i class="el-icon-warning"></i></div>
+            <span class="section-title">答辩须知</span>
+          </div>
+          <div class="notice-box">
+            <ul class="notice-list">
+              <li v-for="(item, index) in formatNotice(detailForm.defenseNotice)" :key="index">
+                <i class="el-icon-document"></i>{{ item }}
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!--答辩评语-->
+        <div class="info-section comment-section" v-if="detailForm.defenseComment">
+          <div class="section-header">
+            <div class="section-icon comment-icon"><i class="el-icon-chat-dot-square"></i></div>
+            <span class="section-title">答辩评语</span>
+          </div>
+          <div class="comment-box">
+            <div class="comment-quote">
+              <i class="el-icon-caret-left"></i>
+              <p>{{ detailForm.defenseComment }}</p>
+              <i class="el-icon-caret-right"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div slot="footer" class="dialog-footer">
-        <el-button icon="el-icon-close" @click="detailDialogVisible = false">关 闭</el-button>
+        <div class="footer-decoration"></div>
+        <el-button type="primary" icon="el-icon-check" class="confirm-btn" round>
+          <span>我已知晓</span>
+        </el-button>
       </div>
     </el-dialog>
   </div>
@@ -130,6 +236,10 @@ export default {
     viewDetail(row) {
       this.detailForm = { ...row }
       this.detailDialogVisible = true
+    },
+    formatNotice(notice) {
+      if (!notice) return []
+      return notice.split(/[;；]|\n/).filter(item => item.trim())
     },
     getResultType(result) {
       const typeMap = {
@@ -262,47 +372,438 @@ export default {
   margin-right: 4px;
 }
 
+.detail-dialog /deep/ .el-dialog {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 40px rgba(64, 158, 255, 0.25);
+}
+
 .detail-dialog /deep/ .el-dialog__header {
-  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
-  padding: 15px 20px;
+  padding: 0;
+  background: transparent;
 }
 
 .detail-dialog /deep/ .el-dialog__title {
-  color: #fff;
-  font-size: 16px;
-  font-weight: 600;
+  display: none;
 }
 
 .detail-dialog /deep/ .el-dialog__close {
-  color: #fff;
+  color: white;
+  font-size: 18px;
+  top: 16px;
+  right: 20px;
+}
+
+.detail-dialog /deep/ .el-dialog__close:hover {
+  color: #f56c6c;
+  transform: scale(1.1);
 }
 
 .detail-dialog /deep/ .el-dialog__body {
-  padding: 20px;
+  padding: 0;
 }
 
-.detail-descriptions {
-  font-size: 14px;
+.dialog-header-banner {
+  position: relative;
+  padding: 18px 24px;
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 50%, #79bbff 100%);
+  color: white;
+  overflow: hidden;
 }
 
-.detail-descriptions /deep/ .el-descriptions-item__label {
+.banner-bg-pattern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: radial-gradient(circle at 20% 80%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 20%, rgba(255,255,255,0.1) 0%, transparent 50%);
+}
+
+.banner-content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  z-index: 1;
+}
+
+.banner-icon {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16px;
+}
+
+.banner-icon i {
+  font-size: 22px;
+}
+
+.icon-pulse {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.15); opacity: 0.5; }
+}
+
+.banner-text {
+  flex: 1;
+}
+
+.banner-text h3 {
+  margin: 0 0 4px 0;
+  font-size: 17px;
   font-weight: 600;
-  color: #606266;
+  letter-spacing: 1px;
 }
 
-.notice-content,
-.comment-content {
-  padding: 8px 12px;
-  background-color: #f5f7fa;
-  border-radius: 4px;
+.banner-text p {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.banner-badge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.badge-pulse {
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  border-radius: 50%;
+  margin-right: 8px;
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.banner-badge.success {
+  background: rgba(103, 194, 58, 0.9);
+  animation: successPulse 2s ease-in-out infinite;
+}
+
+.banner-badge.success i {
+  margin-right: 6px;
+}
+
+@keyframes successPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(103, 194, 58, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(103, 194, 58, 0); }
+}
+
+.dialog-body-content {
+  padding: 16px 24px;
+}
+
+.info-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e6f3ff 100%);
+  border-radius: 10px;
+  margin-bottom: 14px;
+  border: 1px solid #b3d8fd;
+  overflow: hidden;
+}
+
+.card-decoration {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, transparent 50%, rgba(64, 158, 255, 0.1) 50%);
+  border-radius: 0 10px 0 80px;
+}
+
+.info-card .card-icon {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+  box-shadow: 0 3px 10px rgba(64, 158, 255, 0.3);
+}
+
+.info-card .card-icon i {
+  font-size: 22px;
+  color: white;
+}
+
+.info-card .card-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.info-card .card-content .label {
+  font-size: 12px;
+  color: #909399;
+  margin-bottom: 4px;
+}
+
+.info-card .card-content .project-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+  line-height: 1.4;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  background: #fafafa;
+  border-radius: 8px;
+  border: 1px solid #ebeef5;
+  transition: all 0.3s ease;
+}
+
+.info-item:hover {
+  background: #f5f7fa;
+  border-color: #c0d9f6;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.item-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 10px;
+}
+
+.item-icon i {
+  font-size: 15px;
+  color: white;
+}
+
+.date-icon { background: linear-gradient(135deg, #67C23A 0%, #85ce61 100%); }
+.time-icon { background: linear-gradient(135deg, #E6A23C 0%, #f0b560 100%); }
+.location-icon { background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%); }
+.status-icon { background: linear-gradient(135deg, #909399 0%, #a6a9ad 100%); }
+.status-icon.has-result { background: linear-gradient(135deg, #67C23A 0%, #85ce61 100%); }
+
+.item-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.item-label {
+  font-size: 12px;
+  color: #909399;
+  margin-bottom: 4px;
+}
+
+.item-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: #303133;
+}
+
+.location-text {
+  color: #409EFF;
+  font-weight: 600;
+}
+
+.time-tag {
+  font-weight: 600;
+}
+
+.info-section {
+  margin-bottom: 12px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #ebeef5;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  background: #f5f7fa;
+}
+
+.section-icon {
+  width: 24px;
+  height: 24px;
+  background: #409EFF;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+}
+
+.section-icon i {
+  font-size: 12px;
+  color: white;
+}
+
+.notice-icon { background: linear-gradient(135deg, #E6A23C 0%, #f0b560 100%); }
+.comment-icon { background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%); }
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.committee-content {
+  padding: 10px 14px;
+  background: white;
+  font-size: 13px;
+  color: #606266;
+  line-height: 1.5;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.committee-content i {
+  color: #409EFF;
+  font-size: 14px;
+  margin-top: 2px;
+}
+
+.notice-box {
+  padding: 10px 14px;
+  background: #fdf6ec;
+}
+
+.notice-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notice-list li {
+  padding: 4px 0;
+  font-size: 13px;
+  color: #e6a23c;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-bottom: 1px dashed #f5dab1;
+}
+
+.notice-list li:last-child {
+  border-bottom: none;
+}
+
+.notice-list li i {
+  color: #e6a23c;
+  margin-top: 2px;
+}
+
+.comment-box {
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e6f3ff 100%);
+}
+
+.comment-quote {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.comment-quote i {
+  font-size: 16px;
+  color: #409EFF;
+  opacity: 0.5;
+  line-height: 1;
+}
+
+.comment-quote p {
+  margin: 0;
+  flex: 1;
+  font-size: 13px;
+  color: #409EFF;
   line-height: 1.6;
+  font-style: italic;
 }
 
 .dialog-footer {
-  text-align: right;
+  position: relative;
+  text-align: center;
+  padding: 14px 24px;
+  border-top: 1px solid #ebeef5;
+  background: #fafafa;
 }
 
-.dialog-footer /deep/ .el-button {
-  padding: 9px 20px;
+.footer-decoration {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 2px;
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
+  border-radius: 0 0 2px 2px;
+}
+
+.confirm-btn {
+  padding: 10px 32px !important;
+  font-size: 14px !important;
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%) !important;
+  border: none !important;
+  box-shadow: 0 3px 12px rgba(64, 158, 255, 0.3) !important;
+  transition: all 0.3s ease !important;
+}
+
+.confirm-btn:hover {
+  background: linear-gradient(135deg, #66b1ff 0%, #409EFF 100%) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 20px rgba(64, 158, 255, 0.45) !important;
+}
+
+.confirm-btn i {
+  margin-right: 6px;
+}
+
+@media (max-width: 600px) {
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
