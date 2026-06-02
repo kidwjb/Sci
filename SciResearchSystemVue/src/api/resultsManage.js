@@ -19,6 +19,15 @@ export default {
       }
     })
   },
+
+  getAllResultsList(pageNo, pageSize) {
+    return request({
+      url: '/res/allList',
+      method: 'get',
+      params: { pageNo, pageSize }
+    })
+  },
+
   getResultsAuditList(searchModel) {
     return request({
       url: '/res/auditList',

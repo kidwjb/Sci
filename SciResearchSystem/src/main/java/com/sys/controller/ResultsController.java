@@ -155,6 +155,35 @@ public class ResultsController {
         return Result.success(data);
     }
 
+    @ApiOperation("超级管理员全量成果列表（带统计）")
+    @GetMapping("/allList")
+    public Result<Map<String, Object>> getAllResultsList(
+            @RequestParam(value = "pageNo") Long pageNo,
+            @RequestParam(value = "pageSize") Long pageSize) {
+        LambdaQueryWrapper<Results> wrapper = new LambdaQueryWrapper<>();
+        wrapper.orderByDesc(Results::getUpdateTime);
+        Page<Results> page = new Page<>(pageNo, pageSize);
+        resultsService.page(page, wrapper);
+        page.getRecords().forEach(index -> {
+            index.setSchoolDesc(resultsMapper.getSchoolDescByResultsId(index.getResultsId()));
+            index.setResultsChargeName(resultsMapper.getChargeNameByResultsId(index.getResultsId()));
+            index.setTypeDesc(resultsMapper.getResultsTypeDescByResultsId(index.getResultsId()));
+            index.setStatusDesc(resultsMapper.getResultsStatusDescByResultsId(index.getResultsId()));
+        });
+
+        Map<String, Object> statistics = new HashMap<>();
+        statistics.put("total", resultsService.count(null));
+        statistics.put("pending", resultsService.lambdaQuery().eq(Results::getResultsStatusId, 11).count());
+        statistics.put("inProgress", resultsService.lambdaQuery().in(Results::getResultsStatusId, 12, 13).count());
+        statistics.put("completed", resultsService.lambdaQuery().eq(Results::getResultsStatusId, 14).count());
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("statistics", statistics);
+        data.put("total", page.getTotal());
+        data.put("rows", page.getRecords());
+        return Result.success(data);
+    }
+
     @ApiOperation("新增成果")  //Swagger文档注解
     @PostMapping
     public Result<?> addResults(@RequestBody Results results){ //json转Request对象
