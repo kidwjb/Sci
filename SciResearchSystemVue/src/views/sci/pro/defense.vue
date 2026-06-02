@@ -198,7 +198,7 @@
 
       <div slot="footer" class="dialog-footer">
         <div class="footer-decoration"></div>
-        <el-button type="primary" icon="el-icon-check" class="confirm-btn" round>
+        <el-button type="primary" icon="el-icon-check" class="confirm-btn" round @click="detailDialogVisible = false">
           <span>我已知晓</span>
         </el-button>
       </div>
@@ -376,6 +376,8 @@ export default {
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 8px 40px rgba(64, 158, 255, 0.25);
+  margin-top: 70px !important;
+  margin-right: 250px !important;
 }
 
 .detail-dialog /deep/ .el-dialog__header {
