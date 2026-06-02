@@ -5,49 +5,29 @@
   <div class="pro-list-container">
     <!-- 页面标题 -->
     <div class="page-header">
-      <h2><i class="el-icon-folder-opened" /> 项目管理</h2>
-      <span class="school-name">{{ schoolDesc }}</span>
+      <div class="header-left">
+        <i class="el-icon-suitcase-1"></i>
+        <h2>科研项目管理</h2>
+      </div>
+      <div class="header-stats">
+        <div class="stat-item stat-total">
+          <span class="stat-value">{{ statistics.total }}</span>
+          <span class="stat-label">项目总数</span>
+        </div>
+        <div class="stat-item stat-pending">
+          <span class="stat-value">{{ statistics.pending }}</span>
+          <span class="stat-label">待审核</span>
+        </div>
+        <div class="stat-item stat-progress">
+          <span class="stat-value">{{ statistics.inProgress }}</span>
+          <span class="stat-label">进行中</span>
+        </div>
+        <div class="stat-item stat-completed">
+          <span class="stat-value">{{ statistics.completed }}</span>
+          <span class="stat-label">已完成</span>
+        </div>
+      </div>
     </div>
-
-    <!-- 统计概览卡片 -->
-    <el-row :gutter="20" class="statistics-cards">
-      <el-col :span="6">
-        <el-card class="stat-card stat-total">
-          <div class="stat-icon"><i class="el-icon-document" /></div>
-          <div class="stat-info">
-            <div class="stat-value">{{ statistics.total }}</div>
-            <div class="stat-label">项目总数</div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card class="stat-card stat-pending">
-          <div class="stat-icon"><i class="el-icon-time" /></div>
-          <div class="stat-info">
-            <div class="stat-value">{{ statistics.pending }}</div>
-            <div class="stat-label">待审核</div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card class="stat-card stat-progress">
-          <div class="stat-icon"><i class="el-icon-loading" /></div>
-          <div class="stat-info">
-            <div class="stat-value">{{ statistics.inProgress }}</div>
-            <div class="stat-label">进行中</div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card class="stat-card stat-completed">
-          <div class="stat-icon"><i class="el-icon-circle-check" /></div>
-          <div class="stat-info">
-            <div class="stat-value">{{ statistics.completed }}</div>
-            <div class="stat-label">已完成</div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
 
     <!-- 搜索和筛选区域 -->
     <el-card class="search-card">
@@ -104,7 +84,7 @@
     <el-card class="table-card">
       <div slot="header" class="table-header">
         <span><i class="el-icon-tickets" /> 项目列表</span>
-        <el-button type="primary" icon="el-icon-download" size="small" @click="getExcel">导出Excel</el-button>
+        <el-button type="" icon="el-icon-download" size="small" class="export-btn" @click="getExcel">导出Excel</el-button>
       </div>
       <div class="table-wrapper">
         <el-table v-loading="loading" :data="proList" stripe border highlight-current-row>
@@ -154,104 +134,141 @@
       </div>
     </el-card>
 
-    <!-- 项目信息查看对话框 -->
-    <el-dialog :title="title" :visible.sync="dialogFormVisible" :close-on-click-modal="false" width="75%" top="5vh" @close="clearForm">
-      <el-form ref="proFormRef" :model="proForm" label-width="120px" class="pro-form">
-        <el-divider content-position="left"><i class="el-icon-info" /> 基本信息</el-divider>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="项目名称">
-              <el-input v-model="proForm.proName" readonly />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="项目负责人">
-              <el-select v-model="proForm.proChargeId" placeholder="请选择" filterable class="full-width">
-                <el-option v-for="item in userList" :key="item.userId" :label="item.username" :value="item.userId" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="项目学科">
-              <el-input v-model="proForm.proSubject" readonly />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="项目所属">
-              <el-select v-model="proForm.proSchoolId" placeholder="请选择" filterable class="full-width">
-                <el-option v-for="item in schoolList" :key="item.schoolId" :label="item.schoolDesc" :value="item.schoolId" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="成果类别">
-              <el-select v-model="proForm.resultsTypeId" placeholder="请选择" filterable class="full-width">
-                <el-option v-for="item in resultsTypeList" :key="item.resultsTypeId" :label="item.resultsTypeDesc" :value="item.resultsTypeId" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="项目状态">
-              <el-tag :type="getStatusTagType(proForm.proStatusId)" size="small">{{ proForm.statusDesc }}</el-tag>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="项目成员">
-              <el-input v-model="proForm.members" readonly />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="项目预算">
-              <el-input v-model="proForm.budget" readonly />
-            </el-form-item>
-          </el-col>
-        </el-row>
+    <!-- 项目详情对话框 -->
+    <el-dialog :title="'项目详情 - ' + proForm.proName" :visible.sync="dialogFormVisible" :close-on-click-modal="false"
+               width="900px" class="detail-dialog" style="left: 180px; top: -50px;" @close="clearForm">
+      <div class="detail-content">
+        <!-- 基本信息卡片 -->
+        <el-card class="detail-card" shadow="hover">
+          <div slot="header" class="card-header-custom">
+            <i class="el-icon-info"></i>
+            <span>基本信息</span>
+          </div>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-user"></i> 项目负责人</div>
+                <div class="info-value">{{ proForm.proChargeName }}</div>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-office-building"></i> 所属单位</div>
+                <div class="info-value">{{ proForm.schoolDesc }}</div>
+              </div>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-reading"></i> 学科分类</div>
+                <div class="info-value">{{ proForm.proSubject }}</div>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-collection"></i> 成果类别</div>
+                <div class="info-value">{{ proForm.resultsTypeDesc }}</div>
+              </div>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-coin"></i> 项目预算</div>
+                <div class="info-value budget">{{ formatBudget(proForm.budget) }} 元</div>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-s-order"></i> 项目状态</div>
+                <div class="info-value"><el-tag :type="getStatusTagType(proForm.proStatusId)" size="small">{{ proForm.statusDesc }}</el-tag></div>
+              </div>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-user-solid"></i> 项目成员</div>
+                <div class="info-value">{{ proForm.members || '暂无' }}</div>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-date"></i> 更新时间</div>
+                <div class="info-value">{{ proForm.updateTime }}</div>
+              </div>
+            </el-col>
+          </el-row>
+        </el-card>
 
-        <el-divider content-position="left"><i class="el-icon-document" /> 项目内容</el-divider>
-        <el-form-item label="预期目标">
-          <el-input v-model="proForm.purpose" type="textarea" :rows="3" readonly />
-        </el-form-item>
-        <el-form-item label="预期结果">
-          <el-input v-model="proForm.expectedResult" type="textarea" :rows="3" readonly />
-        </el-form-item>
-        <el-form-item label="方案分析">
-          <el-input v-model="proForm.schemeAnalysis" type="textarea" :rows="4" readonly />
-        </el-form-item>
+        <!-- 项目详情卡片 -->
+        <el-card class="detail-card" shadow="hover">
+          <div slot="header" class="card-header-custom">
+            <i class="el-icon-document"></i>
+            <span>项目详情</span>
+          </div>
+          <div class="detail-section">
+            <div class="detail-title"><i class="el-icon-target"></i> 预期目标</div>
+            <div class="detail-content-text">{{ proForm.purpose || '暂无' }}</div>
+          </div>
+          <el-divider></el-divider>
+          <div class="detail-section">
+            <div class="detail-title"><i class="el-icon-trophy"></i> 预期结果</div>
+            <div class="detail-content-text">{{ proForm.expectedResult || '暂无' }}</div>
+          </div>
+          <el-divider></el-divider>
+          <div class="detail-section">
+            <div class="detail-title"><i class="el-icon-data-analysis"></i> 方案分析</div>
+            <div class="detail-content-text">{{ proForm.schemeAnalysis || '暂无' }}</div>
+          </div>
+        </el-card>
 
-        <el-divider content-position="left"><i class="el-icon-paperclip" /> 附件材料</el-divider>
-        <el-form-item label="项目申报书">
-          <div class="file-item">
-            <el-input v-model="proForm.proProposalUrl" style="width: 70%;" readonly />
-            <el-button v-if="proForm.proProposalUrl" type="primary" size="small" @click="download(proForm.proProposalUrl)">
-              <i class="el-icon-download" /> 下载
-            </el-button>
+        <!-- 文件下载卡片 -->
+        <el-card class="detail-card" shadow="hover">
+          <div slot="header" class="card-header-custom">
+            <i class="el-icon-folder-opened"></i>
+            <span>项目文件</span>
           </div>
-        </el-form-item>
-        <el-form-item v-if="proForm.proStatusId >= 5" label="中期检查报告">
-          <div class="file-item">
-            <el-input v-model="proForm.interInspectUrl" style="width: 70%;" readonly />
-            <el-button v-if="proForm.interInspectUrl" type="success" size="small" @click="download(proForm.interInspectUrl)">
-              <i class="el-icon-download" /> 下载
-            </el-button>
-          </div>
-        </el-form-item>
-        <el-form-item v-if="proForm.proStatusId >= 7" label="项目结项书">
-          <div class="file-item">
-            <el-input v-model="proForm.proEndfileUrl" style="width: 70%;" readonly />
-            <el-button v-if="proForm.proEndfileUrl" type="success" size="small" @click="download(proForm.proEndfileUrl)">
-              <i class="el-icon-download" /> 下载
-            </el-button>
-          </div>
-        </el-form-item>
-      </el-form>
+          <el-row :gutter="20">
+            <el-col :span="8">
+              <div class="file-item">
+                <div class="file-icon project-file"><i class="el-icon-document"></i></div>
+                <div class="file-info">
+                  <div class="file-name">项目申报书</div>
+                  <div class="file-status" v-if="proForm.proProposalUrl"><i class="el-icon-check"></i> 已上传</div>
+                  <div class="file-status no-file" v-else><i class="el-icon-close"></i> 暂无文件</div>
+                </div>
+                <el-button v-if="proForm.proProposalUrl" type="primary" size="small" icon="el-icon-download" @click="download(proForm.proProposalUrl)">下载</el-button>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="file-item">
+                <div class="file-icon inspect-file"><i class="el-icon-edit-outline"></i></div>
+                <div class="file-info">
+                  <div class="file-name">中期检查报告</div>
+                  <div class="file-status" v-if="proForm.interInspectUrl"><i class="el-icon-check"></i> 已上传</div>
+                  <div class="file-status no-file" v-else><i class="el-icon-close"></i> 暂无文件</div>
+                </div>
+                <el-button v-if="proForm.interInspectUrl" type="warning" size="small" icon="el-icon-download" @click="download(proForm.interInspectUrl)">下载</el-button>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="file-item">
+                <div class="file-icon end-file"><i class="el-icon-finished"></i></div>
+                <div class="file-info">
+                  <div class="file-name">项目结项书</div>
+                  <div class="file-status" v-if="proForm.proEndfileUrl"><i class="el-icon-check"></i> 已上传</div>
+                  <div class="file-status no-file" v-else><i class="el-icon-close"></i> 暂无文件</div>
+                </div>
+                <el-button v-if="proForm.proEndfileUrl" type="success" size="small" icon="el-icon-download" @click="download(proForm.proEndfileUrl)">下载</el-button>
+              </div>
+            </el-col>
+          </el-row>
+        </el-card>
+      </div>
       <div slot="footer" class="dialog-footer">
-        <el-button @click="dialogFormVisible = false">关闭</el-button>
+        <el-button icon="el-icon-close" @click="dialogFormVisible = false">关闭</el-button>
       </div>
     </el-dialog>
   </div>
@@ -492,88 +509,79 @@ export default {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
-  padding: 15px 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-radius: 8px;
-  color: white;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #ecf5ff 0%, #d9ecff 100%);
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.1);
 }
 
-.page-header h2 {
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-left i {
+  font-size: 28px;
+  color: #409eff;
+}
+
+.header-left h2 {
   margin: 0;
   font-size: 22px;
   font-weight: 600;
+  color: #1a5f7a;
 }
 
-.page-header h2 i {
-  margin-right: 10px;
-}
-
-.school-name {
-  font-size: 14px;
-  background: rgba(255, 255, 255, 0.2);
-  padding: 6px 16px;
-  border-radius: 20px;
-}
-
-.statistics-cards {
-  margin-bottom: 20px;
-}
-
-.stat-card {
+.header-stats {
   display: flex;
-  align-items: center;
-  padding: 20px;
-  border-radius: 10px;
-  transition: transform 0.3s, box-shadow 0.3s;
-  cursor: pointer;
+  gap: 20px;
 }
 
-.stat-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-}
-
-.stat-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
+.stat-item {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  color: white;
-  margin-right: 20px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  min-width: 80px;
+  transition: transform 0.3s;
 }
 
-.stat-total .stat-icon {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+.stat-item:hover {
+  transform: translateY(-2px);
 }
 
-.stat-pending .stat-icon {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #409EFF;
 }
 
-.stat-progress .stat-icon {
-  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+.stat-label {
+  font-size: 12px;
+  color: #606266;
+  margin-top: 4px;
 }
 
-.stat-completed .stat-icon {
-  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-}
+.stat-total { background: #ecf5ff; }
+.stat-pending { background: #fdf6ec; }
+.stat-progress { background: #f0f9eb; }
+.stat-completed { background: #e1f3d8; }
 
 .stat-info {
   flex: 1;
 }
 
 .stat-value {
-  font-size: 32px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 600;
   color: #303133;
   line-height: 1;
 }
 
 .stat-label {
-  font-size: 14px;
+  font-size: 13px;
   color: #909399;
   margin-top: 8px;
 }
@@ -651,8 +659,8 @@ export default {
 }
 
 .search-card {
-  margin-bottom: 20px;
-  border-radius: 10px;
+  margin-bottom: 16px;
+  border-radius: 8px;
 }
 
 .search-form {
@@ -712,7 +720,7 @@ export default {
 }
 
 .table-card {
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
 .table-header {
@@ -732,6 +740,17 @@ export default {
 .table-header > span i {
   margin-right: 8px;
   color: #409EFF;
+}
+
+.export-btn {
+  background-color: #ecf5ff !important;
+  border-color: #b3d8fd !important;
+  color: #409EFF !important;
+}
+
+.export-btn:hover {
+  background-color: #d9ecff !important;
+  border-color: #9ac5f2 !important;
 }
 
 .table-wrapper {
@@ -754,7 +773,7 @@ export default {
 }
 
 .pagination-wrapper {
-  margin-top: 20px;
+  margin-top: 16px;
   text-align: right;
 }
 
@@ -771,6 +790,190 @@ export default {
   display: flex;
   align-items: center;
   gap: 15px;
+}
+
+.detail-dialog /deep/ .el-dialog__header {
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
+  padding: 18px 20px;
+  border-radius: 8px 8px 0 0;
+}
+
+.detail-dialog /deep/ .el-dialog__title {
+  color: #fff !important;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.detail-dialog /deep/ .el-dialog__headerbtn .el-dialog__close {
+  color: #fff !important;
+  font-size: 20px;
+}
+
+.detail-dialog /deep/ .el-dialog__body {
+  padding: 20px;
+  background-color: #f5f7fa;
+}
+
+.detail-dialog /deep/ .el-dialog {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.detail-content {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.detail-card {
+  margin-bottom: 20px;
+  border-radius: 8px;
+  border: none;
+}
+
+.detail-card:last-child {
+  margin-bottom: 0;
+}
+
+.card-header-custom {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+  display: flex;
+  align-items: center;
+}
+
+.card-header-custom i {
+  margin-right: 10px;
+  color: #409EFF;
+  font-size: 18px;
+}
+
+.info-item {
+  margin-bottom: 16px;
+  padding: 12px;
+  background-color: #fff;
+  border-radius: 6px;
+  border-left: 4px solid #409EFF;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.info-label {
+  font-size: 13px;
+  color: #909399;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+}
+
+.info-label i {
+  margin-right: 6px;
+  color: #409EFF;
+}
+
+.info-value {
+  font-size: 15px;
+  color: #303133;
+  font-weight: 500;
+}
+
+.info-value.budget {
+  color: #f56c6c;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.detail-section {
+  margin-bottom: 16px;
+}
+
+.detail-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  background-color: #ecf5ff;
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+
+.detail-title i {
+  margin-right: 8px;
+  color: #409EFF;
+}
+
+.detail-content-text {
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.8;
+  padding: 12px;
+  background-color: #fff;
+  border-radius: 6px;
+  min-height: 60px;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s;
+}
+
+.file-item:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+}
+
+.file-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+}
+
+.file-icon i {
+  font-size: 24px;
+  color: #fff;
+}
+
+.file-icon.project-file {
+  background: linear-gradient(135deg, #409EFF, #66b1ff);
+}
+
+.file-icon.inspect-file {
+  background: linear-gradient(135deg, #e6a23c, #ebb563);
+}
+
+.file-icon.end-file {
+  background: linear-gradient(135deg, #67c23a, #85ce61);
+}
+
+.file-info {
+  flex: 1;
+  margin-right: 12px;
+}
+
+.file-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 4px;
+}
+
+.file-status {
+  font-size: 12px;
+  color: #67c23a;
+}
+
+.file-status.no-file {
+  color: #909399;
 }
 
 :deep(.el-collapse-item__header) {

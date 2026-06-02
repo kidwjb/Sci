@@ -3,232 +3,597 @@
 <!-- eslint-disable vue/max-attributes-per-line -->
 <template>
   <div class="audit-container">
-    <!-- 统计卡片区域 -->
-    <el-row :gutter="20" class="stat-cards">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card pending">
-          <div class="stat-icon">
-            <i class="el-icon-document-copy" />
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ total }}</div>
-            <div class="stat-label">待审核项目</div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card today">
-          <div class="stat-icon">
-            <i class="el-icon-date" />
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ todayCount }}</div>
-            <div class="stat-label">今日提交</div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card passed">
-          <div class="stat-icon">
-            <i class="el-icon-circle-check" />
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ passedCount }}</div>
-            <div class="stat-label">本月通过</div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card rejected">
-          <div class="stat-icon">
-            <i class="el-icon-circle-close" />
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ rejectedCount }}</div>
-            <div class="stat-label">本月驳回</div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <!-- 搜索筛选区域 -->
-    <el-card class="search-card" shadow="never">
-      <el-row :gutter="15" class="search-row">
-        <el-col :span="8">
-          <span class="search-label">项目名称</span>
-          <el-input v-model="searchModel.proName" placeholder="请输入项目名称" clearable prefix-icon="el-icon-search" />
-        </el-col>
-        <el-col :span="8">
-          <span class="search-label">负责人</span>
-          <el-select v-model="searchModel.proChargeId" placeholder="请选择负责人" filterable clearable>
-            <el-option v-for="item in userList" :key="item.userId" :label="item.username" :value="item.userId" />
-          </el-select>
-        </el-col>
-        <el-col :span="8">
-          <span class="search-label">项目学科</span>
-          <el-input v-model="searchModel.proSubject" placeholder="请输入学科" clearable prefix-icon="el-icon-notebook-2" />
-        </el-col>
-      </el-row>
-      <el-row :gutter="15" class="search-row button-row">
-        <el-col :span="8">
-          <span class="search-label">成果类别</span>
-          <el-select v-model="searchModel.resultsTypeId" placeholder="请选择成果类别" filterable clearable>
-            <el-option v-for="item in resultsTypeList" :key="item.resultsTypeId" :label="item.resultsTypeDesc" :value="item.resultsTypeId" />
-          </el-select>
-        </el-col>
-        <el-col :span="16">
-          <div class="button-group">
-            <el-button type="primary" icon="el-icon-search" @click="getProAuditList">查询</el-button>
-            <el-button icon="el-icon-refresh" @click="resetSearch">重置</el-button>
-          </div>
-        </el-col>
-      </el-row>
-    </el-card>
-
-    <!-- 批量操作栏 -->
-    <el-card class="table-toolbar" shadow="never" v-if="selectedProjects.length > 0">
-      <div class="selection-info">
-        <span>已选择 <el-tag type="primary">{{ selectedProjects.length }}</el-tag> 项</span>
-        <el-button type="success" size="small" icon="el-icon-check" @click="batchPass">批量通过</el-button>
-        <el-button type="danger" size="small" icon="el-icon-close" @click="batchReject">批量驳回</el-button>
-        <el-button type="text" icon="el-icon-delete" @click="clearSelection">清空选择</el-button>
+    <!-- 页面标题 + 统计数字 -->
+    <div class="page-header">
+      <div class="header-left">
+        <i class="el-icon-s-check"></i>
+        <h2>项目审核管理</h2>
       </div>
-    </el-card>
-
-    <!-- 结果列表 -->
-    <el-card class="table-card" shadow="never">
-      <div slot="header" class="table-header">
-        <span><i class="el-icon-document" /> 项目列表</span>
+      <div class="header-stats">
+        <div class="stat-item stat-total" :class="{ active: activeTab === 'declaration' || activeTab === 'interim' || activeTab === 'conclusion' || activeTab === 'extension' }">
+          <span class="stat-value">{{ currentStats.pending }}</span>
+          <span class="stat-label">{{ currentStats.pendingLabel }}</span>
+        </div>
+        <div class="stat-item stat-pending">
+          <span class="stat-value">{{ currentStats.today }}</span>
+          <span class="stat-label">今日提交</span>
+        </div>
+        <div class="stat-item stat-progress">
+          <span class="stat-value">{{ currentStats.passed }}</span>
+          <span class="stat-label">本月通过</span>
+        </div>
+        <div class="stat-item stat-completed">
+          <span class="stat-value">{{ currentStats.rejected }}</span>
+          <span class="stat-label">本月驳回</span>
+        </div>
       </div>
-      <el-table :data="proList" stripe border v-loading="loading" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="50" align="center" />
-        <el-table-column label="序号" width="70" align="center">
-          <template slot-scope="scope">
-            {{ (searchModel.pageNo - 1) * searchModel.pageSize + scope.$index + 1 }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="proName" label="项目名称" min-width="180" align="center" show-overflow-tooltip />
-        <el-table-column prop="proChargeName" label="负责人" width="100" align="center" />
-        <el-table-column prop="schoolDesc" label="所属单位" width="140" align="center" show-overflow-tooltip />
-        <el-table-column prop="proSubject" label="学科" width="120" align="center" />
-        <el-table-column prop="resultsTypeDesc" label="成果类别" width="120" align="center" />
-        <el-table-column prop="statusDesc" label="状态" width="130" align="center">
-          <template slot-scope="scope">
-            <el-tag :type="getStatusType(scope.row.proStatusId)" size="small" effect="light">
-              {{ scope.row.statusDesc }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="budget" label="预算(元)" width="110" align="center">
-          <template slot-scope="scope">
-            <span class="budget-text">{{ formatBudget(scope.row.budget) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="submitTime" label="提交时间" width="160" align="center" />
-        <el-table-column label="操作" width="200" fixed="right" align="center">
-          <template slot-scope="scope">
-            <el-button type="text" size="small" icon="el-icon-view" @click="openDetailDialog(scope.row)">详情</el-button>
-            <el-divider direction="vertical" />
-            <el-button type="text" size="small" icon="el-icon-check" class="pass-btn" @click="pass(scope.row)">通过</el-button>
-            <el-button type="text" size="small" icon="el-icon-close" class="reject-btn" @click="openRejectDialog(scope.row)">驳回</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+    </div>
 
-      <!-- 分页组件 -->
-      <div class="pagination-wrapper">
-        <el-pagination
-          :current-page="searchModel.pageNo"
-          :page-sizes="[5, 10, 20, 50]"
-          :page-size="searchModel.pageSize"
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-          background
-        />
-      </div>
-    </el-card>
+    <!-- 主审核Tab -->
+    <el-card class="main-card" shadow="never">
+      <el-tabs v-model="activeTab" type="border-card" @tab-click="handleTabClick">
+        <!-- 申报审核 -->
+        <el-tab-pane label="申报审核" name="declaration">
+          <el-card class="search-card" shadow="never">
+            <el-collapse>
+              <el-collapse-item title="高级筛选" name="search">
+                <el-form :inline="true" :model="declSearchModel" class="search-form">
+                  <el-row :gutter="16">
+                    <el-col :span="8">
+                      <el-form-item label="项目名称">
+                        <el-input v-model="declSearchModel.proName" placeholder="请输入项目名称" clearable size="small" />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="8">
+                      <el-form-item label="项目负责人">
+                        <el-select v-model="declSearchModel.proChargeId" placeholder="请选择负责人" filterable clearable size="small">
+                          <el-option v-for="item in userList" :key="item.userId" :label="item.username" :value="item.userId" />
+                        </el-select>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="8">
+                      <el-form-item label="项目学科">
+                        <el-input v-model="declSearchModel.proSubject" placeholder="请输入学科" clearable size="small" />
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+                  <el-row :gutter="16">
+                    <el-col :span="24" style="text-align: right; padding-right: 40px;">
+                      <el-button type="primary" icon="el-icon-search" size="small" @click="getDeclList">查询</el-button>
+                      <el-button icon="el-icon-refresh" size="small" @click="resetDeclSearch">重置</el-button>
+                    </el-col>
+                  </el-row>
+                </el-form>
+              </el-collapse-item>
+            </el-collapse>
+          </el-card>
 
-    <!-- 项目详情对话框 -->
-    <el-dialog :title="dialogTitle" :visible.sync="dialogFormVisible" width="900px" :close-on-click-modal="false" @close="clearForm" class="detail-dialog">
-      <el-tabs v-model="activeTab" type="border-card">
-        <el-tab-pane label="基本信息" name="basic">
-          <el-descriptions :column="2" border size="small">
-            <el-descriptions-item label="项目名称">{{ proForm.proName }}</el-descriptions-item>
-            <el-descriptions-item label="项目负责人">
-              <el-tag size="small" type="info">{{ proForm.proChargeName }}</el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="所属单位">{{ proForm.schoolDesc }}</el-descriptions-item>
-            <el-descriptions-item label="项目学科">{{ proForm.proSubject }}</el-descriptions-item>
-            <el-descriptions-item label="成果类别">{{ proForm.resultsTypeDesc }}</el-descriptions-item>
-            <el-descriptions-item label="项目状态">
-              <el-tag :type="getStatusType(proForm.proStatusId)" size="small">{{ proForm.statusDesc }}</el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="项目成员">{{ proForm.members }}</el-descriptions-item>
-            <el-descriptions-item label="项目预算">
-              <span class="budget-text">{{ formatBudget(proForm.budget) }}</span> 元
-            </el-descriptions-item>
-            <el-descriptions-item label="提交时间" :span="2">{{ proForm.submitTime }}</el-descriptions-item>
-          </el-descriptions>
+          <!-- 批量操作 -->
+          <el-card class="table-toolbar" shadow="never" v-if="declSelectedProjects.length > 0">
+            <div class="selection-info">
+              <span>已选择 <el-tag type="primary">{{ declSelectedProjects.length }}</el-tag> 项</span>
+              <el-button type="success" size="small" icon="el-icon-check" @click="declBatchPass">批量通过</el-button>
+              <el-button type="danger" size="small" icon="el-icon-close" @click="declBatchReject">批量驳回</el-button>
+              <el-button type="text" icon="el-icon-delete" @click="declClearSelection">清空选择</el-button>
+            </div>
+          </el-card>
+
+          <!-- 表格列表 -->
+          <el-card class="table-card" shadow="never">
+            <div slot="header" class="table-header">
+              <span><i class="el-icon-document" /> 申报审核列表</span>
+            </div>
+            <el-table :data="declProList" stripe border v-loading="declLoading" @selection-change="declSelectionChange">
+              <el-table-column type="selection" width="50" align="center" />
+              <el-table-column label="序号" width="70" align="center"><template slot-scope="scope">{{ (declSearchModel.pageNo - 1) * declSearchModel.pageSize + scope.$index + 1 }}</template></el-table-column>
+              <el-table-column prop="proName" label="项目名称" min-width="180" align="center" show-overflow-tooltip>
+                <template slot-scope="scope">
+                  <el-tooltip :content="scope.row.proName" placement="top" :open-delay="300">
+                    <span class="pro-name-cell">{{ scope.row.proName }}</span>
+                  </el-tooltip>
+                </template>
+              </el-table-column>
+              <el-table-column prop="proChargeName" label="负责人" width="100" align="center" />
+              <el-table-column prop="schoolDesc" label="所属学院" width="140" align="center" show-overflow-tooltip />
+              <el-table-column prop="proSubject" label="学科" width="120" align="center" />
+              <el-table-column prop="resultsTypeDesc" label="成果类别" width="120" align="center" />
+              <el-table-column prop="statusDesc" label="项目状态" width="140" align="center">
+                <template slot-scope="scope">
+                  <el-tag :type="getStatusType(scope.row.proStatusId)" effect="dark" size="small">
+                    <i :class="getStatusIcon(scope.row.proStatusId)" /> {{ scope.row.statusDesc }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column prop="budget" label="预算(元)" width="110" align="center"><template slot-scope="scope"><span class="budget-text">{{ formatBudget(scope.row.budget) }}</span></template></el-table-column>
+              <el-table-column prop="submitTime" label="提交时间" width="160" align="center" />
+              <el-table-column label="操作" width="200" fixed="right" align="center">
+                <template slot-scope="scope">
+                  <el-button type="text" size="small" icon="el-icon-view" @click="openDeclDetail(scope.row)">详情</el-button>
+                  <el-divider direction="vertical" />
+                  <el-button type="text" size="small" icon="el-icon-check" class="pass-btn" @click="declPass(scope.row)">通过</el-button>
+                  <el-button type="text" size="small" icon="el-icon-close" class="reject-btn" @click="openDeclReject(scope.row)">驳回</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="pagination-wrapper"><el-pagination :current-page="declSearchModel.pageNo" :page-sizes="[5,10,20,50]" :page-size="declSearchModel.pageSize" layout="total, sizes, prev, pager, next, jumper" :total="declTotal" @size-change="declSizeChange" @current-change="declPageChange" background /></div>
+          </el-card>
         </el-tab-pane>
-        <el-tab-pane label="项目详情" name="detail">
-          <div class="detail-section">
-            <h4><i class="el-icon-aim" /> 预期目标</h4>
-            <el-input type="textarea" v-model="proForm.purpose" :rows="3" readonly />
-          </div>
-          <div class="detail-section">
-            <h4><i class="el-icon-document" /> 预期结果</h4>
-            <el-input type="textarea" v-model="proForm.expectedResult" :rows="3" readonly />
-          </div>
-          <div class="detail-section">
-            <h4><i class="el-icon-data-analysis" /> 方案分析</h4>
-            <el-input type="textarea" v-model="proForm.schemeAnalysis" :rows="4" readonly />
-          </div>
+
+        <!-- 中期检查 -->
+        <el-tab-pane label="中期检查" name="interim">
+          <el-card class="search-card" shadow="never">
+            <el-collapse>
+              <el-collapse-item title="高级筛选" name="search">
+                <el-form :inline="true" :model="declSearchModel" class="search-form">
+                  <el-row :gutter="16">
+                    <el-col :span="8">
+                      <el-form-item label="项目名称">
+                        <el-input v-model="declSearchModel.proName" placeholder="请输入项目名称" clearable size="small" />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="8">
+                      <el-form-item label="项目负责人">
+                        <el-select v-model="declSearchModel.proChargeId" placeholder="请选择负责人" filterable clearable size="small">
+                          <el-option v-for="item in userList" :key="item.userId" :label="item.username" :value="item.userId" />
+                        </el-select>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="8">
+                      <el-form-item label="项目学科">
+                        <el-input v-model="declSearchModel.proSubject" placeholder="请输入学科" clearable size="small" />
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+                  <el-row :gutter="16">
+                    <el-col :span="24" style="text-align: right; padding-right: 40px;">
+                      <el-button type="primary" icon="el-icon-search" size="small" @click="getDeclList">查询</el-button>
+                      <el-button icon="el-icon-refresh" size="small" @click="resetDeclSearch">重置</el-button>
+                    </el-col>
+                  </el-row>
+                </el-form>
+              </el-collapse-item>
+            </el-collapse>
+          </el-card>
+
+          <el-card class="table-toolbar" shadow="never" v-if="interimSelectedProjects.length > 0">
+            <div class="selection-info">
+              <span>已选择 <el-tag type="primary">{{ interimSelectedProjects.length }}</el-tag> 项</span>
+              <el-button type="success" size="small" icon="el-icon-check" @click="interimBatchPass">批量通过</el-button>
+              <el-button type="danger" size="small" icon="el-icon-close" @click="interimBatchReject">批量驳回</el-button>
+              <el-button type="text" icon="el-icon-delete" @click="interimClearSelection">清空选择</el-button>
+            </div>
+          </el-card>
+
+          <el-card class="table-card" shadow="never">
+            <div slot="header" class="table-header">
+              <span><i class="el-icon-document" /> 中期检查列表</span>
+            </div>
+            <el-table :data="interimProList" stripe border v-loading="interimLoading" @selection-change="interimSelectionChange">
+              <el-table-column type="selection" width="50" align="center" />
+              <el-table-column label="序号" width="70" align="center"><template slot-scope="scope">{{ (interimSearchModel.pageNo - 1) * interimSearchModel.pageSize + scope.$index + 1 }}</template></el-table-column>
+              <el-table-column prop="proName" label="项目名称" min-width="180" align="center" show-overflow-tooltip />
+              <el-table-column prop="proChargeName" label="负责人" width="100" align="center" />
+              <el-table-column prop="schoolDesc" label="所属单位" width="140" align="center" show-overflow-tooltip />
+              <el-table-column prop="proSubject" label="学科" width="120" align="center" />
+              <el-table-column prop="resultsTypeDesc" label="成果类别" width="120" align="center" />
+              <el-table-column prop="statusDesc" label="状态" width="130" align="center"><template slot-scope="scope"><el-tag :type="getStatusType(scope.row.proStatusId)" size="small" effect="light">{{ scope.row.statusDesc }}</el-tag></template></el-table-column>
+              <el-table-column prop="budget" label="预算(元)" width="110" align="center"><template slot-scope="scope"><span class="budget-text">{{ formatBudget(scope.row.budget) }}</span></template></el-table-column>
+              <el-table-column prop="submitTime" label="提交时间" width="160" align="center" />
+              <el-table-column label="操作" width="200" fixed="right" align="center">
+                <template slot-scope="scope">
+                  <el-button type="text" size="small" icon="el-icon-view" @click="openInterimDetail(scope.row)">详情</el-button>
+                  <el-divider direction="vertical" />
+                  <el-button type="text" size="small" icon="el-icon-check" class="pass-btn" @click="interimPass(scope.row)">通过</el-button>
+                  <el-button type="text" size="small" icon="el-icon-close" class="reject-btn" @click="openInterimReject(scope.row)">驳回</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="pagination-wrapper"><el-pagination :current-page="interimSearchModel.pageNo" :page-sizes="[5,10,20,50]" :page-size="interimSearchModel.pageSize" layout="total, sizes, prev, pager, next, jumper" :total="interimTotal" @size-change="interimSizeChange" @current-change="interimPageChange" background /></div>
+          </el-card>
         </el-tab-pane>
-        <el-tab-pane label="申报材料" name="files">
+
+        <!-- 结题审核 -->
+        <el-tab-pane label="结题审核" name="conclusion">
+          <el-card class="search-card" shadow="never">
+            <el-collapse>
+              <el-collapse-item title="高级筛选" name="search">
+                <el-form :inline="true" :model="declSearchModel" class="search-form">
+                  <el-row :gutter="16">
+                    <el-col :span="8">
+                      <el-form-item label="项目名称">
+                        <el-input v-model="declSearchModel.proName" placeholder="请输入项目名称" clearable size="small" />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="8">
+                      <el-form-item label="项目负责人">
+                        <el-select v-model="declSearchModel.proChargeId" placeholder="请选择负责人" filterable clearable size="small">
+                          <el-option v-for="item in userList" :key="item.userId" :label="item.username" :value="item.userId" />
+                        </el-select>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="8">
+                      <el-form-item label="项目学科">
+                        <el-input v-model="declSearchModel.proSubject" placeholder="请输入学科" clearable size="small" />
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+                  <el-row :gutter="16">
+                    <el-col :span="24" style="text-align: right; padding-right: 40px;">
+                      <el-button type="primary" icon="el-icon-search" size="small" @click="getDeclList">查询</el-button>
+                      <el-button icon="el-icon-refresh" size="small" @click="resetDeclSearch">重置</el-button>
+                    </el-col>
+                  </el-row>
+                </el-form>
+              </el-collapse-item>
+            </el-collapse>
+          </el-card>
+
+          <el-card class="table-card" shadow="never">
+            <div slot="header" class="table-header">
+              <span><i class="el-icon-document-checked" /> 结题审核列表</span>
+              <span class="total-count">共 {{ conclTotal }} 条待审核项目</span>
+            </div>
+            <el-table :data="conclProList" stripe border v-loading="conclLoading">
+              <el-table-column type="index" label="序号" width="60" align="center" />
+              <el-table-column prop="proName" label="项目名称" min-width="180" show-overflow-tooltip align="center" />
+              <el-table-column prop="proChargeName" label="项目负责人" width="100" align="center" />
+              <el-table-column prop="schoolDesc" label="所属学院" width="120" align="center" />
+              <el-table-column prop="budget" label="项目预算(元)" width="120" align="center"><template slot-scope="scope"><span class="budget-text">{{ scope.row.budget | formatMoney }}</span></template></el-table-column>
+              <el-table-column prop="statusDesc" label="项目状态" width="120" align="center"><template slot-scope="scope"><el-tag :type="getConclStatusType(scope.row.proStatusId)" size="small">{{ scope.row.statusDesc }}</el-tag></template></el-table-column>
+              <el-table-column label="结题材料" width="120" align="center">
+                <template slot-scope="scope">
+                  <el-button v-if="scope.row.proEndfileUrl" type="text" size="small" @click="viewConclMaterials(scope.row)"><i class="el-icon-paperclip"></i> 查看材料</el-button>
+                  <span v-else class="no-material">暂无材料</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" width="220" align="center" fixed="right">
+                <template slot-scope="scope">
+                  <el-button v-if="scope.row.proStatusId === 19" type="primary" size="small" icon="el-icon-edit" @click="openConclAudit(scope.row)">审核</el-button>
+                  <el-button type="info" size="small" icon="el-icon-view" @click="viewConclOpinion(scope.row.proId)">查看意见</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="pagination-wrapper"><el-pagination :current-page="conclSearchModel.pageNo" :page-sizes="[5,10,20,50]" :page-size="conclSearchModel.pageSize" layout="total, sizes, prev, pager, next, jumper" :total="conclTotal" @size-change="conclSizeChange" @current-change="conclPageChange" /></div>
+          </el-card>
+        </el-tab-pane>
+
+        <!-- 延期审核 -->
+        <el-tab-pane label="延期审核" name="extension">
+          <el-card class="search-card" shadow="never">
+            <el-collapse>
+              <el-collapse-item title="高级筛选" name="search">
+                <el-form :inline="true" :model="declSearchModel" class="search-form">
+                  <el-row :gutter="16">
+                    <el-col :span="8">
+                      <el-form-item label="项目名称">
+                        <el-input v-model="declSearchModel.proName" placeholder="请输入项目名称" clearable size="small" />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="8">
+                      <el-form-item label="项目负责人">
+                        <el-select v-model="declSearchModel.proChargeId" placeholder="请选择负责人" filterable clearable size="small">
+                          <el-option v-for="item in userList" :key="item.userId" :label="item.username" :value="item.userId" />
+                        </el-select>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="8">
+                      <el-form-item label="项目学科">
+                        <el-input v-model="declSearchModel.proSubject" placeholder="请输入学科" clearable size="small" />
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+                  <el-row :gutter="16">
+                    <el-col :span="24" style="text-align: right; padding-right: 40px;">
+                      <el-button type="primary" icon="el-icon-search" size="small" @click="getDeclList">查询</el-button>
+                      <el-button icon="el-icon-refresh" size="small" @click="resetDeclSearch">重置</el-button>
+                    </el-col>
+                  </el-row>
+                </el-form>
+              </el-collapse-item>
+            </el-collapse>
+          </el-card>
+
+          <el-card class="table-card" shadow="never">
+            <div slot="header" class="table-header">
+              <span><i class="el-icon-time" /> 延期审核列表</span>
+              <span class="total-count">共 {{ extTotal }} 条申请</span>
+            </div>
+            <el-table :data="extList" stripe border v-loading="extLoading">
+              <el-table-column type="index" label="序号" width="60" align="center" />
+              <el-table-column prop="proName" label="项目名称" min-width="180" show-overflow-tooltip align="center" />
+              <el-table-column prop="userName" label="申请人" width="100" align="center" />
+              <el-table-column prop="schoolName" label="所属学院" width="130" align="center" />
+              <el-table-column label="延期时间" width="220" align="center">
+                <template slot-scope="scope">
+                  <div class="date-range">
+                    <span class="original-date"><i class="el-icon-date"></i> {{ scope.row.originalEndDate }}</span>
+                    <i class="el-icon-arrow-right arrow-icon"></i>
+                    <span class="new-date"><i class="el-icon-calendar"></i> {{ scope.row.newEndDate }}</span>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column prop="extensionReason" label="延期原因" min-width="150" show-overflow-tooltip align="center"><template slot-scope="scope"><el-tooltip :content="scope.row.extensionReason" placement="top"><span class="reason-text">{{ scope.row.extensionReason }}</span></el-tooltip></template></el-table-column>
+              <el-table-column prop="statusName" label="审核状态" width="120" align="center"><template slot-scope="scope"><el-tag :type="getExtStatusType(scope.row.extensionStatusId)" size="small" effect="plain">{{ scope.row.statusName }}</el-tag></template></el-table-column>
+              <el-table-column label="操作" width="180" align="center" fixed="right">
+                <template slot-scope="scope">
+                  <el-button v-if="scope.row.extensionStatusId === 25" type="primary" size="small" icon="el-icon-edit" @click="openExtAudit(scope.row)">审核</el-button>
+                  <el-button type="info" size="small" icon="el-icon-view" @click="viewExtDetail(scope.row)">查看详情</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="pagination-wrapper"><el-pagination :current-page="extSearchModel.pageNo" :page-sizes="[5,10,20,50]" :page-size="extSearchModel.pageSize" layout="total, sizes, prev, pager, next, jumper" :total="extTotal" @size-change="extSizeChange" @current-change="extPageChange" /></div>
+          </el-card>
+        </el-tab-pane>
+      </el-tabs>
+    </el-card>
+
+    <!-- ========== 申报审核 详情对话框 ========== -->
+    <el-dialog :title="declDialogTitle" :visible.sync="declDialogVisible" width="900px" :close-on-click-modal="false" @close="declClearForm" class="detail-dialog" style="left: 180px; top: -50px;">
+      <div class="detail-content">
+        <el-card class="detail-card" shadow="hover">
+          <div slot="header" class="card-header-custom"><i class="el-icon-info"></i><span>基本信息</span></div>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-user"></i> 项目负责人</div>
+                <div class="info-value"><el-tag size="small" type="info">{{ declProForm.proChargeName }}</el-tag></div>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-office-building"></i> 所属单位</div>
+                <div class="info-value">{{ declProForm.schoolDesc }}</div>
+              </div>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-reading"></i> 学科分类</div>
+                <div class="info-value">{{ declProForm.proSubject }}</div>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-collection"></i> 成果类别</div>
+                <div class="info-value">{{ declProForm.resultsTypeDesc }}</div>
+              </div>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-coin"></i> 项目预算</div>
+                <div class="info-value budget">{{ formatBudget(declProForm.budget) }} 元</div>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-s-order"></i> 项目状态</div>
+                <div class="info-value"><el-tag :type="getStatusType(declProForm.proStatusId)" effect="dark" size="small"><i :class="getStatusIcon(declProForm.proStatusId)" /> {{ declProForm.statusDesc }}</el-tag></div>
+              </div>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-user-solid"></i> 项目成员</div>
+                <div class="info-value">{{ declProForm.members || '暂无' }}</div>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-date"></i> 提交时间</div>
+                <div class="info-value">{{ declProForm.submitTime || '暂无' }}</div>
+              </div>
+            </el-col>
+          </el-row>
+        </el-card>
+
+        <el-card class="detail-card" shadow="hover">
+          <div slot="header" class="card-header-custom"><i class="el-icon-document"></i><span>项目详情</span></div>
+          <div class="detail-section"><div class="detail-title"><i class="el-icon-target"></i> 预期目标</div><div class="detail-content-text">{{ declProForm.purpose || '暂无' }}</div></div>
+          <el-divider></el-divider>
+          <div class="detail-section"><div class="detail-title"><i class="el-icon-trophy"></i> 预期结果</div><div class="detail-content-text">{{ declProForm.expectedResult || '暂无' }}</div></div>
+          <el-divider></el-divider>
+          <div class="detail-section"><div class="detail-title"><i class="el-icon-data-analysis"></i> 方案分析</div><div class="detail-content-text">{{ declProForm.schemeAnalysis || '暂无' }}</div></div>
+        </el-card>
+
+        <el-card class="detail-card" shadow="hover">
+          <div slot="header" class="card-header-custom"><i class="el-icon-folder-opened"></i><span>申报材料</span></div>
           <div class="file-section">
-            <h4><i class="el-icon-paperclip" /> 项目申报书</h4>
-            <div class="file-item" v-if="proForm.proProposalUrl">
-              <i class="el-icon-document" />
-              <span class="file-name">{{ getFileName(proForm.proProposalUrl) }}</span>
-              <el-button type="primary" size="small" icon="el-icon-download" @click="download(proForm.proProposalUrl)">下载</el-button>
+            <div class="file-item" v-if="declProForm.proProposalUrl">
+              <div class="file-icon project-file"><i class="el-icon-document"></i></div>
+              <div class="file-info">
+                <div class="file-name">项目申报书</div>
+                <div class="file-status"><i class="el-icon-check"></i> 已上传</div>
+              </div>
+              <el-button type="primary" size="small" icon="el-icon-download" @click="download(declProForm.proProposalUrl)">下载</el-button>
             </div>
             <el-empty v-else description="暂无附件" :image-size="60" />
           </div>
+        </el-card>
+
+      </div>
+      <div slot="footer" class="dialog-footer"><el-button icon="el-icon-close" @click="declDialogVisible=false">关 闭</el-button></div>
+    </el-dialog>
+
+    <!-- 申报审核 驳回对话框 -->
+    <el-dialog title="驳回项目" :visible.sync="declRejectVisible" width="500px" :close-on-click-modal="false">
+      <el-form :model="declRejectForm" :rules="declRejectRules" ref="declRejectFormRef" label-width="100px">
+        <el-form-item label="项目名称"><span class="reject-project-name">{{ declRejectForm.proName }}</span></el-form-item>
+        <el-form-item label="驳回原因" prop="rejectReason"><el-input type="textarea" v-model="declRejectForm.rejectReason" :rows="4" placeholder="请输入驳回原因，以便教师修改" maxlength="500" show-word-limit /></el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer"><el-button @click="declRejectVisible=false">取 消</el-button><el-button type="danger" @click="declConfirmReject">确认驳回</el-button></div>
+    </el-dialog>
+
+    <!-- ========== 中期检查 详情对话框 ========== -->
+    <el-dialog :title="interimDialogTitle" :visible.sync="interimDialogVisible" width="900px" :close-on-click-modal="false" @close="interimClearForm" class="detail-dialog">
+      <el-tabs v-model="interimActiveTab" type="border-card">
+        <el-tab-pane label="基本信息" name="basic">
+          <el-descriptions :column="2" border size="small">
+            <el-descriptions-item label="项目名称">{{ interimProForm.proName }}</el-descriptions-item>
+            <el-descriptions-item label="项目负责人"><el-tag size="small" type="info">{{ interimProForm.proChargeName }}</el-tag></el-descriptions-item>
+            <el-descriptions-item label="所属单位">{{ interimProForm.schoolDesc }}</el-descriptions-item>
+            <el-descriptions-item label="项目学科">{{ interimProForm.proSubject }}</el-descriptions-item>
+            <el-descriptions-item label="成果类别">{{ interimProForm.resultsTypeDesc }}</el-descriptions-item>
+            <el-descriptions-item label="项目状态"><el-tag :type="getStatusType(interimProForm.proStatusId)" size="small">{{ interimProForm.statusDesc }}</el-tag></el-descriptions-item>
+            <el-descriptions-item label="项目成员">{{ interimProForm.members }}</el-descriptions-item>
+            <el-descriptions-item label="项目预算"><span class="budget-text">{{ formatBudget(interimProForm.budget) }}</span> 元</el-descriptions-item>
+            <el-descriptions-item label="提交时间" :span="2">{{ interimProForm.submitTime }}</el-descriptions-item>
+          </el-descriptions>
+        </el-tab-pane>
+        <el-tab-pane label="项目详情" name="detail">
+          <div class="detail-section"><h4><i class="el-icon-aim" /> 预期目标</h4><el-input type="textarea" v-model="interimProForm.purpose" :rows="3" readonly /></div>
+          <div class="detail-section"><h4><i class="el-icon-document" /> 预期结果</h4><el-input type="textarea" v-model="interimProForm.expectedResult" :rows="3" readonly /></div>
+          <div class="detail-section"><h4><i class="el-icon-data-analysis" /> 方案分析</h4><el-input type="textarea" v-model="interimProForm.schemeAnalysis" :rows="4" readonly /></div>
+        </el-tab-pane>
+        <el-tab-pane label="中期检查报告" name="interim">
+          <div class="file-section">
+            <h4><i class="el-icon-paperclip" /> 中期检查报告</h4>
+            <div class="file-item" v-if="interimProForm.interInspectUrl">
+              <i class="el-icon-document" /><span class="file-name">{{ interimGetFileName(interimProForm.interInspectUrl) }}</span>
+              <el-button type="primary" size="small" icon="el-icon-download" @click="download(interimProForm.interInspectUrl)">下载</el-button>
+            </div>
+            <el-empty v-else description="暂无中期检查报告" :image-size="60" />
+          </div>
         </el-tab-pane>
         <el-tab-pane label="审核历史" name="history">
-          <el-timeline v-if="auditHistory.length > 0">
-            <el-timeline-item v-for="(item, index) in auditHistory" :key="index" :timestamp="item.auditTime" :type="item.auditType === 'pass' ? 'success' : 'danger'" hollow>
-              <el-card shadow="never">
-                <h5>{{ item.auditType === 'pass' ? '审核通过' : '审核驳回' }}</h5>
-                <p class="audit-info">审核人：{{ item.auditorName }}</p>
-                <p class="audit-info">审核意见：{{ item.auditOpinion || '无' }}</p>
-              </el-card>
+          <el-timeline v-if="interimAuditHistory.length > 0">
+            <el-timeline-item v-for="(item,index) in interimAuditHistory" :key="index" :timestamp="item.auditTime" :type="item.auditType==='pass'?'success':'danger'" hollow>
+              <el-card shadow="never"><h5>{{ item.auditType==='pass'?'审核通过':'审核驳回' }}</h5><p class="audit-info">审核人：{{ item.auditorName }}</p><p class="audit-info">审核意见：{{ item.auditOpinion || '无' }}</p></el-card>
             </el-timeline-item>
           </el-timeline>
           <el-empty v-else description="暂无审核记录" :image-size="60" />
         </el-tab-pane>
       </el-tabs>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="dialogFormVisible = false">关 闭</el-button>
-      </div>
+      <div slot="footer" class="dialog-footer"><el-button @click="interimDialogVisible=false">关 闭</el-button></div>
     </el-dialog>
 
-    <!-- 驳回原因对话框 -->
-    <el-dialog title="驳回项目" :visible.sync="rejectDialogVisible" width="500px" :close-on-click-modal="false">
-      <el-form :model="rejectForm" :rules="rejectRules" ref="rejectFormRef" label-width="100px">
-        <el-form-item label="项目名称">
-          <span class="reject-project-name">{{ rejectForm.proName }}</span>
-        </el-form-item>
-        <el-form-item label="驳回原因" prop="rejectReason">
-          <el-input type="textarea" v-model="rejectForm.rejectReason" :rows="4" placeholder="请输入驳回原因，以便教师修改" maxlength="500" show-word-limit />
-        </el-form-item>
+    <!-- 中期检查 驳回对话框 -->
+    <el-dialog title="驳回项目" :visible.sync="interimRejectVisible" width="500px" :close-on-click-modal="false">
+      <el-form :model="interimRejectForm" :rules="interimRejectRules" ref="interimRejectFormRef" label-width="100px">
+        <el-form-item label="项目名称"><span class="reject-project-name">{{ interimRejectForm.proName }}</span></el-form-item>
+        <el-form-item label="驳回原因" prop="rejectReason"><el-input type="textarea" v-model="interimRejectForm.rejectReason" :rows="4" placeholder="请输入驳回原因，以便教师修改" maxlength="500" show-word-limit /></el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="rejectDialogVisible = false">取 消</el-button>
-        <el-button type="danger" @click="confirmReject">确认驳回</el-button>
+      <div slot="footer" class="dialog-footer"><el-button @click="interimRejectVisible=false">取 消</el-button><el-button type="danger" @click="interimConfirmReject">确认驳回</el-button></div>
+    </el-dialog>
+
+    <!-- ========== 结题审核 对话框 ========== -->
+    <el-dialog title="项目结题审核" :visible.sync="conclAuditVisible" width="800px" class="audit-dialog" :close-on-click-modal="false">
+      <el-card class="project-info-card" shadow="hover">
+        <div slot="header" class="card-header"><i class="el-icon-info"></i><span>项目基本信息</span></div>
+        <el-descriptions :column="2" border size="small">
+          <el-descriptions-item label="项目名称">{{ conclAuditForm.proName }}</el-descriptions-item>
+          <el-descriptions-item label="项目负责人">{{ conclAuditForm.proChargeName }}</el-descriptions-item>
+          <el-descriptions-item label="所属学院">{{ conclAuditForm.schoolDesc }}</el-descriptions-item>
+          <el-descriptions-item label="项目预算">¥ {{ conclAuditForm.budget | formatMoney }}</el-descriptions-item>
+        </el-descriptions>
+        <div class="material-section" v-if="conclAuditForm.proEndfileUrl">
+          <el-link type="primary" :href="conclAuditForm.proEndfileUrl" target="_blank"><i class="el-icon-paperclip"></i> 点击查看结项书</el-link>
+        </div>
+      </el-card>
+      <el-card class="audit-form-card" shadow="hover">
+        <div slot="header" class="card-header"><i class="el-icon-edit-outline"></i><span>审核信息</span></div>
+        <el-form ref="conclAuditFormRef" :model="conclAuditForm" :rules="conclRules" label-width="100px">
+          <el-form-item label="审核结果" prop="proStatusId">
+            <el-radio-group v-model="conclAuditForm.proStatusId" class="audit-result-group">
+              <el-radio :label="20"><span class="radio-label pass"><i class="el-icon-circle-check"></i> 提交答辩</span></el-radio>
+              <el-radio :label="22"><span class="radio-label reject"><i class="el-icon-circle-close"></i> 审核不通过</span></el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="结题评分" prop="conclusionScore">
+            <el-input-number v-model="conclAuditForm.conclusionScore" :min="0" :max="100" :step="1" size="medium" />
+            <span class="score-hint">（0-100分）</span>
+          </el-form-item>
+          <el-form-item label="审核意见" prop="conclusionContent">
+            <el-input v-model="conclAuditForm.conclusionContent" type="textarea" :rows="4" placeholder="请输入详细的审核意见..." maxlength="500" show-word-limit />
+          </el-form-item>
+        </el-form>
+      </el-card>
+      <div slot="footer" class="dialog-footer"><el-button @click="conclAuditVisible=false">取 消</el-button><el-button type="primary" icon="el-icon-check" @click="submitConclAudit">提交审核</el-button></div>
+    </el-dialog>
+
+    <!-- 结题意见记录 -->
+    <el-dialog title="结题意见记录" :visible.sync="conclOpinionVisible" width="900px" class="opinion-dialog">
+      <div class="opinion-timeline" v-if="conclOpinionList.length > 0">
+        <el-timeline>
+          <el-timeline-item v-for="(item,index) in conclOpinionList" :key="index" :timestamp="item.auditTime" placement="top" :type="getConclOpinionType(item.conclusionResult)">
+            <el-card shadow="hover">
+              <el-descriptions :column="3" size="small">
+                <el-descriptions-item label="意见类型"><el-tag size="small">{{ item.conclusionType }}</el-tag></el-descriptions-item>
+                <el-descriptions-item label="审核结论"><el-tag :type="getConclOpinionTagType(item.conclusionResult)" size="small">{{ item.conclusionResult || '待定' }}</el-tag></el-descriptions-item>
+                <el-descriptions-item label="评分"><span class="score-value">{{ item.conclusionScore || 0 }} 分</span></el-descriptions-item>
+              </el-descriptions>
+              <div class="opinion-content" v-if="item.conclusionContent"><strong>意见内容：</strong>{{ item.conclusionContent }}</div>
+              <div class="auditor-info"><i class="el-icon-user"></i> 审核人：{{ item.auditorName || '系统' }}</div>
+            </el-card>
+          </el-timeline-item>
+        </el-timeline>
       </div>
+      <el-empty v-else description="暂无审核意见记录" />
+    </el-dialog>
+
+    <!-- ========== 延期审核 对话框 ========== -->
+    <el-dialog title="延期审核" :visible.sync="extAuditVisible" width="600px" class="audit-dialog" :close-on-click-modal="false">
+      <el-card class="project-info-card" shadow="hover">
+        <div slot="header" class="card-header"><i class="el-icon-info"></i><span>项目基本信息</span></div>
+        <el-descriptions :column="2" border size="small">
+          <el-descriptions-item label="项目名称">{{ extAuditForm.proName }}</el-descriptions-item>
+          <el-descriptions-item label="申请人">{{ extAuditForm.userName }}</el-descriptions-item>
+          <el-descriptions-item label="所属学院">{{ extAuditForm.schoolName }}</el-descriptions-item>
+          <el-descriptions-item label="原结束日期"><span class="original-text">{{ extAuditForm.originalEndDate }}</span></el-descriptions-item>
+        </el-descriptions>
+        <div class="extension-preview">
+          <div class="preview-label"><i class="el-icon-warning"></i> 申请延期至：</div>
+          <div class="preview-value">{{ extAuditForm.newEndDate }}</div>
+        </div>
+      </el-card>
+      <el-card class="audit-form-card" shadow="hover">
+        <div slot="header" class="card-header"><i class="el-icon-edit-outline"></i><span>审核信息</span></div>
+        <el-form ref="extAuditFormRef" :model="extAuditForm" :rules="extRules" label-width="100px">
+          <el-form-item label="审核结果" prop="extensionStatusId">
+            <el-radio-group v-model="extAuditForm.extensionStatusId">
+              <el-radio :label="26"><span class="radio-label pass"><i class="el-icon-circle-check"></i> 通过</span></el-radio>
+              <el-radio :label="27"><span class="radio-label reject"><i class="el-icon-circle-close"></i> 不通过</span></el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="审核意见" prop="schoolAuditComment">
+            <el-input v-model="extAuditForm.schoolAuditComment" type="textarea" :rows="4" placeholder="请输入审核意见..." maxlength="300" show-word-limit />
+          </el-form-item>
+        </el-form>
+      </el-card>
+      <div slot="footer" class="dialog-footer"><el-button icon="el-icon-close" @click="extAuditVisible=false">取消</el-button><el-button type="primary" icon="el-icon-check" @click="submitExtAudit">提交审核</el-button></div>
+    </el-dialog>
+
+    <!-- 延期详情 -->
+    <el-dialog title="延期详情" :visible.sync="extDetailVisible" width="700px" class="detail-dialog">
+      <el-card class="detail-card" shadow="hover">
+        <div slot="header" class="card-header"><i class="el-icon-document"></i><span>项目信息</span></div>
+        <el-descriptions :column="2" border size="small">
+          <el-descriptions-item label="项目名称">{{ extDetailInfo.proName }}</el-descriptions-item>
+          <el-descriptions-item label="申请人">{{ extDetailInfo.userName }}</el-descriptions-item>
+          <el-descriptions-item label="所属学院">{{ extDetailInfo.schoolName }}</el-descriptions-item>
+          <el-descriptions-item label="项目预算">¥ {{ extDetailInfo.budget | formatMoney }}</el-descriptions-item>
+        </el-descriptions>
+      </el-card>
+      <el-card class="detail-card" shadow="hover">
+        <div slot="header" class="card-header"><i class="el-icon-time"></i><span>延期信息</span></div>
+        <el-descriptions :column="1" border size="small">
+          <el-descriptions-item label="原结束日期"><span class="original-text"><i class="el-icon-date"></i> {{ extDetailInfo.originalEndDate }}</span></el-descriptions-item>
+          <el-descriptions-item label="申请延期至"><span class="new-text"><i class="el-icon-calendar"></i> {{ extDetailInfo.newEndDate }}</span></el-descriptions-item>
+          <el-descriptions-item label="延期时长"><el-tag type="warning" size="small">{{ calculateExtDuration(extDetailInfo.originalEndDate, extDetailInfo.newEndDate) }}</el-tag></el-descriptions-item>
+          <el-descriptions-item label="延期原因">{{ extDetailInfo.extensionReason }}</el-descriptions-item>
+        </el-descriptions>
+      </el-card>
+      <el-card class="detail-card" shadow="hover">
+        <div slot="header" class="card-header"><i class="el-icon-circle-check"></i><span>审核结果</span></div>
+        <el-descriptions :column="1" border size="small">
+          <el-descriptions-item label="审核状态"><el-tag :type="getExtStatusType(extDetailInfo.extensionStatusId)" size="small">{{ extDetailInfo.statusName }}</el-tag></el-descriptions-item>
+          <el-descriptions-item label="审核意见" v-if="extDetailInfo.schoolAuditComment">{{ extDetailInfo.schoolAuditComment }}</el-descriptions-item>
+          <el-descriptions-item label="审核时间" v-if="extDetailInfo.schoolAuditTime">{{ formatExtTime(extDetailInfo.schoolAuditTime) }}</el-descriptions-item>
+        </el-descriptions>
+      </el-card>
     </el-dialog>
   </div>
 </template>
@@ -239,45 +604,108 @@ import proApi from '@/api/proManage'
 import resTypeApi from '@/api/resultsTypeManage'
 import statusApi from '@/api/statusManage'
 import userApi from '@/api/userManage'
+import conclusionApi from '@/api/conclusionManage'
+import extensionApi from '@/api/extensionManage'
 import { getPersonInfo } from '@/api/user'
 import store from '@/store'
+
 export default {
+  filters: {
+    formatMoney(value) {
+      if (!value) return '0.00'
+      return Number(value).toLocaleString('zh-CN', { minimumFractionDigits: 2 })
+    }
+  },
   data() {
     return {
-      formLabelWidth: '100px',
-      proForm: {},
-      dialogFormVisible: false,
-      dialogTitle: '项目详情',
-      activeTab: 'basic',
-      total: 0,
-      loading: false,
-      selectedProjects: [],
-      searchModel: {
-        pageNo: 1,
-        pageSize: 10
-      },
-      proList: [],
+      activeTab: 'declaration',
+      declTotal: 0,
+      declLoading: false,
+      declSelectedProjects: [],
+      declSearchModel: { pageNo: 1, pageSize: 10, proStatusId: 3, proSchoolId: null },
+      declProList: [],
+      declTodayCount: 0,
+      declPassedCount: 0,
+      declRejectedCount: 0,
+      declDialogVisible: false,
+      declDialogTitle: '项目详情',
+      declActiveTab: 'basic',
+      declProForm: {},
+      declAuditHistory: [],
+      declRejectVisible: false,
+      declRejectForm: { proId: null, proName: '', rejectReason: '' },
+      declRejectRules: { rejectReason: [{ required: true, message: '请输入驳回原因', trigger: 'blur' }] },
+
+      // === 中期检查 ===
+      interimTotal: 0,
+      interimLoading: false,
+      interimSelectedProjects: [],
+      interimSearchModel: { pageNo: 1, pageSize: 10, proStatusId: 5, proSchoolId: null },
+      interimProList: [],
+      interimTodayCount: 0,
+      interimPassedCount: 0,
+      interimRejectedCount: 0,
+      interimDialogVisible: false,
+      interimDialogTitle: '项目详情',
+      interimActiveTab: 'basic',
+      interimProForm: {},
+      interimAuditHistory: [],
+      interimRejectVisible: false,
+      interimRejectForm: { proId: null, proName: '', rejectReason: '' },
+      interimRejectRules: { rejectReason: [{ required: true, message: '请输入驳回原因', trigger: 'blur' }] },
+
+      // === 结题审核 ===
+      conclTotal: 0,
+      conclLoading: false,
+      conclSearchModel: { proName: '', proStatusId: null, pageNo: 1, pageSize: 10 },
+      conclProList: [],
+      conclStatusList: [],
+      conclTodayCount: 0,
+      conclPassedCount: 0,
+      conclAuditVisible: false,
+      conclAuditForm: { proId: null, proName: '', proChargeName: '', schoolDesc: '', budget: 0, proEndfileUrl: '', proStatusId: 20, conclusionContent: '', conclusionScore: 0, userId: this.$store.state.user.userId },
+      conclOpinionList: [],
+      conclOpinionVisible: false,
+      conclRules: { proStatusId: [{ required: true, message: '请选择审核结果', trigger: 'change' }], conclusionContent: [{ required: true, message: '请输入审核意见', trigger: 'blur' }] },
+
+      // === 延期审核 ===
+      extTotal: 0,
+      extLoading: false,
+      extSearchModel: { proName: '', userName: '', statusId: null, pageNo: 1, pageSize: 10 },
+      extList: [],
+      extStatusList: [],
+      extTodayCount: 0,
+      extPassedCount: 0,
+      extAuditVisible: false,
+      extDetailVisible: false,
+      extAuditForm: { extensionId: null, proName: '', userName: '', schoolName: '', originalEndDate: '', newEndDate: '', extensionStatusId: 26, schoolAuditComment: '', schoolAuditorId: this.$store.state.user.userId },
+      extDetailInfo: {},
+      extRules: { extensionStatusId: [{ required: true, message: '请选择审核结果', trigger: 'change' }], schoolAuditComment: [{ required: true, message: '请输入审核意见', trigger: 'blur' }] },
+
+      // 共享数据
       schoolList: [],
       resultsTypeList: [],
       statusList: [],
-      userList: [],
-      todayCount: 0,
-      passedCount: 0,
-      rejectedCount: 0,
-      auditHistory: [],
-      rejectDialogVisible: false,
-      rejectForm: {
-        proId: null,
-        proName: '',
-        rejectReason: ''
-      },
-      rejectRules: {
-        rejectReason: [{ required: true, message: '请输入驳回原因', trigger: 'blur' }]
+      userList: []
+    }
+  },
+  computed: {
+    currentStats() {
+      switch (this.activeTab) {
+        case 'declaration':
+          return { pending: this.declTotal, today: this.declTodayCount, passed: this.declPassedCount, rejected: this.declRejectedCount, pendingLabel: '待审核项目' }
+        case 'interim':
+          return { pending: this.interimTotal, today: this.interimTodayCount, passed: this.interimPassedCount, rejected: this.interimRejectedCount, pendingLabel: '待审核项目' }
+        case 'conclusion':
+          return { pending: this.conclTotal, today: this.conclTodayCount, passed: this.conclPassedCount, rejected: 0, pendingLabel: '待审核项目' }
+        case 'extension':
+          return { pending: this.extTotal, today: this.extTodayCount, passed: this.extPassedCount, rejected: 0, pendingLabel: '待审核申请' }
+        default:
+          return { pending: 0, today: 0, passed: 0, rejected: 0, pendingLabel: '待审核' }
       }
     }
   },
   created() {
-    this.searchModel.proStatusId = 2
     this.getUserInfo()
     this.getAllSchoolList()
     this.getAllResultsTypeList()
@@ -285,201 +713,218 @@ export default {
     this.getAllUserList()
   },
   methods: {
+    handleTabClick(tab) {
+      if (tab.name === 'declaration' && this.declProList.length === 0) this.getDeclList()
+      if (tab.name === 'interim' && this.interimProList.length === 0) this.getInterimList()
+      if (tab.name === 'conclusion' && this.conclProList.length === 0) { this.getConclList(); this.getConclStatusList() }
+      if (tab.name === 'extension' && this.extList.length === 0) { this.getExtList(); this.getExtStatusList() }
+    },
     getUserInfo() {
       const token = store.getters.token
       getPersonInfo(token).then(response => {
-        this.searchModel.proSchoolId = response.data.userSchoolId
-        this.getProAuditList()
+        const schoolId = response.data.userSchoolId
+        this.declSearchModel.proSchoolId = schoolId
+        this.interimSearchModel.proSchoolId = schoolId
+        this.getDeclList()
       })
     },
-    handleSizeChange(pageSize) {
-      this.searchModel.pageSize = pageSize
-      this.getProAuditList()
+    getAllSchoolList() { schoolApi.getAllSchoolList().then(r => { this.schoolList = r.data }) },
+    getAllResultsTypeList() { resTypeApi.getAllResultsTypeList().then(r => { this.resultsTypeList = r.data }) },
+    getAllProStatusList() { statusApi.getAllProStatusList().then(r => { this.statusList = r.data }) },
+    getAllUserList() { userApi.getAllUserList().then(r => { this.userList = r.data }) },
+    formatBudget(value) { if (!value) return '0'; return Number(value).toLocaleString() },
+    getStatusType(statusId) { const t = { 1: 'info', 2: 'warning', 3: 'warning', 4: 'primary', 5: 'danger', 6: 'success', 7: 'success', 8: 'warning', 9: 'success', 10: 'danger', 11: 'success', 12: 'info', 13: 'danger', 19: 'warning', 20: 'primary', 21: 'success', 22: 'danger' }; return t[statusId] || 'info' },
+    getStatusIcon(statusId) { const iconMap = { 1: 'el-icon-edit', 2: 'el-icon-upload2', 3: 'el-icon-time', 4: 'el-icon-check', 5: 'el-icon-document', 6: 'el-icon-refresh', 7: 'el-icon-circle-check', 8: 'el-icon-medal', 9: 'el-icon-close', 10: 'el-icon-remove', 11: 'el-icon-circle-check', 12: 'el-icon-document', 13: 'el-icon-warning', 19: 'el-icon-time', 20: 'el-icon-check', 21: 'el-icon-circle-check', 22: 'el-icon-close' }; return iconMap[statusId] || 'el-icon-info' },
+    getCurrentDateTime() { const d = new Date(); return `${d.getFullYear()}-${('0'+(d.getMonth()+1)).slice(-2)}-${('0'+d.getDate()).slice(-2)} ${('0'+d.getHours()).slice(-2)}:${('0'+d.getMinutes()).slice(-2)}:${('0'+d.getSeconds()).slice(-2)}` },
+
+    // ========== 申报审核 ==========
+    getDeclList() {
+      this.declLoading = true
+      proApi.getProAuditList(this.declSearchModel).then(r => {
+        this.declProList = r.data.rows
+        this.declTotal = r.data.total
+        this.declTodayCount = r.data.todayCount || 0
+        this.declPassedCount = r.data.passedCount || 0
+        this.declRejectedCount = r.data.rejectedCount || 0
+        this.declLoading = false
+      }).catch(() => { this.declLoading = false })
     },
-    handleCurrentChange(pageNo) {
-      this.searchModel.pageNo = pageNo
-      this.getProAuditList()
+    declSizeChange(s) { this.declSearchModel.pageSize = s; this.getDeclList() },
+    declPageChange(p) { this.declSearchModel.pageNo = p; this.getDeclList() },
+    declSelectionChange(s) { this.declSelectedProjects = s },
+    declClearSelection() { this.declSelectedProjects = [] },
+    resetDeclSearch() { this.declSearchModel = { pageNo: 1, pageSize: 10, proStatusId: 3, proSchoolId: this.declSearchModel.proSchoolId }; this.getDeclList() },
+    openDeclDetail(row) {
+      this.declDialogTitle = '项目详情 - ' + row.proName
+      proApi.getProById(row.proId).then(r => { this.declProForm = r.data; this.declAuditHistory = r.data.auditHistory || [] })
+      this.declActiveTab = 'basic'
+      this.declDialogVisible = true
     },
-    handleSelectionChange(selection) {
-      this.selectedProjects = selection
-    },
-    clearSelection() {
-      this.selectedProjects = []
-      this.$refs.proTable && this.$refs.proTable.clearSelection()
-    },
-    getProAuditList() {
-      this.loading = true
-      proApi.getProAuditList(this.searchModel).then(response => {
-        this.proList = response.data.rows
-        this.total = response.data.total
-        this.todayCount = response.data.todayCount || 0
-        this.passedCount = response.data.passedCount || 0
-        this.rejectedCount = response.data.rejectedCount || 0
-        this.loading = false
-      }).catch(() => {
-        this.loading = false
-      })
-    },
-    openDetailDialog(row) {
-      this.dialogTitle = '项目详情 - ' + row.proName
-      proApi.getProById(row.proId).then(response => {
-        this.proForm = response.data
-        this.auditHistory = response.data.auditHistory || []
-      })
-      this.activeTab = 'basic'
-      this.dialogFormVisible = true
-    },
-    clearForm() {
-      this.proForm = {}
-      this.auditHistory = []
-    },
-    pass(row) {
-      this.$confirm('确认通过该项目审核?', '审核确认', {
-        confirmButtonText: '确认通过',
-        cancelButtonText: '取消',
-        type: 'success'
-      }).then(() => {
-        const form = {
-          proId: row.proId,
-          proStatusId: 3,
-          submitTimeString: this.getCurrentDateTime()
-        }
-        proApi.updatePro(form).then(() => {
-          this.$message.success('项目已通过审核')
-          this.getProAuditList()
-        })
+    declClearForm() { this.declProForm = {}; this.declAuditHistory = [] },
+    declPass(row) {
+      this.$confirm('是否确认该项目通过审核? 通过后该项目将提交至上级科研部门进行立项审批。', '审核确认', { confirmButtonText: '确认通过', cancelButtonText: '取消', type: 'success' }).then(() => {
+        proApi.updatePro({ proId: row.proId, proStatusId: 2, submitTimeString: this.getCurrentDateTime() }).then(() => { this.$message.success('项目已通过学校立项审核，等待上级审批'); this.getDeclList() })
       }).catch(() => {})
     },
-    openRejectDialog(row) {
-      this.rejectForm = {
-        proId: row.proId,
-        proName: row.proName,
-        rejectReason: ''
-      }
-      this.rejectDialogVisible = true
-    },
-    confirmReject() {
-      this.$refs.rejectFormRef.validate(valid => {
+    openDeclReject(row) { this.declRejectForm = { proId: row.proId, proName: row.proName, rejectReason: '' }; this.declRejectVisible = true },
+    declConfirmReject() {
+      this.$refs.declRejectFormRef.validate(valid => {
         if (valid) {
-          const form = {
-            proId: this.rejectForm.proId,
-            proStatusId: 1,
-            submitTimeString: '',
-            rejectReason: this.rejectForm.rejectReason
-          }
-          proApi.updatePro(form).then(() => {
-            this.$message.success('项目已驳回')
-            this.rejectDialogVisible = false
-            this.getProAuditList()
+          this.$confirm('是否确认驳回该项目? 驳回后该项目状态将变为已驳回。', '驳回确认', { confirmButtonText: '确认驳回', cancelButtonText: '取消', type: 'warning' }).then(() => {
+            proApi.updatePro({ proId: this.declRejectForm.proId, proStatusId: 5, submitTimeString: '', rejectReason: this.declRejectForm.rejectReason }).then(() => {
+              this.$message.success('项目已驳回'); this.declRejectVisible = false; this.getDeclList()
+            })
+          }).catch(() => {})
+        }
+      })
+    },
+    declBatchPass() {
+      if (this.declSelectedProjects.length === 0) return
+      this.$confirm(`确认批量通过选中的 ${this.declSelectedProjects.length} 个项目? 通过后这些项目将提交至上级科研部门进行立项审批。`, '批量审核', { confirmButtonText: '确认通过', cancelButtonText: '取消', type: 'success' }).then(() => {
+        Promise.all(this.declSelectedProjects.map(i => proApi.updatePro({ proId: i.proId, proStatusId: 2, submitTimeString: this.getCurrentDateTime() }))).then(() => { this.$message.success('批量通过成功，等待上级审批'); this.declClearSelection(); this.getDeclList() })
+      }).catch(() => {})
+    },
+    declBatchReject() {
+      if (this.declSelectedProjects.length === 0) return
+      this.$prompt('请输入驳回原因', '批量驳回', { confirmButtonText: '确认驳回', cancelButtonText: '取消', inputPlaceholder: '请输入驳回原因', inputValidator: v => !!v || '请输入驳回原因' }).then(({ value }) => {
+        Promise.all(this.declSelectedProjects.map(i => proApi.updatePro({ proId: i.proId, proStatusId: 1, submitTimeString: '', rejectReason: value }))).then(() => { this.$message.success('批量驳回成功'); this.declClearSelection(); this.getDeclList() })
+      }).catch(() => {})
+    },
+    declGetFileName(url) { if (!url) return ''; return url.split('/').pop() || '申报书' },
+    download(url) { window.open(url); this.$message.success('下载成功') },
+
+    // ========== 中期检查 ==========
+    getInterimList() {
+      this.interimLoading = true
+      proApi.getProAuditList(this.interimSearchModel).then(r => {
+        this.interimProList = r.data.rows
+        this.interimTotal = r.data.total
+        this.interimTodayCount = r.data.todayCount || 0
+        this.interimPassedCount = r.data.passedCount || 0
+        this.interimRejectedCount = r.data.rejectedCount || 0
+        this.interimLoading = false
+      }).catch(() => { this.interimLoading = false })
+    },
+    interimSizeChange(s) { this.interimSearchModel.pageSize = s; this.getInterimList() },
+    interimPageChange(p) { this.interimSearchModel.pageNo = p; this.getInterimList() },
+    interimSelectionChange(s) { this.interimSelectedProjects = s },
+    interimClearSelection() { this.interimSelectedProjects = [] },
+    resetInterimSearch() { this.interimSearchModel = { pageNo: 1, pageSize: 10, proStatusId: 5, proSchoolId: this.interimSearchModel.proSchoolId }; this.getInterimList() },
+    openInterimDetail(row) {
+      this.interimDialogTitle = '项目详情 - ' + row.proName
+      proApi.getProById(row.proId).then(r => { this.interimProForm = r.data; this.interimAuditHistory = r.data.auditHistory || [] })
+      this.interimActiveTab = 'basic'
+      this.interimDialogVisible = true
+    },
+    interimClearForm() { this.interimProForm = {}; this.interimAuditHistory = [] },
+    interimPass(row) {
+      this.$confirm('确认通过该项目中期检查?', '审核确认', { confirmButtonText: '确认通过', cancelButtonText: '取消', type: 'success' }).then(() => {
+        proApi.updatePro({ proId: row.proId, proStatusId: 6, submitTimeString: this.getCurrentDateTime() }).then(() => { this.$message.success('中期检查已通过'); this.getInterimList() })
+      }).catch(() => {})
+    },
+    openInterimReject(row) { this.interimRejectForm = { proId: row.proId, proName: row.proName, rejectReason: '' }; this.interimRejectVisible = true },
+    interimConfirmReject() {
+      this.$refs.interimRejectFormRef.validate(valid => {
+        if (valid) {
+          proApi.updatePro({ proId: this.interimRejectForm.proId, proStatusId: 4, submitTimeString: '', rejectReason: this.interimRejectForm.rejectReason }).then(() => {
+            this.$message.success('已驳回'); this.interimRejectVisible = false; this.getInterimList()
           })
         }
       })
     },
-    batchPass() {
-      if (this.selectedProjects.length === 0) return
-      this.$confirm(`确认批量通过选中的 ${this.selectedProjects.length} 个项目?`, '批量审核', {
-        confirmButtonText: '确认通过',
-        cancelButtonText: '取消',
-        type: 'success'
-      }).then(() => {
-        const promises = this.selectedProjects.map(item => {
-          return proApi.updatePro({
-            proId: item.proId,
-            proStatusId: 3,
-            submitTimeString: this.getCurrentDateTime()
-          })
-        })
-        Promise.all(promises).then(() => {
-          this.$message.success('批量通过成功')
-          this.clearSelection()
-          this.getProAuditList()
-        })
+    interimBatchPass() {
+      if (this.interimSelectedProjects.length === 0) return
+      this.$confirm(`确认批量通过选中的 ${this.interimSelectedProjects.length} 个项目?`, '批量审核', { confirmButtonText: '确认通过', cancelButtonText: '取消', type: 'success' }).then(() => {
+        Promise.all(this.interimSelectedProjects.map(i => proApi.updatePro({ proId: i.proId, proStatusId: 6, submitTimeString: this.getCurrentDateTime() }))).then(() => { this.$message.success('批量通过成功'); this.interimClearSelection(); this.getInterimList() })
       }).catch(() => {})
     },
-    batchReject() {
-      if (this.selectedProjects.length === 0) return
-      this.$prompt('请输入驳回原因', '批量驳回', {
-        confirmButtonText: '确认驳回',
-        cancelButtonText: '取消',
-        inputPlaceholder: '请输入驳回原因',
-        inputValidator: val => !!val || '请输入驳回原因'
-      }).then(({ value }) => {
-        const promises = this.selectedProjects.map(item => {
-          return proApi.updatePro({
-            proId: item.proId,
-            proStatusId: 1,
-            submitTimeString: '',
-            rejectReason: value
-          })
-        })
-        Promise.all(promises).then(() => {
-          this.$message.success('批量驳回成功')
-          this.clearSelection()
-          this.getProAuditList()
-        })
+    interimBatchReject() {
+      if (this.interimSelectedProjects.length === 0) return
+      this.$prompt('请输入驳回原因', '批量驳回', { confirmButtonText: '确认驳回', cancelButtonText: '取消', inputPlaceholder: '请输入驳回原因', inputValidator: v => !!v || '请输入驳回原因' }).then(({ value }) => {
+        Promise.all(this.interimSelectedProjects.map(i => proApi.updatePro({ proId: i.proId, proStatusId: 4, submitTimeString: '', rejectReason: value }))).then(() => { this.$message.success('批量驳回成功'); this.interimClearSelection(); this.getInterimList() })
       }).catch(() => {})
     },
-    resetSearch() {
-      this.searchModel = {
-        pageNo: 1,
-        pageSize: 10,
-        proStatusId: 2,
-        proSchoolId: this.searchModel.proSchoolId
-      }
-      this.getProAuditList()
+    interimGetFileName(url) { if (!url) return ''; return url.split('/').pop() || '中期检查报告' },
+
+    // ========== 结题审核 ==========
+    getConclList() {
+      this.conclLoading = true
+      proApi.getProAuditList(this.conclSearchModel).then(r => {
+        this.conclProList = r.data.rows
+        this.conclTotal = r.data.total
+        this.conclLoading = false
+      }).catch(() => { this.conclLoading = false })
     },
-    getAllSchoolList() {
-      schoolApi.getAllSchoolList().then(response => {
-        this.schoolList = response.data
+    getConclStatusList() {
+      statusApi.getStatusList().then(r => { this.conclStatusList = r.data.filter(s => s.statusType === 'project' && s.statusName.includes('结题')) })
+    },
+    conclSizeChange(s) { this.conclSearchModel.pageSize = s; this.getConclList() },
+    conclPageChange(p) { this.conclSearchModel.pageNo = p; this.getConclList() },
+    resetConclSearch() { this.conclSearchModel = { proName: '', proStatusId: null, pageNo: 1, pageSize: 10 }; this.getConclList() },
+    getConclStatusType(id) { const t = { 19: 'warning', 20: 'primary', 21: 'success', 22: 'danger' }; return t[id] || 'info' },
+    openConclAudit(row) {
+      this.conclAuditForm = { proId: row.proId, proName: row.proName, proChargeName: row.proChargeName, schoolDesc: row.schoolDesc, budget: row.budget, proEndfileUrl: row.proEndfileUrl, proStatusId: 20, conclusionContent: '', conclusionScore: 0, userId: this.$store.state.user.userId }
+      this.conclAuditVisible = true
+    },
+    viewConclMaterials(row) { if (row.proEndfileUrl) window.open(row.proEndfileUrl, '_blank') },
+    viewConclOpinion(proId) {
+      conclusionApi.getConclusionByProId(proId).then(r => { this.conclOpinionList = r.data.rows || []; this.conclOpinionVisible = true })
+    },
+    submitConclAudit() {
+      this.$refs.conclAuditFormRef.validate(valid => {
+        if (valid) {
+          const loading = this.$loading({ text: '正在提交审核...' })
+          proApi.updatePro({ proId: this.conclAuditForm.proId, proStatusId: this.conclAuditForm.proStatusId }).then(() => {
+            conclusionApi.addConclusion({
+              proId: this.conclAuditForm.proId, userId: this.conclAuditForm.userId,
+              userSchoolId: this.$store.state.user.userSchoolId, conclusionType: '学校意见',
+              conclusionContent: this.conclAuditForm.conclusionContent, conclusionScore: this.conclAuditForm.conclusionScore,
+              auditorId: this.$store.state.user.userId
+            }).then(() => { loading.close(); this.$message.success('审核成功'); this.conclAuditVisible = false; this.getConclList() }).catch(() => { loading.close() })
+          }).catch(() => { loading.close() })
+        }
       })
     },
-    getAllResultsTypeList() {
-      resTypeApi.getAllResultsTypeList().then(response => {
-        this.resultsTypeList = response.data
+    getConclOpinionType(r) { const t = { '优秀': 'success', '良好': 'primary', '合格': 'warning', '不合格': 'danger' }; return t[r] || 'info' },
+    getConclOpinionTagType(r) { const t = { '优秀': 'success', '良好': '', '合格': 'warning', '不合格': 'danger' }; return t[r] || 'info' },
+
+    // ========== 延期审核 ==========
+    getExtList() {
+      this.extLoading = true
+      extensionApi.getSchoolExtensionList(this.extSearchModel).then(r => {
+        this.extList = r.data.rows
+        this.extTotal = r.data.total
+        this.extLoading = false
+      }).catch(() => { this.extLoading = false })
+    },
+    getExtStatusList() {
+      statusApi.getStatusList().then(r => { this.extStatusList = r.data.filter(s => s.statusType === 'project' && s.statusName.includes('延期')) })
+    },
+    extSizeChange(s) { this.extSearchModel.pageSize = s; this.getExtList() },
+    extPageChange(p) { this.extSearchModel.pageNo = p; this.getExtList() },
+    resetExtSearch() { this.extSearchModel = { proName: '', userName: '', statusId: null, pageNo: 1, pageSize: 10 }; this.getExtList() },
+    getExtStatusType(id) { const t = { 25: 'warning', 26: 'success', 27: 'danger' }; return t[id] || 'info' },
+    openExtAudit(row) {
+      this.extAuditForm = { extensionId: row.extensionId, proName: row.proName, userName: row.userName, schoolName: row.schoolName, originalEndDate: row.originalEndDate, newEndDate: row.newEndDate, extensionStatusId: 26, schoolAuditComment: '', schoolAuditorId: this.$store.state.user.userId }
+      this.extAuditVisible = true
+    },
+    submitExtAudit() {
+      this.$refs.extAuditFormRef.validate(valid => {
+        if (valid) {
+          const loading = this.$loading({ text: '正在提交审核...' })
+          extensionApi.schoolAudit(this.extAuditForm).then(() => { loading.close(); this.$message.success('审核成功'); this.extAuditVisible = false; this.getExtList() }).catch(() => { loading.close() })
+        }
       })
     },
-    getAllProStatusList() {
-      statusApi.getAllProStatusList().then(response => {
-        this.statusList = response.data
-      })
+    viewExtDetail(row) { this.extDetailInfo = { ...row }; this.extDetailVisible = true },
+    calculateExtDuration(start, end) {
+      if (!start || !end) return '-'
+      const diff = Math.ceil((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24))
+      if (diff <= 0) return '-'
+      if (diff <= 30) return `${diff} 天`
+      return `${Math.floor(diff / 30)} 个月 ${diff % 30} 天`
     },
-    getAllUserList() {
-      userApi.getAllUserList().then(response => {
-        this.userList = response.data
-      })
-    },
-    download(url) {
-      window.open(url)
-      this.$message.success('下载成功')
-    },
-    getCurrentDateTime() {
-      const today = new Date()
-      const year = today.getFullYear()
-      const month = ('0' + (today.getMonth() + 1)).slice(-2)
-      const day = ('0' + today.getDate()).slice(-2)
-      const hours = ('0' + today.getHours()).slice(-2)
-      const minutes = ('0' + today.getMinutes()).slice(-2)
-      const seconds = ('0' + today.getSeconds()).slice(-2)
-      return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
-    },
-    getStatusType(statusId) {
-      const types = {
-        1: 'info',
-        2: 'warning',
-        3: 'success',
-        4: 'primary',
-        5: 'danger'
-      }
-      return types[statusId] || 'info'
-    },
-    formatBudget(value) {
-      if (!value) return '0'
-      return Number(value).toLocaleString()
-    },
-    getFileName(url) {
-      if (!url) return ''
-      return url.split('/').pop() || '申报书'
-    }
+    formatExtTime(time) { if (!time) return '-'; return time.substring(0, 16) }
   }
 }
 </script>
@@ -491,182 +936,586 @@ export default {
   min-height: calc(100vh - 84px);
 }
 
-/* 统计卡片样式 */
-.stat-cards {
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 20px;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #ecf5ff 0%, #d9ecff 100%);
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.1);
 }
-.stat-card {
+
+.header-left {
   display: flex;
   align-items: center;
-  padding: 20px;
+  gap: 12px;
+}
+
+.header-left i {
+  font-size: 28px;
+  color: #409eff;
+}
+
+.header-left h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: #1a5f7a;
+}
+
+.header-stats {
+  display: flex;
+  gap: 20px;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 20px;
   border-radius: 8px;
+  min-width: 80px;
   transition: transform 0.3s;
 }
-.stat-card:hover {
+
+.stat-item:hover {
   transform: translateY(-2px);
 }
-.stat-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 16px;
-  font-size: 28px;
-  color: #fff;
-}
-.stat-card.pending .stat-icon { background: linear-gradient(135deg, #f6d365, #fda085); }
-.stat-card.today .stat-icon { background: linear-gradient(135deg, #84fab0, #8fd3f4); }
-.stat-card.passed .stat-icon { background: linear-gradient(135deg, #a8edea, #fed6e3); }
-.stat-card.rejected .stat-icon { background: linear-gradient(135deg, #ff9a9e, #fecfef); }
 
-.stat-content {
-  flex: 1;
-}
 .stat-value {
-  font-size: 28px;
-  font-weight: 600;
-  color: #303133;
+  font-size: 24px;
+  font-weight: 700;
+  color: #409EFF;
 }
+
 .stat-label {
-  font-size: 14px;
-  color: #909399;
+  font-size: 12px;
+  color: #606266;
   margin-top: 4px;
 }
 
-/* 搜索区域 */
+.stat-total { background: #ecf5ff; }
+.stat-pending { background: #fdf6ec; }
+.stat-progress { background: #f0f9eb; }
+.stat-completed { background: #e1f3d8; }
+
+.main-card {
+  border-radius: 8px;
+}
+
 .search-card {
   margin-bottom: 16px;
   border-radius: 8px;
 }
+
 .search-row {
   margin-bottom: 15px;
   align-items: center;
 }
+
 .search-row:last-child {
   margin-bottom: 0;
 }
+
 .search-label {
   display: inline-block;
   width: 80px;
-  color: #606266;
   font-size: 14px;
-  font-weight: 600;
+  color: #606266;
   text-align: right;
   padding-right: 12px;
-  box-sizing: border-box;
-}
-.search-row .el-col {
-  display: flex;
-  align-items: center;
-}
-.search-row .el-input,
-.search-row .el-select {
-  flex: 1;
-}
-.button-group {
-  display: flex;
-  gap: 40px;
-  margin-left: 460px;
 }
 
-/* 批量操作栏 */
+.button-group {
+  text-align: left;
+}
+
+.button-row {
+  margin-top: 5px;
+}
+
 .table-toolbar {
   margin-bottom: 16px;
   border-radius: 8px;
-  background: #ecf5ff;
-  border: 1px solid #d9ecff;
+  padding: 10px 15px;
 }
+
 .selection-info {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 8px 0;
-}
-
-/* 表格区域 */
-.table-card {
-  border-radius: 8px;
-}
-.budget-text {
-  color: #67c23a;
-  font-weight: 500;
-}
-.pass-btn {
-  color: #67c23a !important;
-}
-.pass-btn:hover {
-  color: #85ce61 !important;
-}
-.reject-btn {
-  color: #f56c6c !important;
-}
-.reject-btn:hover {
-  color: #f78989 !important;
-}
-
-/* 分页 */
-.pagination-wrapper {
-  display: flex;
-  justify-content: center;
-  margin-top: 20px;
-}
-
-/* 详情对话框 */
-.detail-section {
-  margin-bottom: 20px;
-}
-.detail-section h4 {
-  color: #409eff;
-  margin-bottom: 10px;
-  font-size: 14px;
-}
-.detail-section h4 i {
-  margin-right: 6px;
-}
-.detail-section >>> .el-textarea {
-  background-color: #fafafa;
-}
-
-.file-section h4 {
-  color: #409eff;
-  margin-bottom: 16px;
-  font-size: 14px;
-}
-.file-section h4 i {
-  margin-right: 6px;
-}
-.file-item {
-  display: flex;
-  align-items: center;
   gap: 12px;
-  padding: 12px;
-  background: #f5f7fa;
-  border-radius: 6px;
-}
-.file-item i {
-  font-size: 24px;
-  color: #409eff;
-}
-.file-name {
-  flex: 1;
+  font-size: 14px;
   color: #606266;
 }
 
-/* 驳回对话框 */
+.table-card {
+  border-radius: 8px;
+}
+
+.table-header {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+  display: flex;
+  align-items: center;
+}
+
+.table-header i {
+  margin-right: 8px;
+  color: #409eff;
+}
+
+.total-count {
+  font-size: 13px;
+  color: #909399;
+  font-weight: normal;
+  margin-left: 12px;
+}
+
+.budget-text {
+  color: #e6a23c;
+  font-weight: 500;
+}
+
+.no-material {
+  color: #c0c4cc;
+  font-size: 12px;
+}
+
+.date-range {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.original-date {
+  color: #909399;
+  font-size: 13px;
+}
+
+.new-date {
+  color: #409eff;
+  font-weight: 500;
+}
+
+.arrow-icon {
+  margin: 0 8px;
+  color: #67c23a;
+}
+
+.reason-text {
+  color: #606266;
+  font-size: 13px;
+}
+
+.pagination-wrapper {
+  margin-top: 20px;
+  text-align: right;
+}
+
+.pass-btn {
+  color: #67c23a !important;
+}
+
+.reject-btn {
+  color: #f56c6c !important;
+}
+
+.detail-dialog >>> .el-dialog__header {
+  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+  color: #fff;
+  padding: 15px 20px;
+}
+
+.detail-dialog >>> .el-dialog__title {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.detail-dialog >>> .el-dialog__close {
+  color: #fff;
+}
+
+.detail-dialog >>> .el-dialog__body {
+  padding: 20px;
+  background-color: #f5f7fa;
+}
+
+.detail-content {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.detail-card {
+  margin-bottom: 20px;
+  border-radius: 8px;
+  border: none;
+}
+
+.detail-card:last-child {
+  margin-bottom: 0;
+}
+
+.detail-card >>> .el-card__header {
+  background: linear-gradient(135deg, #f5f7fa 0%, #ecf5ff 100%);
+  padding: 12px 20px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.card-header-custom {
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.card-header-custom i {
+  margin-right: 8px;
+  color: #409eff;
+  font-size: 16px;
+}
+
+.info-item {
+  margin-bottom: 15px;
+}
+
+.info-item:last-child {
+  margin-bottom: 0;
+}
+
+.info-label {
+  font-size: 13px;
+  color: #909399;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+}
+
+.info-label i {
+  margin-right: 6px;
+  color: #409eff;
+}
+
+.info-value {
+  font-size: 14px;
+  color: #303133;
+  font-weight: 500;
+  padding: 6px 0;
+}
+
+.info-value.budget {
+  color: #e6a23c;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.detail-title {
+  font-size: 14px;
+  color: #303133;
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+}
+
+.detail-title i {
+  margin-right: 6px;
+  color: #409eff;
+}
+
+.detail-content-text {
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.8;
+  padding: 10px 12px;
+  background: #f5f7fa;
+  border-radius: 4px;
+  border: 1px solid #ebeef5;
+}
+
+.detail-section {
+  margin-bottom: 15px;
+}
+
+.file-section {
+  padding: 5px 0;
+}
+
+.file-section h4 {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  color: #303133;
+  font-weight: 600;
+}
+
+.file-section h4 i {
+  margin-right: 6px;
+  color: #409eff;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 14px;
+  background: #f5f7fa;
+  border-radius: 6px;
+  border: 1px solid #ebeef5;
+  transition: all 0.3s;
+}
+
+.file-item:hover {
+  background: #ecf5ff;
+  border-color: #b3d8ff;
+}
+
+.file-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.file-icon.project-file {
+  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+  color: #fff;
+}
+
+.file-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.file-info .file-name {
+  font-size: 14px;
+  color: #303133;
+  font-weight: 500;
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-status {
+  font-size: 12px;
+  color: #67c23a;
+}
+
+.file-status i {
+  margin-right: 4px;
+}
+
+.file-status.no-file {
+  color: #c0c4cc;
+}
+
 .reject-project-name {
   color: #f56c6c;
   font-weight: 500;
 }
 
-/* 审核历史 */
-.audit-info {
-  margin: 6px 0;
+.table-card >>> .el-table th {
+  background-color: #fafafa;
   color: #606266;
+  font-weight: 600;
+}
+
+.table-card >>> .el-table tr:hover > td {
+  background-color: #ecf5ff;
+}
+
+/* 结题审核样式 */
+.audit-dialog >>> .el-dialog__header {
+  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+  color: #fff;
+  padding: 15px 20px;
+}
+
+.audit-dialog >>> .el-dialog__title {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.audit-dialog >>> .el-dialog__close {
+  color: #fff;
+}
+
+.project-info-card,
+.audit-form-card {
+  margin-bottom: 15px;
+  border-radius: 8px;
+}
+
+.card-header {
+  font-size: 15px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.card-header i {
+  margin-right: 8px;
+  color: #409eff;
+}
+
+.material-section {
+  margin-top: 15px;
+  padding: 12px;
+  background: #f0f9eb;
+  border-radius: 4px;
+  border: 1px solid #e1f3d8;
+}
+
+.material-section i {
+  margin-right: 5px;
+}
+
+.audit-result-group >>> .el-radio {
+  margin-right: 30px;
+}
+
+.radio-label {
+  font-size: 15px;
+  padding-left: 5px;
+}
+
+.radio-label i {
+  margin-right: 5px;
+}
+
+.radio-label.pass {
+  color: #67c23a;
+}
+
+.radio-label.reject {
+  color: #f56c6c;
+}
+
+.score-hint {
+  margin-left: 10px;
+  color: #909399;
   font-size: 13px;
 }
-.audit-info:last-child {
-  margin-bottom: 0;
+
+.opinion-dialog >>> .el-dialog__header {
+  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
+  color: #fff;
+  padding: 15px 20px;
+}
+
+.opinion-dialog >>> .el-dialog__title {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.opinion-dialog >>> .el-dialog__close {
+  color: #fff;
+}
+
+.opinion-timeline {
+  padding: 20px;
+}
+
+.opinion-content {
+  margin-top: 15px;
+  padding: 12px;
+  background: #f5f7fa;
+  border-radius: 4px;
+  line-height: 1.6;
+  color: #606266;
+}
+
+.auditor-info {
+  margin-top: 10px;
+  color: #909399;
+  font-size: 13px;
+}
+
+.auditor-info i {
+  margin-right: 5px;
+}
+
+.score-value {
+  color: #e6a23c;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+/* 延期审核样式 */
+.extension-preview {
+  margin-top: 15px;
+  padding: 12px;
+  background: #ecf5ff;
+  border-radius: 4px;
+  border: 1px solid #b3d8ff;
+}
+
+.preview-label {
+  color: #606266;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.preview-label i {
+  margin-right: 4px;
+}
+
+.preview-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: #409eff;
+}
+
+.original-text {
+  color: #909399;
+}
+
+.original-text i {
+  margin-right: 4px;
+}
+
+.new-text {
+  color: #409eff;
+  font-weight: 500;
+}
+
+.new-text i {
+  margin-right: 4px;
+}
+
+.detail-card {
+  margin-bottom: 15px;
+  border-radius: 8px;
+}
+
+@media (max-width: 1200px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .header-stats {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .button-col.float-left {
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .button-col.float-right {
+    margin-left: auto;
+    text-align: right;
+  }
 }
 </style>

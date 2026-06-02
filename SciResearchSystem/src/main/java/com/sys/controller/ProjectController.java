@@ -84,15 +84,17 @@ public class ProjectController {
                                                        @RequestParam(value = "proStatusId",required = false) String proStatusId,
                                                        @RequestParam(value = "pageNo") Long pageNo,
                                                        @RequestParam(value = "pageSize") Long pageSize){
+        if(!StringUtils.hasLength(proStatusId)){
+            proStatusId = "2";
+        }
         LambdaQueryWrapper<Project> wrapper = new LambdaQueryWrapper<>();
-        wrapper.like(StringUtils.hasLength(proName), Project::getProName, proName); //传入的字符串长度大于0再做拼接
+        wrapper.like(StringUtils.hasLength(proName), Project::getProName, proName);
         wrapper.eq(StringUtils.hasLength(proChargeId), Project::getProChargeId, proChargeId);
         wrapper.eq(StringUtils.hasLength(proSchoolId), Project::getProSchoolId, proSchoolId);
         wrapper.like(StringUtils.hasLength(proSubject),Project::getProSubject, proSubject);
         wrapper.eq(StringUtils.hasLength(resultsTypeId),Project::getResultsTypeId, resultsTypeId);
-        wrapper.eq(StringUtils.hasLength(proStatusId),Project::getProStatusId, proStatusId);
-        wrapper.ne(Project::getProStatusId, 1); // 不带草稿
-        wrapper.orderByAsc(Project::getSubmitTime); // 根据提交时间正序排序
+        wrapper.eq(Project::getProStatusId, proStatusId);
+        wrapper.orderByAsc(Project::getSubmitTime);
         Page<Project> page = new Page<>(pageNo,pageSize);
         projectService.page(page,wrapper);
         page.getRecords().forEach(index->{
@@ -104,6 +106,27 @@ public class ProjectController {
         Map<String, Object> data = new HashMap<>();
         data.put("total",page.getTotal());
         data.put("rows",page.getRecords());
+        if(StringUtils.hasLength(proSchoolId)){
+            LambdaQueryWrapper<Project> countWrapper = new LambdaQueryWrapper<>();
+            countWrapper.eq(Project::getProSchoolId, proSchoolId);
+            countWrapper.ne(Project::getProStatusId, 1);
+            countWrapper.apply("DATE(submit_time) = CURDATE()");
+            data.put("todayCount", projectService.count(countWrapper));
+            countWrapper = new LambdaQueryWrapper<>();
+            countWrapper.eq(Project::getProSchoolId, proSchoolId);
+            countWrapper.eq(Project::getProStatusId, 3);
+            countWrapper.apply("DATE(submit_time) >= DATE_FORMAT(CURDATE(), '%Y-%m-01')");
+            data.put("passedCount", projectService.count(countWrapper));
+            countWrapper = new LambdaQueryWrapper<>();
+            countWrapper.eq(Project::getProSchoolId, proSchoolId);
+            countWrapper.eq(Project::getProStatusId, 1);
+            countWrapper.apply("DATE(submit_time) >= DATE_FORMAT(CURDATE(), '%Y-%m-01')");
+            data.put("rejectedCount", projectService.count(countWrapper));
+        }else{
+            data.put("todayCount", 0);
+            data.put("passedCount", 0);
+            data.put("rejectedCount", 0);
+        }
         return Result.success(data);
     }
 
