@@ -179,41 +179,45 @@
             </div>
           </el-card>
 
-          <el-card v-if="detailForm.schoolAuditComment || detailForm.superiorAuditComment" shadow="never" class="info-card">
+          <el-card shadow="never" class="info-card">
             <div class="card-title"><i class="el-icon-s-check"></i> 审核意见</div>
             <div class="audit-section">
-              <div v-if="detailForm.schoolAuditComment" class="audit-item school">
+              <div class="audit-item" :class="{ school: !detailForm.schoolAuditComment }">
                 <div class="audit-header">
                   <div class="audit-icon">
                     <i class="el-icon-office-building"></i>
                   </div>
                   <div class="audit-title">
                     <span class="audit-name">学院审核意见</span>
-                    <span class="audit-time">{{ detailForm.schoolAuditTime }}</span>
+                    <span v-if="detailForm.schoolAuditTime" class="audit-time">{{ detailForm.schoolAuditTime }}</span>
                   </div>
                   <div class="audit-status">
-                    <el-tag size="mini" type="success">已审核</el-tag>
+                    <el-tag v-if="detailForm.schoolAuditComment" size="mini" type="success">已审核</el-tag>
+                    <el-tag v-else size="mini" type="info">待审核</el-tag>
                   </div>
                 </div>
                 <div class="audit-body">
-                  <div class="audit-content-text">{{ detailForm.schoolAuditComment }}</div>
+                  <div v-if="detailForm.schoolAuditComment" class="audit-content-text">{{ detailForm.schoolAuditComment }}</div>
+                  <div v-else class="audit-content-empty">暂未审核，请耐心等待</div>
                 </div>
               </div>
-              <div v-if="detailForm.superiorAuditComment" class="audit-item superior">
+              <div class="audit-item" :class="{ superior: !detailForm.superiorAuditComment }">
                 <div class="audit-header">
                   <div class="audit-icon">
                     <i class="el-icon-s-management"></i>
                   </div>
                   <div class="audit-title">
                     <span class="audit-name">上级审核意见</span>
-                    <span class="audit-time">{{ detailForm.superiorAuditTime }}</span>
+                    <span v-if="detailForm.superiorAuditTime" class="audit-time">{{ detailForm.superiorAuditTime }}</span>
                   </div>
                   <div class="audit-status">
-                    <el-tag size="mini" type="success">已审核</el-tag>
+                    <el-tag v-if="detailForm.superiorAuditComment" size="mini" type="success">已审核</el-tag>
+                    <el-tag v-else size="mini" type="info">待审核</el-tag>
                   </div>
                 </div>
                 <div class="audit-body">
-                  <div class="audit-content-text">{{ detailForm.superiorAuditComment }}</div>
+                  <div v-if="detailForm.superiorAuditComment" class="audit-content-text">{{ detailForm.superiorAuditComment }}</div>
+                  <div v-else class="audit-content-empty">暂未审核，请耐心等待</div>
                 </div>
               </div>
             </div>
@@ -978,6 +982,10 @@ export default {
   border-left: 4px solid #409EFF;
 }
 
+.audit-section .audit-item {
+  border-left: 4px solid #909399;
+}
+
 .audit-section .audit-header {
   display: flex;
   align-items: center;
@@ -1005,6 +1013,11 @@ export default {
 .audit-section .audit-item.superior .audit-icon {
   background: linear-gradient(135deg, #d9ecff 0%, #c6e2ff 100%);
   color: #409EFF;
+}
+
+.audit-section .audit-item .audit-icon {
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4e7ed 100%);
+  color: #909399;
 }
 
 .audit-section .audit-title {
@@ -1061,6 +1074,37 @@ export default {
 .audit-section .audit-item.superior .audit-content-text::before {
   color: #409EFF;
   opacity: 0.3;
+}
+
+.audit-section .audit-item.school .audit-content-empty {
+  border-left: 3px solid #67c23a;
+}
+
+.audit-section .audit-item.superior .audit-content-empty {
+  border-left: 3px solid #409EFF;
+}
+
+.audit-section .audit-item .audit-content-empty {
+  border-left: 3px solid #909399;
+}
+
+.audit-section .audit-content-empty {
+  padding: 14px 16px;
+  background: #f5f7fa;
+  border-radius: 8px;
+  color: #909399;
+  line-height: 1.8;
+  font-size: 14px;
+  text-align: center;
+  font-style: italic;
+}
+
+.audit-section .audit-item.school .audit-content-empty {
+  border-left: 3px solid #e1f3d8;
+}
+
+.audit-section .audit-item.superior .audit-content-empty {
+  border-left: 3px solid #d9ecff;
 }
 
 .dialog-footer-custom /deep/ .btn-close {
