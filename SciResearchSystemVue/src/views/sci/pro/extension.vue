@@ -237,11 +237,12 @@ export default {
       this.getExtensionList()
     },
     onProChange(proId) {
-      const pro = this.proList.find(p => p.proId === proId)
-      if (pro) {
+      if (!proId) return
+      proApi.getProById(proId).then(res => {
+        const pro = res.data
         this.extensionForm.proName = pro.proName
-        this.extensionForm.originalEndDate = pro.end_time || ''
-      }
+        this.extensionForm.originalEndDate = pro.endDate || ''
+      })
     },
     disabledDate(date) {
       if (!this.extensionForm.originalEndDate) return false
