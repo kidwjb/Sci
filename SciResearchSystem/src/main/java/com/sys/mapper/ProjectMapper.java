@@ -19,8 +19,6 @@ public interface ProjectMapper extends BaseMapper<Project> {
 
     public String getChargeNameByProId(Integer proId);
 
-    public String getResultsTypeDescByProId(Integer proId);
-
     public String getProStatusDescByProId(Integer proId);
 
     @Select("select * from project where pro_status_id = 9")

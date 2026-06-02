@@ -112,63 +112,7 @@ public class EchartsController {
         return Result.success(map);
     }
 
-    @ApiOperation("项目根据成果类别可视化")
-    @GetMapping("/proVisByResType")
-    public Result<List<Map<String, Object>>> proVisByResType(){
-        List<Project> proList = getProListExceptDraft();
-        List<String> typeDesc = resultsTypeMapper.getResultsTypeDesc();
-        int[] cnt = new int [typeDesc.size()];
-        for(Project pro : proList){
-            Integer typeId = pro.getResultsTypeId();
-            switch (typeId){
-                case 1: cnt[0]+=1; break;  //论文
-                case 2: cnt[1]+=1; break;  //专利
-                case 3: cnt[2]+=1; break;  //软著
-                case 4: cnt[3]+=1; break;  //获奖
-                case 5: cnt[4]+=1; break;  //学术会议
-                case 6: cnt[5]+=1; break;  //教学成果
-                default: break;
-            }
-        }
-        List<Map<String, Object>> data = new ArrayList<>();
-        for (int i = 0; i <typeDesc.size() ; i++) {
-            Map<String,Object> map = new HashMap<>();
-            map.put("name",typeDesc.get(i));
-            map.put("value",cnt[i]);
-            data.add(map);
-        }
-        return Result.success(data);
-    }
 
-    @ApiOperation("项目根据状态类别可视化")
-    @GetMapping("/proVisByStatus")
-    public Result<List<Map<String, Object>>> proVisByStatus(){
-        List<Project> proList = getProListExceptDraft();
-        List<String> statusList = statusMapper.getProStatusDescExceptDraft();
-        int[] cnt = new int [statusList.size()];
-        for(Project pro : proList){
-            Integer statusId = pro.getProStatusId();
-            switch (statusId){
-                case 2: cnt[0]+=1; break;  //申报中
-                case 3: cnt[1]+=1; break;  //院级申报通过
-                case 4: cnt[2]+=1; break;  //校级申报通过
-                case 5: cnt[3]+=1; break;  //中期检查申报中
-                case 6: cnt[4]+=1; break;  //中期检查通过
-                case 7: cnt[5]+=1; break;  //结题申报中
-                case 8: cnt[6]+=1; break;  //院级结题通过
-                case 9: cnt[7]+=1; break;  //校级结题通过
-                default: break;
-            }
-        }
-        List<Map<String, Object>> data = new ArrayList<>();
-        for (int i = 0; i <statusList.size() ; i++) {
-            Map<String,Object> map = new HashMap<>();
-            map.put("name",statusList.get(i));
-            map.put("value",cnt[i]);
-            data.add(map);
-        }
-        return Result.success(data);
-    }
 
     private List<Project> getProListExceptDraft() {
         List<Project> list = projectService.list();

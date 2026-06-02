@@ -60,12 +60,6 @@ public class Project implements Serializable {
     private String proSubject;
 
     /**
-     * 成果类别号
-     */
-    @ExcelIgnore
-    private Integer resultsTypeId;
-
-    /**
      * 项目状态号
      */
     @ExcelIgnore

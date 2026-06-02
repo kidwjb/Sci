@@ -48,7 +48,6 @@ public class ProjectController {
                                                   @RequestParam(value = "proChargeId",required = false) String proChargeId,
                                                   @RequestParam(value = "proSchoolId",required = false) String proSchoolId,
                                                   @RequestParam(value = "proSubject",required = false) String proSubject,
-                                                  @RequestParam(value = "resultsTypeId",required = false) String resultsTypeId,
                                                   @RequestParam(value = "proStatusId",required = false) String proStatusId,
                                                   @RequestParam(value = "pageNo") Long pageNo,
                                                   @RequestParam(value = "pageSize") Long pageSize){
@@ -57,7 +56,6 @@ public class ProjectController {
         wrapper.eq(StringUtils.hasLength(proChargeId), Project::getProChargeId, proChargeId);
         wrapper.eq(StringUtils.hasLength(proSchoolId), Project::getProSchoolId, proSchoolId);
         wrapper.like(StringUtils.hasLength(proSubject),Project::getProSubject, proSubject);
-        wrapper.eq(StringUtils.hasLength(resultsTypeId),Project::getResultsTypeId, resultsTypeId);
         wrapper.eq(StringUtils.hasLength(proStatusId),Project::getProStatusId, proStatusId);  //带草稿
         wrapper.orderByDesc(Project::getUpdateTime); // 根据修改时间倒序排序
         Page<Project> page = new Page<>(pageNo,pageSize);
@@ -65,7 +63,6 @@ public class ProjectController {
         page.getRecords().forEach(index->{
             index.setSchoolDesc(projectMapper.getSchoolDescByProId(index.getProId()));
             index.setProChargeName(projectMapper.getChargeNameByProId(index.getProId()));
-            index.setResultsTypeDesc(projectMapper.getResultsTypeDescByProId(index.getProId()));
             index.setStatusDesc(projectMapper.getProStatusDescByProId(index.getProId()));
         });
         Map<String, Object> data = new HashMap<>();
@@ -80,7 +77,6 @@ public class ProjectController {
                                                        @RequestParam(value = "proChargeId",required = false) String proChargeId,
                                                        @RequestParam(value = "proSchoolId",required = false) String proSchoolId,
                                                        @RequestParam(value = "proSubject",required = false) String proSubject,
-                                                       @RequestParam(value = "resultsTypeId",required = false) String resultsTypeId,
                                                        @RequestParam(value = "proStatusId",required = false) String proStatusId,
                                                        @RequestParam(value = "pageNo") Long pageNo,
                                                        @RequestParam(value = "pageSize") Long pageSize){
@@ -92,7 +88,6 @@ public class ProjectController {
         wrapper.eq(StringUtils.hasLength(proChargeId), Project::getProChargeId, proChargeId);
         wrapper.eq(StringUtils.hasLength(proSchoolId), Project::getProSchoolId, proSchoolId);
         wrapper.like(StringUtils.hasLength(proSubject),Project::getProSubject, proSubject);
-        wrapper.eq(StringUtils.hasLength(resultsTypeId),Project::getResultsTypeId, resultsTypeId);
         wrapper.eq(Project::getProStatusId, proStatusId);
         wrapper.orderByAsc(Project::getSubmitTime);
         Page<Project> page = new Page<>(pageNo,pageSize);
@@ -100,7 +95,6 @@ public class ProjectController {
         page.getRecords().forEach(index->{
             index.setSchoolDesc(projectMapper.getSchoolDescByProId(index.getProId()));
             index.setProChargeName(projectMapper.getChargeNameByProId(index.getProId()));
-            index.setResultsTypeDesc(projectMapper.getResultsTypeDescByProId(index.getProId()));
             index.setStatusDesc(projectMapper.getProStatusDescByProId(index.getProId()));
         });
         Map<String, Object> data = new HashMap<>();
@@ -136,7 +130,6 @@ public class ProjectController {
                                                   @RequestParam(value = "proChargeId",required = false) String proChargeId,
                                                   @RequestParam(value = "proSchoolId",required = false) String proSchoolId,
                                                   @RequestParam(value = "proSubject",required = false) String proSubject,
-                                                  @RequestParam(value = "resultsTypeId",required = false) String resultsTypeId,
                                                   @RequestParam(value = "proStatusId",required = false) String proStatusId,
                                                   @RequestParam(value = "pageNo") Long pageNo,
                                                   @RequestParam(value = "pageSize") Long pageSize){
@@ -145,7 +138,6 @@ public class ProjectController {
         wrapper.eq(StringUtils.hasLength(proChargeId), Project::getProChargeId, proChargeId);
         wrapper.eq(StringUtils.hasLength(proSchoolId), Project::getProSchoolId, proSchoolId);
         wrapper.like(StringUtils.hasLength(proSubject),Project::getProSubject, proSubject);
-        wrapper.eq(StringUtils.hasLength(resultsTypeId),Project::getResultsTypeId, resultsTypeId);
         wrapper.eq(StringUtils.hasLength(proStatusId),Project::getProStatusId, proStatusId);
         wrapper.ne(Project::getProStatusId, 1); // 不带草稿
         wrapper.orderByDesc(Project::getUpdateTime); // 根据修改时间倒序排序
@@ -154,7 +146,6 @@ public class ProjectController {
         page.getRecords().forEach(index->{
             index.setSchoolDesc(projectMapper.getSchoolDescByProId(index.getProId()));
             index.setProChargeName(projectMapper.getChargeNameByProId(index.getProId()));
-            index.setResultsTypeDesc(projectMapper.getResultsTypeDescByProId(index.getProId()));
             index.setStatusDesc(projectMapper.getProStatusDescByProId(index.getProId()));
         });
         Map<String, Object> data = new HashMap<>();
@@ -226,7 +217,6 @@ public class ProjectController {
         for(Project pro:list){
             pro.setSchoolDesc(projectMapper.getSchoolDescByProId(pro.getProId()));
             pro.setProChargeName(projectMapper.getChargeNameByProId(pro.getProId()));
-            pro.setResultsTypeDesc(projectMapper.getResultsTypeDescByProId(pro.getProId()));
             pro.setStatusDesc(projectMapper.getProStatusDescByProId(pro.getProId()));
         }
         ExcelUtil.writeExcel("项目表",response, list, Project.class);
@@ -253,7 +243,6 @@ public class ProjectController {
         page.getRecords().forEach(index -> {
             index.setSchoolDesc(projectMapper.getSchoolDescByProId(index.getProId()));
             index.setProChargeName(projectMapper.getChargeNameByProId(index.getProId()));
-            index.setResultsTypeDesc(projectMapper.getResultsTypeDescByProId(index.getProId()));
             index.setStatusDesc(projectMapper.getProStatusDescByProId(index.getProId()));
         });
 
@@ -306,7 +295,6 @@ public class ProjectController {
         page.getRecords().forEach(index -> {
             index.setSchoolDesc(projectMapper.getSchoolDescByProId(index.getProId()));
             index.setProChargeName(projectMapper.getChargeNameByProId(index.getProId()));
-            index.setResultsTypeDesc(projectMapper.getResultsTypeDescByProId(index.getProId()));
             index.setStatusDesc(projectMapper.getProStatusDescByProId(index.getProId()));
         });
 

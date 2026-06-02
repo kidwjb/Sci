@@ -55,14 +55,6 @@
               </el-row>
               <el-row :gutter="20">
                 <el-col :span="12">
-                  <el-form-item label="成果类别" prop="resultsTypeId">
-                    <el-select v-model="proForm.resultsTypeId" placeholder="请选择成果类别" filterable style="width: 100%">
-                      <el-option v-for="item in resultsTypeList" :key="item.resultsTypeId" :label="item.resultsTypeDesc"
-                        :value="item.resultsTypeId" />
-                    </el-select>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="12">
                   <el-form-item label="项目预算" prop="budget">
                     <el-input-number v-model="proForm.budget" :min="0" :step="1000" style="width: 100%" />
                   </el-form-item>
@@ -174,7 +166,6 @@
 
 <script>
 import proApi from '@/api/proManage'
-import resTypeApi from '@/api/resultsTypeManage'
 import { getPersonInfo } from '@/api/user'
 import store from '@/store'
 import { serverIp } from '@/serverConfig'
@@ -205,9 +196,6 @@ export default {
         ],
         proCategory: [
           { required: true, message: '请选择项目类别', trigger: 'change' }
-        ],
-        resultsTypeId: [
-          { required: true, message: '请选择成果类别', trigger: 'change' }
         ],
         members: [
           { required: true, message: '请输入成员姓名', trigger: 'blur' }
@@ -240,13 +228,6 @@ export default {
       },
       resultsTypeList: []
     }
-  },
-  created() {
-    this.getAllResultsTypeList()
-    this.getUserInfo()
-  },
-  methods: {
-    getUserInfo() {
       const token = store.getters.token
       getPersonInfo(token).then(response => {
         this.proForm.proChargeId = response.data.userId
@@ -254,12 +235,7 @@ export default {
         this.proForm.proChargeName = response.data.userName
       })
     },
-    getAllResultsTypeList() {
-      resTypeApi.getAllResultsTypeList().then(response => {
-        this.resultsTypeList = response.data
-      })
-    },
-    submitPro() {
+    getUserInfo() {
       const validateForm = (ref) => {
         return new Promise((resolve, reject) => {
           if (this.$refs[ref]) {
@@ -426,7 +402,6 @@ export default {
       const seconds = ('0' + today.getSeconds()).slice(-2)
       return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
     }
-  }
 }
 </script>
 <style scoped>

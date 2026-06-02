@@ -27,10 +27,9 @@
                 </el-form-item>
               </el-col>
               <el-col :span="8">
-                <el-form-item label="成果类别" class="form-item">
-                  <el-select v-model="searchModel.resultsTypeId" placeholder="请选择" filterable clearable size="small" style="width: 100%;">
-                    <el-option v-for="item in resultsTypeList" :key="item.resultsTypeId" :label="item.resultsTypeDesc"
-                               :value="item.resultsTypeId" />
+                <el-form-item label="所属院校" class="form-item">
+                  <el-select v-model="searchModel.proSchoolId" placeholder="请选择" filterable clearable size="small" style="width: 100%;">
+                    <el-option v-for="item in schoolList" :key="item.schoolId" :label="item.schoolDesc" :value="item.schoolId" />
                   </el-select>
                 </el-form-item>
               </el-col>
@@ -67,10 +66,9 @@
         </el-table-column>
         <el-table-column prop="proName" label="项目名称" min-width="200" show-overflow-tooltip align="center" />
         <el-table-column prop="proChargeName" label="负责人" width="100" align="center" />
-        <el-table-column prop="schoolDesc" label="所属单位" min-width="150" align="center" show-overflow-tooltip />
+        <el-table-column prop="schoolDesc" label="所属学院" min-width="150" align="center" show-overflow-tooltip />
         <el-table-column prop="proSubject" label="学科分类" width="120" align="center" />
-        <el-table-column prop="resultsTypeDesc" label="成果类别" width="120" align="center" />
-        <el-table-column prop="statusDesc" label="项目状态" width="130" align="center">
+        <el-table-column prop="statusDesc" label="项目状态" width="200" align="center">
           <template slot-scope="scope">
             <el-tag :type="getStatusType(scope.row.proStatusId)" size="small" effect="dark">
               <i :class="getStatusIcon(scope.row.proStatusId)"></i>
@@ -241,7 +239,7 @@
 
 <script>
 import proApi from '@/api/proManage'
-import resTypeApi from '@/api/resultsTypeManage'
+import schoolApi from '@/api/schoolManage'
 import statusApi from '@/api/statusManage'
 import { getPersonInfo } from '@/api/user'
 import store from '@/store'
@@ -257,13 +255,14 @@ export default {
       },
       proList: [],
       resultsTypeList: [],
-      statusList: []
+      statusList: [],
+      schoolList: []
     }
   },
   created() {
     this.loading = false
     this.getUserInfo()
-    this.getAllResultsTypeList()
+    this.getAllSchoolList()
     this.getAllProStatusList()
   },
   methods: {
@@ -307,9 +306,9 @@ export default {
     clearDetailForm() {
       this.proForm = {}
     },
-    getAllResultsTypeList() {
-      resTypeApi.getAllResultsTypeList().then(response => {
-        this.resultsTypeList = response.data
+    getAllSchoolList() {
+      schoolApi.getAllSchoolList().then(response => {
+        this.schoolList = response.data
       })
     },
     getAllProStatusList() {
