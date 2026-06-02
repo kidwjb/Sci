@@ -19,16 +19,16 @@
         </div>
       </div>
     </el-card>
-    <div v-show="showChart">
-      <el-row>
-        <div class="chart-title">用户分析</div>
+    <div v-show="showChart" class="chart-section">
+      <div class="chart-title">用户分析</div>
+      <el-row :gutter="16">
         <el-col :span="12">
-          <el-card>
+          <el-card class="chart-card">
             <div id="userSchool" style="width:700px; height:350px" />
           </el-card>
         </el-col>
         <el-col :span="12">
-          <el-card style="margin-left: 10px;">
+          <el-card class="chart-card">
             <div id="userRole" style="width:600px; height:350px" />
           </el-card>
         </el-col>
@@ -372,7 +372,10 @@ export default {
 <style lang="scss" scoped>
 .dashboard {
   &-container {
-    margin: 30px;
+    margin: 20px;
+    min-height: calc(100vh - 100px);
+    background-color: #f5f7fa;
+    border-radius: 12px;
   }
 }
 
