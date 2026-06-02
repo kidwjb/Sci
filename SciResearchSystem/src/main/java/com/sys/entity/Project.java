@@ -166,6 +166,13 @@ public class Project implements Serializable {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm")
     private LocalDateTime submitTime;
 
+    /**
+     * 驳回原因
+     */
+    @ExcelIgnore
+    @TableField(updateStrategy= FieldStrategy.IGNORED)
+    private String rejectReason;
+
     //修改时间的字符串类型
     @ExcelIgnore
     @TableField(exist = false)

@@ -78,22 +78,22 @@
       </div>
       <div class="table-wrapper">
         <el-table v-loading="loading" :data="proList" stripe border highlight-current-row>
-          <el-table-column type="index" label="序号" width="70" align="center" />
-          <el-table-column prop="proName" label="项目名称" min-width="180" align="center" show-overflow-tooltip>
+          <el-table-column type="index" label="序号" width="80" align="center" />
+          <el-table-column prop="proName" label="项目名称" min-width="220" align="center" show-overflow-tooltip>
             <template slot-scope="scope">
               <el-tooltip :content="scope.row.proName" placement="top" :open-delay="300">
                 <span class="pro-name-cell">{{ scope.row.proName }}</span>
               </el-tooltip>
             </template>
           </el-table-column>
-          <el-table-column prop="proChargeName" label="负责人" width="100" align="center" />
+          <el-table-column prop="proChargeName" label="负责人" width="150" align="center" />
           <el-table-column prop="proSubject" label="学科" width="120" align="center" show-overflow-tooltip />
           <el-table-column prop="budget" label="预算(元)" width="120" align="center">
             <template slot-scope="scope">
               <span class="budget-value">{{ formatBudget(scope.row.budget) }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="statusDesc" label="项目状态" width="140" align="center">
+          <el-table-column prop="statusDesc" label="项目状态" width="240" align="center">
             <template slot-scope="scope">
               <el-tag :type="getStatusTagType(scope.row.proStatusId)" effect="dark" size="small">
                 <i :class="getStatusIcon(scope.row.proStatusId)" /> {{ scope.row.statusDesc }}
@@ -156,32 +156,26 @@
             </el-col>
             <el-col :span="12">
               <div class="info-item">
-                <div class="info-label"><i class="el-icon-collection"></i> 成果类别</div>
-                <div class="info-value">{{ proForm.resultsTypeDesc }}</div>
-              </div>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <div class="info-item">
                 <div class="info-label"><i class="el-icon-coin"></i> 项目预算</div>
                 <div class="info-value budget">{{ formatBudget(proForm.budget) }} 元</div>
               </div>
             </el-col>
+          </el-row>
+          <el-row :gutter="20">
             <el-col :span="12">
               <div class="info-item">
                 <div class="info-label"><i class="el-icon-s-order"></i> 项目状态</div>
                 <div class="info-value"><el-tag :type="getStatusTagType(proForm.proStatusId)" size="small">{{ proForm.statusDesc }}</el-tag></div>
               </div>
             </el-col>
-          </el-row>
-          <el-row :gutter="20">
             <el-col :span="12">
               <div class="info-item">
                 <div class="info-label"><i class="el-icon-user-solid"></i> 项目成员</div>
                 <div class="info-value">{{ proForm.members || '暂无' }}</div>
               </div>
             </el-col>
+          </el-row>
+          <el-row :gutter="20">
             <el-col :span="12">
               <div class="info-item">
                 <div class="info-label"><i class="el-icon-date"></i> 更新时间</div>
