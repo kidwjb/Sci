@@ -65,6 +65,41 @@ public class ExtensionController {
         return Result.success(data);
     }
 
+    @ApiOperation("学校延期审核列表")
+    @GetMapping("/schoolList")
+    public Result<Map<String, Object>> getSchoolExtensionList(
+            @RequestParam(value = "proName", required = false) String proName,
+            @RequestParam(value = "userName", required = false) String userName,
+            @RequestParam(value = "statusId", required = false) Integer statusId,
+            @RequestParam(value = "pageNo") Long pageNo,
+            @RequestParam(value = "pageSize") Long pageSize) {
+        LambdaQueryWrapper<Extension> wrapper = new LambdaQueryWrapper<>();
+        wrapper.like(StringUtils.hasLength(proName), Extension::getProName, proName);
+        wrapper.like(StringUtils.hasLength(userName), Extension::getUserName, userName);
+        wrapper.eq(statusId != null, Extension::getExtensionStatusId, statusId);
+        wrapper.orderByDesc(Extension::getApplyTime);
+
+        Page<Extension> page = new Page<>(pageNo, pageSize);
+        extensionService.page(page, wrapper);
+
+        page.getRecords().forEach(extension -> {
+            if (extension.getSchoolName() == null) {
+                extension.setSchoolName(extensionMapper.getSchoolNameByProId(extension.getProId()));
+            }
+            if (extension.getProName() == null) {
+                extension.setProName(extensionMapper.getProNameByProId(extension.getProId()));
+            }
+            if (extension.getStatusName() == null && extension.getExtensionStatusId() != null) {
+                extension.setStatusName(extensionMapper.getStatusNameByStatusId(extension.getExtensionStatusId()));
+            }
+        });
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("total", page.getTotal());
+        data.put("rows", page.getRecords());
+        return Result.success(data);
+    }
+
     @ApiOperation("科研人员延期申请列表")
     @GetMapping("/sciList")
     public Result<Map<String, Object>> getSciExtensionList(
@@ -156,5 +191,13 @@ public class ExtensionController {
     public Result<?> deleteExtension(@PathVariable("id") Integer extensionId) {
         extensionService.removeById(extensionId);
         return Result.success("删除成功");
+    }
+
+    @ApiOperation("学校审核延期申请")
+    @PostMapping("/schoolAudit")
+    public Result<?> schoolAudit(@RequestBody Extension extension) {
+        extension.setSchoolAuditTime(LocalDateTime.now());
+        extensionService.updateById(extension);
+        return Result.success("审核成功");
     }
 }

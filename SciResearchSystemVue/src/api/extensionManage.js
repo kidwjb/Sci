@@ -14,6 +14,19 @@ export default {
       }
     })
   },
+  getSchoolExtensionList(searchModel) {
+    return request({
+      url: '/extension/schoolList',
+      method: 'get',
+      params: {
+        proName: searchModel.proName || '',
+        userName: searchModel.userName || '',
+        statusId: searchModel.statusId || null,
+        pageNo: searchModel.pageNo || 1,
+        pageSize: searchModel.pageSize || 10
+      }
+    })
+  },
   getExtensionList(searchModel) {
     return request({
       url: '/extension/list',
@@ -62,6 +75,13 @@ export default {
   superiorAudit(auditForm) {
     return request({
       url: '/extension/superiorAudit',
+      method: 'post',
+      data: auditForm
+    })
+  },
+  schoolAudit(auditForm) {
+    return request({
+      url: '/extension/schoolAudit',
       method: 'post',
       data: auditForm
     })

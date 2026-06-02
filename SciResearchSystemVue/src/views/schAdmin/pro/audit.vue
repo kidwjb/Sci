@@ -249,7 +249,6 @@
                   <el-button type="text" size="small" icon="el-icon-view" @click="openConclDetail(scope.row)">详情</el-button>
                   <el-button v-if="scope.row.proStatusId === 16" type="text" size="small" icon="el-icon-edit" class="pass-btn" @click="openConclAudit(scope.row)">审核</el-button>
                   <el-button v-if="scope.row.proStatusId === 17" type="text" size="small" icon="el-icon-upload2" class="submit-btn" @click="submitConclToHigher(scope.row)">上报</el-button>
-                  <el-button type="info" size="small" icon="el-icon-document" @click="viewConclOpinion(scope.row.proId)">意见</el-button>
                 </template>
               </el-table-column>
             </el-table>
@@ -679,26 +678,6 @@
       </div>
     </el-dialog>
 
-    <!-- 结题意见记录 -->
-    <el-dialog title="结题意见记录" :visible.sync="conclOpinionVisible" width="900px" class="opinion-dialog">
-      <div class="opinion-timeline" v-if="conclOpinionList.length > 0">
-        <el-timeline>
-          <el-timeline-item v-for="(item,index) in conclOpinionList" :key="index" :timestamp="item.auditTime" placement="top" :type="getConclOpinionType(item.conclusionResult)">
-            <el-card shadow="hover">
-              <el-descriptions :column="3" size="small">
-                <el-descriptions-item label="意见类型"><el-tag size="small">{{ item.conclusionType }}</el-tag></el-descriptions-item>
-                <el-descriptions-item label="审核结论"><el-tag :type="getConclOpinionTagType(item.conclusionResult)" size="small">{{ item.conclusionResult || '待定' }}</el-tag></el-descriptions-item>
-                <el-descriptions-item label="评分"><span class="score-value">{{ item.conclusionScore || 0 }} 分</span></el-descriptions-item>
-              </el-descriptions>
-              <div class="opinion-content" v-if="item.conclusionContent"><strong>意见内容：</strong>{{ item.conclusionContent }}</div>
-              <div class="auditor-info"><i class="el-icon-user"></i> 审核人：{{ item.auditorName || '系统' }}</div>
-            </el-card>
-          </el-timeline-item>
-        </el-timeline>
-      </div>
-      <el-empty v-else description="暂无审核意见记录" />
-    </el-dialog>
-
     <!-- ========== 延期审核 对话框 ========== -->
     <el-dialog title="延期审核" :visible.sync="extAuditVisible" width="600px" class="audit-dialog" :close-on-click-modal="false">
       <el-card class="project-info-card" shadow="hover">
@@ -840,7 +819,7 @@ export default {
       // === 延期审核 ===
       extTotal: 0,
       extLoading: false,
-      extSearchModel: { proName: '', userName: '', statusId: null, pageNo: 1, pageSize: 10 },
+      extSearchModel: { proName: '', userName: '', statusId: 12, pageNo: 1, pageSize: 10 },
       extList: [],
       extStatusList: [],
       extTodayCount: 0,
@@ -1117,7 +1096,7 @@ export default {
     },
     extSizeChange(s) { this.extSearchModel.pageSize = s; this.getExtList() },
     extPageChange(p) { this.extSearchModel.pageNo = p; this.getExtList() },
-    resetExtSearch() { this.extSearchModel = { proName: '', userName: '', statusId: null, pageNo: 1, pageSize: 10 }; this.getExtList() },
+    resetExtSearch() { this.extSearchModel = { proName: '', userName: '', statusId: 12, pageNo: 1, pageSize: 10 }; this.getExtList() },
     getExtStatusType(id) { const t = { 25: 'warning', 26: 'success', 27: 'danger' }; return t[id] || 'info' },
     openExtAudit(row) {
       this.extAuditForm = { extensionId: row.extensionId, proName: row.proName, userName: row.userName, schoolName: row.schoolName, originalEndDate: row.originalEndDate, newEndDate: row.newEndDate, extensionStatusId: 26, schoolAuditComment: '', schoolAuditorId: this.$store.state.user.userId }
