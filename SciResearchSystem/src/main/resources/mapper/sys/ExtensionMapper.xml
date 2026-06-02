@@ -16,4 +16,8 @@
         SELECT pro_name FROM project WHERE pro_id = #{proId}
     </select>
 
+    <select id="getStatusNameByStatusId" resultType="string">
+        SELECT status_name FROM status WHERE status_id = #{statusId}
+    </select>
+
 </mapper>

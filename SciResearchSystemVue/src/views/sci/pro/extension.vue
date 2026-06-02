@@ -189,6 +189,7 @@ export default {
         proName: '',
         originalEndDate: '',
         newEndDate: '',
+        extensionDays: 0,
         extensionReason: '',
         userId: this.$store.state.user.userId,
         userSchoolId: this.$store.state.user.userSchoolId
@@ -209,6 +210,13 @@ export default {
     getExtensionList() {
       extensionApi.getSciExtensionList(this.searchModel).then(res => {
         this.extensionList = res.data.rows
+        this.extensionList.forEach(item => {
+          if (item.originalEndDate && item.newEndDate) {
+            const start = new Date(item.originalEndDate)
+            const end = new Date(item.newEndDate)
+            item.extensionDays = Math.ceil((end - start) / (1000 * 60 * 60 * 24))
+          }
+        })
         this.total = res.data.total
       })
     },
@@ -260,6 +268,12 @@ export default {
       this.$refs.extensionFormRef.validate(valid => {
         if (valid) {
           this.submitLoading = true
+          if (this.extensionForm.originalEndDate && this.extensionForm.newEndDate) {
+            const start = new Date(this.extensionForm.originalEndDate)
+            const end = new Date(this.extensionForm.newEndDate)
+            const diffTime = end - start
+            this.extensionForm.extensionDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+          }
           extensionApi.addExtension(this.extensionForm).then(() => {
             this.$message.success('延期申请提交成功')
             this.addDialogVisible = false
@@ -283,6 +297,7 @@ export default {
         proName: '',
         originalEndDate: '',
         newEndDate: '',
+        extensionDays: 0,
         extensionReason: '',
         userId: this.$store.state.user.userId,
         userSchoolId: this.$store.state.user.userSchoolId

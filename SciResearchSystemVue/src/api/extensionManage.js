@@ -1,6 +1,19 @@
 import request from '@/utils/request'
 
 export default {
+  getSciExtensionList(searchModel) {
+    return request({
+      url: '/extension/sciList',
+      method: 'get',
+      params: {
+        userId: searchModel.userId || null,
+        proName: searchModel.proName || '',
+        statusId: searchModel.statusId || null,
+        pageNo: searchModel.pageNo || 1,
+        pageSize: searchModel.pageSize || 10
+      }
+    })
+  },
   getExtensionList(searchModel) {
     return request({
       url: '/extension/list',

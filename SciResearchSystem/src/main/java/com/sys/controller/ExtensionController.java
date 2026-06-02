@@ -41,7 +41,7 @@ public class ExtensionController {
         LambdaQueryWrapper<Extension> wrapper = new LambdaQueryWrapper<>();
         wrapper.like(StringUtils.hasLength(proName), Extension::getProName, proName);
         wrapper.like(StringUtils.hasLength(userName), Extension::getUserName, userName);
-        wrapper.eq(statusId != null, Extension::getSuperiorStatusId, statusId);
+        wrapper.eq(statusId != null, Extension::getExtensionStatusId, statusId);
         wrapper.orderByDesc(Extension::getApplyTime);
 
         Page<Extension> page = new Page<>(pageNo, pageSize);
@@ -54,11 +54,49 @@ public class ExtensionController {
             if (extension.getProName() == null) {
                 extension.setProName(extensionMapper.getProNameByProId(extension.getProId()));
             }
+            if (extension.getStatusName() == null && extension.getExtensionStatusId() != null) {
+                extension.setStatusName(extensionMapper.getStatusNameByStatusId(extension.getExtensionStatusId()));
+            }
         });
 
         Map<String, Object> data = new HashMap<>();
         data.put("total", page.getTotal());
         data.put("records", page.getRecords());
+        return Result.success(data);
+    }
+
+    @ApiOperation("科研人员延期申请列表")
+    @GetMapping("/sciList")
+    public Result<Map<String, Object>> getSciExtensionList(
+            @RequestParam(value = "userId", required = false) Integer userId,
+            @RequestParam(value = "proName", required = false) String proName,
+            @RequestParam(value = "statusId", required = false) Integer statusId,
+            @RequestParam(value = "pageNo") Long pageNo,
+            @RequestParam(value = "pageSize") Long pageSize) {
+        LambdaQueryWrapper<Extension> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(userId != null, Extension::getUserId, userId);
+        wrapper.like(StringUtils.hasLength(proName), Extension::getProName, proName);
+        wrapper.eq(statusId != null, Extension::getExtensionStatusId, statusId);
+        wrapper.orderByDesc(Extension::getApplyTime);
+
+        Page<Extension> page = new Page<>(pageNo, pageSize);
+        extensionService.page(page, wrapper);
+
+        page.getRecords().forEach(extension -> {
+            if (extension.getSchoolName() == null) {
+                extension.setSchoolName(extensionMapper.getSchoolNameByProId(extension.getProId()));
+            }
+            if (extension.getProName() == null) {
+                extension.setProName(extensionMapper.getProNameByProId(extension.getProId()));
+            }
+            if (extension.getStatusName() == null && extension.getExtensionStatusId() != null) {
+                extension.setStatusName(extensionMapper.getStatusNameByStatusId(extension.getExtensionStatusId()));
+            }
+        });
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("total", page.getTotal());
+        data.put("rows", page.getRecords());
         return Result.success(data);
     }
 
