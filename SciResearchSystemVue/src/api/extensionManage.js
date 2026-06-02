@@ -33,6 +33,12 @@ export default {
       method: 'get'
     })
   },
+  getExtensionById(extensionId) {
+    return request({
+      url: `/extension/${extensionId}`,
+      method: 'get'
+    })
+  },
   addExtension(extension) {
     return request({
       url: '/extension',

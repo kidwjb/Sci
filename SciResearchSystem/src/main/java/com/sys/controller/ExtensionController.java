@@ -114,6 +114,25 @@ public class ExtensionController {
         LambdaQueryWrapper<Extension> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Extension::getProId, proId);
         Extension extension = extensionService.getOne(wrapper);
+        if (extension != null && extension.getProName() == null) {
+            extension.setProName(extensionMapper.getProNameByProId(extension.getProId()));
+        }
+        if (extension != null && extension.getStatusName() == null && extension.getExtensionStatusId() != null) {
+            extension.setStatusName(extensionMapper.getStatusNameByStatusId(extension.getExtensionStatusId()));
+        }
+        return Result.success(extension);
+    }
+
+    @ApiOperation("根据ID查询延期详情")
+    @GetMapping("/{id}")
+    public Result<Extension> getExtensionById(@PathVariable("id") Integer extensionId) {
+        Extension extension = extensionService.getById(extensionId);
+        if (extension != null) {
+            extension.setProName(extensionMapper.getProNameByProId(extension.getProId()));
+            if (extension.getStatusName() == null && extension.getExtensionStatusId() != null) {
+                extension.setStatusName(extensionMapper.getStatusNameByStatusId(extension.getExtensionStatusId()));
+            }
+        }
         return Result.success(extension);
     }
 

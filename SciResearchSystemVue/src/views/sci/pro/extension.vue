@@ -134,29 +134,96 @@
     </el-dialog>
 
     <!--延期详情对话框-->
-    <el-dialog title="延期详情" :visible.sync="detailDialogVisible" width="600px" class="detail-dialog">
-      <el-descriptions :column="2" border class="detail-descriptions">
-        <el-descriptions-item label="项目名称" :span="2">{{ detailForm.proName }}</el-descriptions-item>
-        <el-descriptions-item label="原结束日期">{{ detailForm.originalEndDate }}</el-descriptions-item>
-        <el-descriptions-item label="申请延期至">
-          <el-tag type="warning" size="small">{{ detailForm.newEndDate }}</el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="审核状态">
-          <el-tag :type="getStatusType(detailForm.extensionStatusId)">{{ detailForm.statusName }}</el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="申请时间" :span="2">{{ detailForm.applyTime }}</el-descriptions-item>
-        <el-descriptions-item label="延期原因" :span="2">
-          <div class="reason-content">{{ detailForm.extensionReason }}</div>
-        </el-descriptions-item>
-        <el-descriptions-item v-if="detailForm.schoolAuditComment" label="学院审核意见" :span="2">
-          <div class="audit-content">{{ detailForm.schoolAuditComment }}</div>
-        </el-descriptions-item>
-        <el-descriptions-item v-if="detailForm.superiorAuditComment" label="上级审核意见" :span="2">
-          <div class="audit-content">{{ detailForm.superiorAuditComment }}</div>
-        </el-descriptions-item>
-      </el-descriptions>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="detailDialogVisible = false">关 闭</el-button>
+    <el-dialog title="延期详情" :visible.sync="detailDialogVisible" width="650px" class="detail-dialog" top="8vh">
+      <div class="detail-container">
+        <div class="detail-header">
+          <div class="header-icon">
+            <i class="el-icon-time"></i>
+          </div>
+          <div class="header-info">
+            <h3>{{ detailForm.proName }}</h3>
+            <span class="apply-time">申请时间：{{ detailForm.applyTime }}</span>
+          </div>
+          <div class="header-status">
+            <el-tag :type="getStatusType(detailForm.extensionStatusId)" size="large" effect="dark">
+              <i class="el-icon-check" v-if="detailForm.extensionStatusId === 26"></i>
+              <i class="el-icon-refresh" v-else-if="detailForm.extensionStatusId === 25"></i>
+              <i class="el-icon-close" v-else-if="detailForm.extensionStatusId === 27"></i>
+              {{ detailForm.statusName }}
+            </el-tag>
+          </div>
+        </div>
+
+        <div class="detail-content">
+          <el-card shadow="never" class="info-card">
+            <div class="card-title"><i class="el-icon-document"></i> 延期信息</div>
+            <div class="date-compare">
+              <div class="date-item original">
+                <div class="date-label">原结束日期</div>
+                <div class="date-value">{{ detailForm.originalEndDate }}</div>
+              </div>
+              <div class="date-arrow">
+                <i class="el-icon-d-arrow-right"></i>
+              </div>
+              <div class="date-item new">
+                <div class="date-label">申请延期至</div>
+                <div class="date-value">{{ detailForm.newEndDate }}</div>
+              </div>
+            </div>
+          </el-card>
+
+          <el-card shadow="never" class="info-card">
+            <div class="card-title"><i class="el-icon-edit-outline"></i> 延期原因</div>
+            <div class="reason-box">
+              <p>{{ detailForm.extensionReason }}</p>
+            </div>
+          </el-card>
+
+          <el-card v-if="detailForm.schoolAuditComment || detailForm.superiorAuditComment" shadow="never" class="info-card">
+            <div class="card-title"><i class="el-icon-s-check"></i> 审核意见</div>
+            <div class="audit-section">
+              <div v-if="detailForm.schoolAuditComment" class="audit-item school">
+                <div class="audit-header">
+                  <div class="audit-icon">
+                    <i class="el-icon-office-building"></i>
+                  </div>
+                  <div class="audit-title">
+                    <span class="audit-name">学院审核意见</span>
+                    <span class="audit-time">{{ detailForm.schoolAuditTime }}</span>
+                  </div>
+                  <div class="audit-status">
+                    <el-tag size="mini" type="success">已审核</el-tag>
+                  </div>
+                </div>
+                <div class="audit-body">
+                  <div class="audit-content-text">{{ detailForm.schoolAuditComment }}</div>
+                </div>
+              </div>
+              <div v-if="detailForm.superiorAuditComment" class="audit-item superior">
+                <div class="audit-header">
+                  <div class="audit-icon">
+                    <i class="el-icon-s-management"></i>
+                  </div>
+                  <div class="audit-title">
+                    <span class="audit-name">上级审核意见</span>
+                    <span class="audit-time">{{ detailForm.superiorAuditTime }}</span>
+                  </div>
+                  <div class="audit-status">
+                    <el-tag size="mini" type="success">已审核</el-tag>
+                  </div>
+                </div>
+                <div class="audit-body">
+                  <div class="audit-content-text">{{ detailForm.superiorAuditComment }}</div>
+                </div>
+              </div>
+            </div>
+          </el-card>
+        </div>
+      </div>
+      <div slot="footer" class="dialog-footer-custom">
+        <el-button class="btn-close" size="medium" @click="detailDialogVisible = false">
+          <i class="el-icon-close"></i> 关 闭
+        </el-button>
       </div>
     </el-dialog>
   </div>
@@ -706,6 +773,309 @@ export default {
 
 .dialog-footer-custom /deep/ .el-button i {
   margin-right: 6px;
+}
+
+.detail-container {
+  background: #f5f7fa;
+}
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.detail-header .header-icon {
+  width: 56px;
+  height: 56px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.detail-header .header-icon i {
+  font-size: 28px;
+  color: #fff;
+}
+
+.detail-header .header-info {
+  flex: 1;
+}
+
+.detail-header .header-info h3 {
+  margin: 0 0 6px 0;
+  font-size: 18px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.detail-header .header-info .apply-time {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.detail-header .header-status {
+  flex-shrink: 0;
+}
+
+.detail-header .header-status /deep/ .el-tag {
+  border: none !important;
+}
+
+.detail-content {
+  padding: 0 4px 8px;
+}
+
+.detail-content .info-card {
+  margin-bottom: 12px;
+  border: none !important;
+  border-radius: 8px;
+}
+
+.detail-content .info-card /deep/ .el-card__header {
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.detail-content .info-card /deep/ .el-card__body {
+  padding: 16px;
+}
+
+.detail-content .card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-content .card-title i {
+  color: #409EFF;
+  font-size: 16px;
+}
+
+.date-compare {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px;
+}
+
+.date-compare .date-item {
+  flex: 1;
+  text-align: center;
+  padding: 16px 20px;
+  border-radius: 10px;
+  position: relative;
+}
+
+.date-compare .date-item.original {
+  background: linear-gradient(135deg, #fdf6ec 0%, #fef0e6 100%);
+  border: 1px solid #f5dab1;
+}
+
+.date-compare .date-item.new {
+  background: linear-gradient(135deg, #ecf5ff 0%, #e6f2ff 100%);
+  border: 1px solid #b3d8fd;
+}
+
+.date-compare .date-item .date-label {
+  font-size: 12px;
+  color: #909399;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.date-compare .date-item .date-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.date-compare .date-item.new .date-value {
+  color: #409EFF;
+}
+
+.date-compare .date-arrow {
+  font-size: 24px;
+  color: #909399;
+}
+
+.date-compare .date-item.original::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-right: 8px solid #f5dab1;
+}
+
+.date-compare .date-item.new::before {
+  content: '';
+  position: absolute;
+  right: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 8px solid #b3d8fd;
+}
+
+.detail-content .reason-box {
+  padding: 20px;
+  background: linear-gradient(135deg, #f5f7fa 0%, #ecf0f9 100%);
+  border-radius: 10px;
+  color: #606266;
+  line-height: 2;
+  font-size: 14px;
+  border: 1px solid #e4e7ed;
+}
+
+.detail-content .reason-box p {
+  margin: 0;
+  text-indent: 2em;
+}
+
+.audit-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.audit-section .audit-item {
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid #ebeef5;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.audit-section .audit-item:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.audit-section .audit-item.school {
+  border-left: 4px solid #67c23a;
+}
+
+.audit-section .audit-item.superior {
+  border-left: 4px solid #409EFF;
+}
+
+.audit-section .audit-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);
+  border-bottom: 1px solid #ebeef5;
+}
+
+.audit-section .audit-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.audit-section .audit-item.school .audit-icon {
+  background: linear-gradient(135deg, #e1f3d8 0%, #d4edbc 100%);
+  color: #67c23a;
+}
+
+.audit-section .audit-item.superior .audit-icon {
+  background: linear-gradient(135deg, #d9ecff 0%, #c6e2ff 100%);
+  color: #409EFF;
+}
+
+.audit-section .audit-title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.audit-section .audit-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.audit-section .audit-time {
+  font-size: 12px;
+  color: #909399;
+}
+
+.audit-section .audit-status {
+  flex-shrink: 0;
+}
+
+.audit-section .audit-body {
+  padding: 16px;
+}
+
+.audit-section .audit-content-text {
+  padding: 14px 16px;
+  background: #fafafa;
+  border-radius: 8px;
+  color: #606266;
+  line-height: 1.8;
+  font-size: 14px;
+  position: relative;
+}
+
+.audit-section .audit-content-text::before {
+  content: '"';
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  font-size: 28px;
+  color: #c0c4cc;
+  font-family: serif;
+}
+
+.audit-section .audit-item.school .audit-content-text::before {
+  color: #67c23a;
+  opacity: 0.3;
+}
+
+.audit-section .audit-item.superior .audit-content-text::before {
+  color: #409EFF;
+  opacity: 0.3;
+}
+
+.dialog-footer-custom /deep/ .btn-close {
+  min-width: 100px;
+  padding: 10px 24px;
+  border-radius: 20px !important;
+  background: #fff !important;
+  border: 1px solid #dcdfe6 !important;
+  color: #606266 !important;
+}
+
+.dialog-footer-custom /deep/ .btn-close:hover {
+  border-color: #409EFF !important;
+  color: #409EFF !important;
+  background: #ecf5ff !important;
 }
 
 @media (max-width: 768px) {
