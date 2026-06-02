@@ -44,7 +44,7 @@
         <span><i class="el-icon-time" /> 延期管理</span>
         <div>
           <span class="total-count">共 {{ total }} 条记录</span>
-          <el-button type="success" icon="el-icon-plus" size="small" class="add-btn" @click="openAddDialog">申请延期</el-button>
+          <el-button type="primary" icon="el-icon-plus" size="small" class="add-btn" @click="openAddDialog">申请延期</el-button>
         </div>
       </div>
       <el-table :data="extensionList" stripe border highlight-current-row class="pro-table">
@@ -88,26 +88,48 @@
     />
 
     <!--申请延期对话框-->
-    <el-dialog title="申请延期" :visible.sync="addDialogVisible" width="600px" class="detail-dialog" @close="clearForm">
-      <el-form ref="extensionFormRef" :model="extensionForm" :rules="rules" label-width="110px">
-        <el-form-item label="选择项目" prop="proId">
-          <el-select v-model="extensionForm.proId" placeholder="请选择项目" filterable class="full-width" @change="onProChange">
-            <el-option v-for="item in proList" :key="item.proId" :label="item.proName" :value="item.proId" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="原结束日期">
-          <el-input v-model="extensionForm.originalEndDate" disabled class="disabled-input" />
-        </el-form-item>
-        <el-form-item label="申请延期至" prop="newEndDate">
-          <el-date-picker v-model="extensionForm.newEndDate" type="date" placeholder="选择延期日期" value-format="yyyy-MM-dd" class="full-width" :disabled-date="disabledDate" />
-        </el-form-item>
-        <el-form-item label="延期原因" prop="extensionReason">
-          <el-input v-model="extensionForm.extensionReason" type="textarea" :rows="4" placeholder="请详细说明延期原因" maxlength="500" show-word-limit />
-        </el-form-item>
-      </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="addDialogVisible = false">取 消</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="submitExtension">提 交</el-button>
+    <el-dialog title="申请延期" :visible.sync="addDialogVisible" width="750px" class="detail-dialog add-dialog" @close="clearForm">
+      <div class="add-dialog-content">
+        <div class="dialog-info-banner">
+          <i class="el-icon-time"></i>
+          <span>请填写延期申请信息</span>
+        </div>
+        <el-form ref="extensionFormRef" :model="extensionForm" :rules="rules" label-width="110px" class="extension-form">
+          <el-row :gutter="24">
+            <el-col :span="12">
+              <el-form-item label="选择项目" prop="proId">
+                <el-select v-model="extensionForm.proId" placeholder="请选择需要延期的项目" filterable class="full-width" @change="onProChange">
+                  <el-option v-for="item in proList" :key="item.proId" :label="item.proName" :value="item.proId" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="原结束日期">
+                <el-input v-model="extensionForm.originalEndDate" disabled class="disabled-input">
+                  <template slot="prefix"><i class="el-icon-calendar"></i></template>
+                </el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="24">
+            <el-col :span="12">
+              <el-form-item label="申请延期至" prop="newEndDate">
+                <el-date-picker v-model="extensionForm.newEndDate" type="date" placeholder="选择延期日期" value-format="yyyy-MM-dd" class="full-width" :disabled-date="disabledDate" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-form-item label="延期原因" prop="extensionReason">
+            <el-input v-model="extensionForm.extensionReason" type="textarea" :rows="4" placeholder="请详细说明延期原因（如：研究进度受阻、外部条件变化等），以便审核人员了解情况" maxlength="500" show-word-limit />
+          </el-form-item>
+        </el-form>
+      </div>
+      <div slot="footer" class="dialog-footer-custom">
+        <el-button class="btn-cancel" @click="addDialogVisible = false">
+          <i class="el-icon-close"></i> 取 消
+        </el-button>
+        <el-button type="primary" class="btn-submit" :loading="submitLoading" @click="submitExtension">
+          <i class="el-icon-check"></i> 提 交
+        </el-button>
       </div>
     </el-dialog>
 
@@ -164,6 +186,7 @@ export default {
       submitLoading: false,
       extensionForm: {
         proId: null,
+        proName: '',
         originalEndDate: '',
         newEndDate: '',
         extensionReason: '',
@@ -180,7 +203,6 @@ export default {
   },
   mounted() {
     this.getExtensionList()
-    this.getProList()
     this.getStatusList()
   },
   methods: {
@@ -190,9 +212,13 @@ export default {
         this.total = res.data.total
       })
     },
-    getProList() {
-      proApi.getSciProList({ userId: this.$store.state.user.userId, pageNo: 1, pageSize: 100 }).then(res => {
-        this.proList = res.data.rows
+    getProListForSelect() {
+      proApi.getSciProList({
+        proChargeId: this.$store.state.user.userId,
+        pageNo: 1,
+        pageSize: 500
+      }).then(res => {
+        this.proList = res.data.rows || []
       })
     },
     getStatusList() {
@@ -213,7 +239,8 @@ export default {
     onProChange(proId) {
       const pro = this.proList.find(p => p.proId === proId)
       if (pro) {
-        this.extensionForm.originalEndDate = pro.endDate
+        this.extensionForm.proName = pro.proName
+        this.extensionForm.originalEndDate = pro.endDate || pro.proEndDate || ''
       }
     },
     disabledDate(date) {
@@ -224,6 +251,8 @@ export default {
       return date < minDate || date > maxDate
     },
     openAddDialog() {
+      this.clearForm()
+      this.getProListForSelect()
       this.addDialogVisible = true
     },
     submitExtension() {
@@ -250,6 +279,7 @@ export default {
     clearForm() {
       this.extensionForm = {
         proId: null,
+        proName: '',
         originalEndDate: '',
         newEndDate: '',
         extensionReason: '',
@@ -390,17 +420,21 @@ export default {
 }
 
 .add-btn {
-  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%) !important;
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%) !important;
   border: none !important;
   border-radius: 20px !important;
   font-weight: 500 !important;
-  box-shadow: 0 2px 8px rgba(103, 194, 58, 0.3) !important;
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.3) !important;
   transition: all 0.3s ease !important;
 }
 
 .add-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(103, 194, 58, 0.4) !important;
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.4) !important;
+}
+
+.add-btn i {
+  margin-right: 4px;
 }
 
 .card-header i {
@@ -453,6 +487,96 @@ export default {
   color: #606266;
 }
 
+.add-dialog /deep/ .el-dialog__body {
+  padding: 0;
+  background: linear-gradient(180deg, #f5f7fa 0%, #fff 30%);
+}
+
+.dialog-content {
+  padding: 24px 30px;
+}
+
+.dialog-header-icon {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  box-shadow: 0 4px 12px rgba(103, 194, 58, 0.3);
+}
+
+.dialog-header-icon i {
+  font-size: 28px;
+  color: #fff;
+}
+
+.extension-form {
+  background: #fff;
+  padding: 28px;
+  border-radius: 12px;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e8f4ff;
+}
+
+.extension-form /deep/ .el-form-item {
+  margin-bottom: 22px;
+}
+
+.extension-form /deep/ .el-form-item__label {
+  font-weight: 500;
+  color: #303133;
+  font-size: 14px;
+  padding-right: 8px;
+}
+
+.form-item-row /deep/ .el-form-item__content {
+  display: flex;
+  align-items: center;
+}
+
+.extension-form /deep/ .el-input__wrapper,
+.extension-form /deep/ .el-select .el-input__wrapper {
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  border-color: #dcdfe6;
+}
+
+.extension-form /deep/ .el-input__wrapper:hover,
+.extension-form /deep/ .el-select .el-input__wrapper:hover {
+  border-color: #409EFF;
+}
+
+.extension-form /deep/ .el-input__wrapper.is-focus,
+.extension-form /deep/ .el-select .el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.1) !important;
+  border-color: #409EFF;
+}
+
+.extension-form /deep/ .el-textarea__inner {
+  border-radius: 8px;
+  resize: none;
+  transition: all 0.3s ease;
+  border-color: #dcdfe6;
+}
+
+.extension-form /deep/ .el-textarea__inner:hover {
+  border-color: #409EFF;
+}
+
+.extension-form /deep/ .el-textarea__inner:focus {
+  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.1) !important;
+  border-color: #409EFF;
+}
+
+.disabled-input /deep/ .el-input__inner {
+  background-color: #f5f7fa;
+  color: #909399;
+  border-color: #e4e7ed;
+}
+
 .detail-dialog /deep/ .el-dialog__header {
   background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
   padding: 18px 20px;
@@ -498,18 +622,49 @@ export default {
   line-height: 1.6;
 }
 
-.dialog-footer {
-  text-align: center;
-  padding: 16px 20px;
-  background-color: #fff;
-  border-top: 1px solid #ebeef5;
+.dialog-footer-custom {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px 24px;
+  background: linear-gradient(180deg, #fff 0%, #ecf5ff 100%);
+  border-top: 1px solid #ecf5ff;
 }
 
-.dialog-footer /deep/ .el-button {
+.dialog-footer-custom /deep/ .el-button {
   min-width: 120px;
-  padding: 12px 30px;
-  border-radius: 20px;
+  padding: 12px 28px;
+  border-radius: 24px !important;
   font-weight: 500;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.dialog-footer-custom /deep/ .btn-cancel {
+  background: #fff !important;
+  border: 1px solid #dcdfe6 !important;
+  color: #606266 !important;
+}
+
+.dialog-footer-custom /deep/ .btn-cancel:hover {
+  border-color: #409EFF !important;
+  color: #409EFF !important;
+  background: #ecf5ff !important;
+}
+
+.dialog-footer-custom /deep/ .btn-submit {
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%) !important;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.3) !important;
+}
+
+.dialog-footer-custom /deep/ .btn-submit:hover {
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.4) !important;
+  transform: translateY(-2px);
+}
+
+.dialog-footer-custom /deep/ .el-button i {
+  margin-right: 6px;
 }
 
 @media (max-width: 768px) {
