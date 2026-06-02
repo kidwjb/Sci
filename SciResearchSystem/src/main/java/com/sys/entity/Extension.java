@@ -7,7 +7,10 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
 import java.io.Serializable;
+import java.sql.Date;
 import java.time.LocalDateTime;
 
 /**
@@ -64,16 +67,14 @@ public class Extension implements Serializable {
     /**
      * 原结束日期
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
     @TableField("original_end_date")
-    private LocalDateTime originalEndDate;
+    private Date originalEndDate;
 
     /**
      * 申请延期至
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
     @TableField("new_end_date")
-    private LocalDateTime newEndDate;
+    private Date newEndDate;
 
     /**
      * 延期原因
