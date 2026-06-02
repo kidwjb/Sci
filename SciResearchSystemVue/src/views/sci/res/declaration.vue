@@ -81,10 +81,12 @@ import resTypeApi from '@/api/resultsTypeManage'
 import { getPersonInfo } from '@/api/user'
 import { serverIp } from '@/serverConfig'
 import store from '@/store'
+import resultsApi from '@/api/resultsManage'
 export default {
   data() {
     return {
       serverIp: serverIp,
+      isEdit: false,
       resultsForm: {
         resultsUrl: ''
       },
@@ -108,8 +110,25 @@ export default {
   created() {
     this.getUserInfo()
     this.getAllResultsTypeList()
+    this.initFormData()
   },
   methods: {
+    initFormData() {
+      const id = this.$route.query.id
+      if (id) {
+        this.isEdit = true
+        this.loadResultsData(id)
+      }
+    },
+    loadResultsData(id) {
+      resultsApi.getResultsById(id).then(response => {
+        this.resultsForm = response.data
+        if (this.resultsForm.resultsUrl) {
+          const fileName = this.resultsForm.resultsUrl.substring(this.resultsForm.resultsUrl.lastIndexOf('/') + 1)
+          this.fileName = fileName
+        }
+      })
+    },
     getUserInfo() {
       const token = store.getters.token
       getPersonInfo(token).then(response => {
@@ -125,15 +144,26 @@ export default {
     saveResults() {
       this.$refs.resultsFormRef.validate((valid) => {
         if (valid) {
-          this.resultsForm.resultsStatusId = 10
+          this.resultsForm.resultsStatusId = 23
           this.resultsForm.updateTimeString = this.getCurrentDateTime()
-          this.$http.post('/sciResults/save', this.resultsForm).then(response => {
+          resultsApi.saveResults(this.resultsForm).then(response => {
             this.$message({
-              message: response.message,
+              message: response.message || '保存成功',
               type: 'success'
             })
             this.$router.push('/sci/res/list')
+          }).catch(error => {
+            this.$message({
+              message: error.message || '保存失败',
+              type: 'error'
+            })
           })
+        } else {
+          this.$message({
+            message: '请填写必填项',
+            type: 'warning'
+          })
+          return false
         }
       })
     },
