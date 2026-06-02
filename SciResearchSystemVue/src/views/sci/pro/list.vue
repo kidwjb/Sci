@@ -98,7 +98,7 @@
                      @current-change="handleCurrentChange" background />
     <!-- 项目详情对话框 -->
     <el-dialog :title="'项目详情 - ' + proForm.proName" :visible.sync="dialogDetailVisible" :close-on-click-modal="false"
-               width="900px" class="detail-dialog" style="left: 180px; top: -50px;" @close="clearDetailForm">
+               width="900px" class="detail-dialog" @close="clearDetailForm">
       <div class="detail-content">
         <!-- 基本信息卡片 -->
         <el-card class="detail-card" shadow="hover">
@@ -129,32 +129,26 @@
             </el-col>
             <el-col :span="12">
               <div class="info-item">
-                <div class="info-label"><i class="el-icon-collection"></i> 成果类别</div>
-                <div class="info-value">{{ proForm.resultsTypeDesc }}</div>
-              </div>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <div class="info-item">
                 <div class="info-label"><i class="el-icon-coin"></i> 项目预算</div>
                 <div class="info-value budget">{{ formatBudget(proForm.budget) }} 元</div>
               </div>
             </el-col>
+          </el-row>
+          <el-row :gutter="20">
             <el-col :span="12">
               <div class="info-item">
                 <div class="info-label"><i class="el-icon-s-order"></i> 项目状态</div>
                 <div class="info-value"><el-tag :type="getStatusType(proForm.proStatusId)" size="small">{{ proForm.statusDesc }}</el-tag></div>
               </div>
             </el-col>
-          </el-row>
-          <el-row :gutter="20">
             <el-col :span="12">
               <div class="info-item">
                 <div class="info-label"><i class="el-icon-date"></i> 更新时间</div>
                 <div class="info-value">{{ proForm.updateTime }}</div>
               </div>
             </el-col>
+          </el-row>
+          <el-row :gutter="20">
             <el-col :span="12">
               <div class="info-item">
                 <div class="info-label"><i class="el-icon-user-solid"></i> 项目成员</div>

@@ -1,6 +1,3 @@
-<!-- eslint-disable vue/html-closing-bracket-newline -->
-<!-- eslint-disable vue/html-indent -->
-<!-- eslint-disable vue/max-attributes-per-line -->
 <template>
   <div class="pro-list-container">
     <!-- 页面标题 -->
@@ -688,19 +685,18 @@ export default {
 
 .button-col {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
+  align-items: flex-start;
 }
 
 .button-item {
-  flex: 1;
-  padding-left: 90px;
+  margin-bottom: 0;
+  white-space: nowrap;
 }
 
-.button-item >>> .el-form-item__content {
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
+.button-item /deep/ .el-form-item__content {
+  text-align: right;
+  padding-right: 20px;
 }
 
 .button-item >>> .el-button {

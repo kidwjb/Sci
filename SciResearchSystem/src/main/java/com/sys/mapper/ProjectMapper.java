@@ -27,7 +27,4 @@ public interface ProjectMapper extends BaseMapper<Project> {
     @Select("SELECT * FROM `project` \n" +
             "WHERE pro_status_id >=4 and pro_status_id <=9")
     public List<Project> getDeclarationProList();
-
-    @Select("SELECT results_type_desc FROM results_type WHERE results_type_id = (SELECT results_type_id FROM project WHERE pro_id = #{proId})")
-    String getResultsTypeDescByProId(Integer proId);
 }
