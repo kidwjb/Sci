@@ -89,7 +89,7 @@ export const getExcelFile = (excelModel) => {
 }
 export const getAllStatus = () => {
   return request({
-    url: '/pro/allStatus',
+    url: '/status/allPro',
     method: 'get'
   })
 }

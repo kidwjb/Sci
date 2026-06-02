@@ -46,7 +46,7 @@ public class ProjectServiceImpl extends ServiceImpl<ProjectMapper, Project> impl
         pro.setSchoolDesc(projectMapper.getSchoolDescByProId(proId));
         pro.setProChargeName(projectMapper.getChargeNameByProId(proId));
         pro.setStatusDesc(projectMapper.getProStatusDescByProId(proId));
-
+        pro.setResultsTypeDesc(projectMapper.getResultsTypeDescByProId(proId));
         return pro;
     }
 

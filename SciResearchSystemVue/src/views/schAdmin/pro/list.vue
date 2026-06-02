@@ -55,13 +55,6 @@
             </el-row>
             <el-row :gutter="16" class="second-row">
               <el-col :span="8">
-                <el-form-item label="成果类别" class="form-item-full">
-                  <el-select v-model="searchModel.resultsTypeId" placeholder="请选择成果类别" filterable clearable size="small" class="input-width">
-                    <el-option v-for="item in resultsTypeList" :key="item.resultsTypeId" :label="item.resultsTypeDesc" :value="item.resultsTypeId" />
-                  </el-select>
-                </el-form-item>
-              </el-col>
-              <el-col :span="8">
                 <el-form-item label="项目状态" class="form-item-full">
                   <el-select v-model="searchModel.proStatusId" placeholder="请选择状态" filterable clearable size="small" class="input-width">
                     <el-option v-for="item in statusList" :key="item.statusId" :label="item.statusDesc" :value="item.statusId" />
@@ -98,7 +91,6 @@
           </el-table-column>
           <el-table-column prop="proChargeName" label="负责人" width="100" align="center" />
           <el-table-column prop="proSubject" label="学科" width="120" align="center" show-overflow-tooltip />
-          <el-table-column prop="resultsTypeDesc" label="成果类别" width="120" align="center" />
           <el-table-column prop="budget" label="预算(元)" width="120" align="center">
             <template slot-scope="scope">
               <span class="budget-value">{{ formatBudget(scope.row.budget) }}</span>
@@ -318,31 +310,12 @@ export default {
     }
   },
   created() {
-    this.getUserInfo()
+    this.getAllSchoolExceptCollege()
+    this.getAllResultsTypeList()
+    this.getProStatusExceptDraft()
+    this.getProList()
   },
   methods: {
-    getUserInfo() {
-      const token = store.getters.token
-      getPersonInfo(token).then(response => {
-        this.searchModel.proSchoolId = response.data.userSchoolId
-        this.schoolId = response.data.userSchoolId
-        schoolApi.getSchoolById(this.schoolId).then(schoolRes => {
-          this.schoolDesc = schoolRes.data.schoolDesc
-        })
-        this.getProList()
-        this.getAllSchoolExceptCollege()
-        this.getAllResultsTypeList()
-        this.getProStatusExceptDraft()
-        userApi.getAllSciUserList().then(userRes => {
-          this.userList = userRes.data
-          for (let i = 0; i < this.userList.length; i++) {
-            if (this.userList[i].userSchoolId !== this.searchModel.proSchoolId) {
-              this.userList.splice(i--, 1)
-            }
-          }
-        })
-      })
-    },
     handleSearch() {
       this.searchModel.pageNo = 1
       this.getProList()
@@ -353,7 +326,7 @@ export default {
         pageSize: this.searchModel.pageSize,
         proName: '',
         proChargeId: '',
-        proSchoolId: this.schoolId,
+        proSchoolId: '',
         proSubject: '',
         resultsTypeId: '',
         proStatusId: ''
@@ -375,7 +348,7 @@ export default {
         this.total = response.data.total
         this.calculateStatistics()
         this.loading = false
-      }).catch(() => {
+      }).catch(err => {
         this.loading = false
       })
     },
@@ -490,7 +463,7 @@ export default {
           proStatusId: ''
         }
         const response = await proApi.getExcelFile(excelModel)
-        const url = window.URL.createObjectURL(new Blob([response.data]))
+        const url = window.URL.createObjectURL(new Blob([response]))
         const link = document.createElement('a')
         link.href = url
         link.setAttribute('download', this.schoolDesc + '项目表.xlsx')

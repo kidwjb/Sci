@@ -274,7 +274,7 @@ export default {
       const excelModel = {
         resultsChargeId: '',
         resultsSchoolId: this.schoolId,
-        resultsStatusId: '22'
+        resultsStatusId: '10'
       }
       resultsApi.getExcelFile(excelModel).then(response => {
         const url = window.URL.createObjectURL(new Blob([response.data]))
