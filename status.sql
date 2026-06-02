@@ -11,7 +11,7 @@
  Target Server Version : 80034
  File Encoding         : 65001
 
- Date: 02/06/2026 12:26:33
+ Date: 02/06/2026 20:10:13
 */
 
 SET NAMES utf8mb4;
@@ -56,8 +56,10 @@ INSERT INTO `status` VALUES (19, '已结题', '项目正式结题，流程完成
 INSERT INTO `status` VALUES (20, '结题不通过', '结题审核未通过，需整改或终止', 'project', '2026-06-02 12:25:36', '2026-06-02 12:25:36');
 INSERT INTO `status` VALUES (21, '已终止', '项目被终止，不再进行', 'project', '2026-06-02 12:25:36', '2026-06-02 12:25:36');
 INSERT INTO `status` VALUES (22, '成果草稿', '成果信息填写中', 'result', '2026-06-02 12:25:36', '2026-06-02 12:25:36');
-INSERT INTO `status` VALUES (23, '成果待审核', '成果提交后待审核', 'result', '2026-06-02 12:25:36', '2026-06-02 12:25:36');
-INSERT INTO `status` VALUES (24, '成果已发布', '成果审核通过，已发布', 'result', '2026-06-02 12:25:36', '2026-06-02 12:25:36');
+INSERT INTO `status` VALUES (23, '成果待学校审核', '成果提交后待学校审核', 'result', '2026-06-02 12:25:36', '2026-06-02 20:07:14');
+INSERT INTO `status` VALUES (24, '成果待上级审核', '学校审核完毕待上级审核', 'result', '2026-06-02 12:25:36', '2026-06-02 20:07:45');
 INSERT INTO `status` VALUES (25, '成果驳回', '成果审核不通过', 'result', '2026-06-02 12:25:36', '2026-06-02 12:25:36');
+INSERT INTO `status` VALUES (26, '成果已发布', '成果发布', 'result', '2026-06-02 20:08:10', '2026-06-02 20:09:20');
+INSERT INTO `status` VALUES (27, '成果校级驳回', '学校审核不通过请重新申请', 'result', '2026-06-02 20:09:10', '2026-06-02 20:09:15');
 
 SET FOREIGN_KEY_CHECKS = 1;

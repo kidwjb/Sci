@@ -128,8 +128,8 @@
                 <el-table-column label="操作" width="180" align="center" fixed="right">
                   <template slot-scope="scope">
                     <el-button type="text" icon="el-icon-view" @click="openDetail(scope.row)">查看</el-button>
-                    <el-button v-if="scope.row.resultsStatusId === 11" type="text" icon="el-icon-check" class="action-pass" @click="handlePass(scope.row)">通过</el-button>
-                    <el-button v-if="scope.row.resultsStatusId === 11" type="text" icon="el-icon-close" class="action-reject" @click="openRejectDialog(scope.row)">驳回</el-button>
+                    <el-button v-if="scope.row.resultsStatusId === 24" type="text" icon="el-icon-check" class="action-pass" @click="handlePass(scope.row)">通过</el-button>
+                    <el-button v-if="scope.row.resultsStatusId === 24" type="text" icon="el-icon-close" class="action-reject" @click="openRejectDialog(scope.row)">驳回</el-button>
                   </template>
                 </el-table-column>
               </el-table>
@@ -516,17 +516,17 @@ export default {
       })
     },
     updatePendingCount() {
-      this.pendingCount = this.resultsList.filter(item => item.resultsStatusId === 11).length
-      this.passCount = this.resultsList.filter(item => item.resultsStatusId === 12).length
-      this.rejectCount = this.resultsList.filter(item => item.resultsStatusId === 13).length
+      this.pendingCount = this.resultsList.filter(item => item.resultsStatusId === 24).length
+      this.passCount = this.resultsList.filter(item => item.resultsStatusId === 26).length
+      this.rejectCount = this.resultsList.filter(item => item.resultsStatusId === 25).length
     },
     getStatistics() {
       resultsApi.getResultsAuditList({ pageNo: 1, pageSize: 1000 }).then(response => {
         const list = response.data.rows || []
         this.statistics.total = response.data.total || 0
-        this.statistics.pending = list.filter(item => item.resultsStatusId === 11).length
-        this.statistics.passed = list.filter(item => item.resultsStatusId === 12).length
-        this.statistics.rejected = list.filter(item => item.resultsStatusId === 13).length
+        this.statistics.pending = list.filter(item => item.resultsStatusId === 24).length
+        this.statistics.passed = list.filter(item => item.resultsStatusId === 26).length
+        this.statistics.rejected = list.filter(item => item.resultsStatusId === 25).length
       })
     },
     getQueryResultsList() {
@@ -623,7 +623,7 @@ export default {
       }).then(() => {
         const data = {
           resultsId: row.resultsId,
-          resultsStatusId: 12
+          resultsStatusId: 26 // 成果已发布
         }
         resultsApi.updateResults(data).then(() => {
           this.$message.success('审核通过成功')
@@ -645,7 +645,7 @@ export default {
         if (valid) {
           const data = {
             resultsId: this.rejectForm.resultsId,
-            resultsStatusId: 13
+            resultsStatusId: 25 // 成果驳回
           }
           resultsApi.updateResults(data).then(() => {
             this.$message.success('已驳回该成果')

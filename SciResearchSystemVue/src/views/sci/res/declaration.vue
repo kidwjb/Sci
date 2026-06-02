@@ -1,204 +1,95 @@
-<!-- eslint-disable vue/html-closing-bracket-newline -->
-<!-- eslint-disable vue/html-indent -->
-<!-- eslint-disable vue/max-attributes-per-line -->
 <template>
   <div class="declaration-container">
-    <!-- 页面标题 -->
     <div class="page-header">
       <div class="header-content">
-        <h2><i class="el-icon-tickets"></i> 科研成果申报</h2>
-        <p class="subtitle">管理您的科研成果，提交审核材料</p>
+        <h2><i class="el-icon-trophy"></i> 新增科研成果</h2>
+        <p class="subtitle">填写科研成果信息</p>
       </div>
-      <el-button type="primary" size="medium" icon="el-icon-plus" @click="openEditUI(null)">
-        新增成果
-      </el-button>
     </div>
 
-    <!-- 搜索区域 -->
-    <el-card class="search-card" shadow="hover">
-      <el-form :inline="true" :model="searchModel" class="search-form">
-        <el-form-item label="成果名称">
-          <el-input v-model="searchModel.resultsName" placeholder="请输入成果名称" clearable size="small" prefix-icon="el-icon-search" style="width: 180px;"/>
-        </el-form-item>
-        <el-form-item label="所属学科">
-          <el-input v-model="searchModel.resultsSubject" placeholder="请输入学科" clearable size="small" prefix-icon="el-icon-reading" style="width: 160px;"/>
-        </el-form-item>
-        <el-form-item label="成果类别">
-          <el-select v-model="searchModel.typeId" placeholder="请选择" filterable clearable size="small" style="width: 150px;">
-            <el-option v-for="item in resultsTypeList" :key="item.resultsTypeId" :label="item.resultsTypeDesc"
-              :value="item.resultsTypeId" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" icon="el-icon-search" size="small" @click="getSciResultsList">查询</el-button>
-          <el-button icon="el-icon-refresh" size="small" @click="resetSearch">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <!-- 成果列表 -->
-    <el-card class="table-card" shadow="hover">
+    <el-card class="form-card" shadow="hover">
       <div slot="header" class="card-header">
-        <span><i class="el-icon-list"></i> 成果列表</span>
-        <span class="total-count">共 {{ total }} 条记录</span>
+        <span><i class="el-icon-edit-outline"></i> 成果信息</span>
       </div>
-      <el-table :data="resultsList" stripe style="width: 100%" v-loading="loading" element-loading-text="加载中...">
-        <el-table-column label="序号" width="60" align="center">
-          <template slot-scope="scope">
-            {{ (searchModel.pageNo - 1) * searchModel.pageSize + scope.$index + 1 }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="resultsName" label="成果名称" min-width="200" show-overflow-tooltip align="center" />
-        <el-table-column prop="resultsChargeName" label="负责人" width="100" align="center" />
-        <el-table-column prop="schoolDesc" label="所属单位" width="140" align="center" />
-        <el-table-column prop="resultsSubject" label="学科" width="120" align="center" />
-        <el-table-column prop="typeDesc" label="类别" width="110" align="center" />
-        <el-table-column prop="statusDesc" label="状态" width="140" align="center">
-          <template slot-scope="scope">
-            <el-tag :type="getStatusType(scope.row.resultsStatusId)" size="small" effect="dark">
-              <i :class="getStatusIcon(scope.row.resultsStatusId)"></i>
-              {{ scope.row.statusDesc }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="160" fixed="right" align="center">
-          <template slot-scope="scope">
-            <el-tooltip content="提交审核" placement="top" v-if="scope.row.resultsStatusId == 10">
-              <el-button type="success" icon="el-icon-check" circle size="mini" @click="pass(scope.row.resultsId)" />
-            </el-tooltip>
-            <el-tooltip content="编辑" placement="top" v-if="scope.row.resultsStatusId == 10">
-              <el-button type="primary" icon="el-icon-edit" circle size="mini" @click="openEditUI(scope.row.resultsId)" />
-            </el-tooltip>
-            <el-tooltip content="查看详情" placement="top" v-if="scope.row.resultsStatusId != 10">
-              <el-button type="primary" icon="el-icon-view" circle size="mini" @click="openEditUI(scope.row.resultsId)" />
-            </el-tooltip>
-            <el-tooltip content="删除" placement="top">
-              <el-button type="danger" icon="el-icon-delete" circle size="mini" @click="deleteResults(scope.row)" />
-            </el-tooltip>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
 
-    <!-- 分页组件 -->
-    <div class="pagination-wrapper">
-      <el-pagination
-        :current-page="searchModel.pageNo"
-        :page-sizes="[5, 10, 20, 50]"
-        :page-size="searchModel.pageSize"
-        layout="total, sizes, prev, pager, next, jumper"
-        :total="total"
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-        background
-      />
-    </div>
+      <el-form ref="resultsFormRef" :model="resultsForm" :rules="rules" label-width="110px" class="results-form">
+        <el-card class="section-card" shadow="hover">
+          <div slot="header" class="section-header">
+            <i class="el-icon-info"></i> 基本信息
+          </div>
+          <el-form-item label="成果名称" prop="resultsName">
+            <el-input v-model="resultsForm.resultsName" placeholder="请输入成果名称（3-30个字符）" maxlength="30" show-word-limit size="small" prefix-icon="el-icon-document"/>
+          </el-form-item>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="成果类别" prop="typeId">
+                <el-select v-model="resultsForm.typeId" placeholder="请选择成果类别" filterable style="width: 100%" size="small">
+                  <el-option v-for="item in resultsTypeList" :key="item.resultsTypeId" :label="item.resultsTypeDesc" :value="item.resultsTypeId" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="成果学科" prop="resultsSubject">
+                <el-input v-model="resultsForm.resultsSubject" placeholder="请输入成果学科（2-20个字符）" maxlength="20" size="small" prefix-icon="el-icon-reading"/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-card>
 
-    <!-- 成果信息编辑对话框 -->
-    <el-dialog
-      v-drag
-      :title="title"
-      :visible.sync="dialogFormVisible"
-      :close-on-click-modal="false"
-      @close="clearForm"
-      width="650px"
-      class="edit-dialog"
-    >
-      <el-form ref="resultsFormRef" :model="resultsForm" :rules="rules" label-width="100px" size="small">
-        <el-row :gutter="20">
-          <el-col :span="24">
-            <el-form-item label="成果名称" prop="resultsName">
-              <el-input v-model="resultsForm.resultsName" placeholder="请输入成果名称" maxlength="30" show-word-limit />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="成果类别" prop="typeId">
-              <el-select v-model="resultsForm.typeId" placeholder="请选择" filterable style="width: 100%;">
-                <el-option v-for="item in resultsTypeList" :key="item.resultsTypeId" :label="item.resultsTypeDesc"
-                  :value="item.resultsTypeId" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="成果学科">
-              <el-input v-model="resultsForm.resultsSubject" placeholder="请输入学科" maxlength="20" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20" v-if="resultsForm.resultsStatusId && resultsForm.resultsStatusId != 10">
-          <el-col :span="24">
-            <el-form-item label="成果状态">
-              <el-select v-model="resultsForm.resultsStatusId" placeholder="请选择" filterable style="width: 100%;">
-                <el-option v-for="item in statusList" :key="item.statusId" :label="item.statusDesc"
-                  :value="item.statusId" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="24">
-            <el-form-item label="成果描述" prop="resultsDesc">
-              <el-input v-model="resultsForm.resultsDesc" type="textarea" :rows="4" placeholder="请详细描述您的科研成果..." maxlength="500" show-word-limit />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="24">
-            <el-form-item label="证明文件">
-              <el-input v-model="resultsForm.resultsUrl" placeholder="上传成果证明材料（支持压缩包格式）" readonly>
-                <template slot="append">
-                  <el-upload
-                    :action="'http://' + serverIp + ':9999/files/upload'"
-                    :show-file-list="false"
-                    :on-success="handleFileUploadSuccess"
-                    v-if="resultsForm.resultsStatusId == 10 || resultsForm.resultsStatusId == null"
-                  >
-                    <el-button type="primary" icon="el-icon-upload2">上传</el-button>
-                  </el-upload>
-                </template>
-              </el-input>
-              <div class="upload-tip">支持 PDF、Word、图片等格式，单个文件不超过 50MB</div>
-              <el-button v-if="resultsForm.resultsUrl" type="text" icon="el-icon-download" @click="download(resultsForm.resultsUrl)" style="margin-top: 8px;">
-                下载已上传文件
-              </el-button>
-            </el-form-item>
-          </el-col>
-        </el-row>
+        <el-card class="section-card" shadow="hover">
+          <div slot="header" class="section-header">
+            <i class="el-icon-document"></i> 成果详情
+          </div>
+          <el-form-item label="成果描述" prop="resultsDesc">
+            <el-input v-model="resultsForm.resultsDesc" type="textarea" :rows="4" placeholder="请详细描述成果内容..." maxlength="500" show-word-limit />
+          </el-form-item>
+        </el-card>
+
+        <el-card class="section-card" shadow="hover">
+          <div slot="header" class="section-header">
+            <i class="el-icon-paperclip"></i> 附件信息
+          </div>
+          <el-form-item label="证明文件">
+            <div class="upload-area">
+              <el-input v-model="fileName" style="width: 400px" placeholder="请上传证明文件" readonly />
+              <el-upload
+                :action="'http://' + serverIp + ':9999/files/upload'"
+                :show-file-list="false"
+                :on-success="handleFileUploadSuccess"
+                accept=".doc,.docx,.pdf,.zip,.rar,.7z"
+                style="display: inline"
+              >
+                <el-button type="primary" style="margin-left: 10px;">上传<i class="el-icon-top" /></el-button>
+              </el-upload>
+              <el-button v-if="resultsForm.resultsUrl" type="success" style="margin-left: 10px;"
+                @click="download(resultsForm.resultsUrl)">下载<i class="el-icon-download" /></el-button>
+            </div>
+            <div class="upload-tip">支持 Word、PDF、压缩包格式</div>
+          </el-form-item>
+        </el-card>
       </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="dialogFormVisible = false">取消</el-button>
-        <el-button type="primary" v-if="resultsForm.resultsStatusId == 10 || resultsForm.resultsStatusId == null" @click="saveResults">
-          保存
-        </el-button>
+
+      <div class="form-footer">
+        <el-button type="primary" icon="el-icon-check" @click="saveResults">提交</el-button>
       </div>
-    </el-dialog>
+    </el-card>
   </div>
 </template>
 
 <script>
-import schoolApi from '@/api/schoolManage'
-import resultsApi from '@/api/resultsManage'
 import resTypeApi from '@/api/resultsTypeManage'
-import statusApi from '@/api/statusManage'
-import userApi from '@/api/userManage'
 import { getPersonInfo } from '@/api/user'
-import store from '@/store'
 import { serverIp } from '@/serverConfig'
+import store from '@/store'
 export default {
   data() {
     return {
       serverIp: serverIp,
-      formLabelWidth: '100px',
-      resultsForm: {},
-      dialogFormVisible: false, // 控制对话框默认不可见，当点击新增按钮后改为可见
-      title: '',
-      total: 0,
-      searchModel: {
-        pageNo: 1,
-        pageSize: 10
+      resultsForm: {
+        resultsUrl: ''
       },
+      fileName: '',
+      resultsTypeList: [],
       rules: {
         resultsName: [
           { required: true, message: '请输入成果名', trigger: 'blur' },
@@ -211,122 +102,19 @@ export default {
         typeId: [
           { required: true, message: '请选择一个', trigger: 'blur' }
         ]
-      },
-      resultsList: [],
-      schoolList: [],
-      resultsTypeList: [],
-      statusList: [],
-      userList: []
+      }
     }
   },
-  created() { // 构造函数
-    this.searchModel.resultsStatusId = 10 // 成果草稿
+  created() {
     this.getUserInfo()
-    this.getAllSchoolList()
     this.getAllResultsTypeList()
-    this.getAllResStatusList()
-    this.getAllUserList()
   },
   methods: {
     getUserInfo() {
       const token = store.getters.token
       getPersonInfo(token).then(response => {
-        this.searchModel.resultsChargeId = response.data.userId
-        this.getSciResultsList()
-      })
-    },
-    handleSizeChange(pageSize) {
-      this.searchModel.pageSize = pageSize
-      this.getSciResultsList()
-    },
-    handleCurrentChange(pageNo) {
-      this.searchModel.pageNo = pageNo
-      this.getSciResultsList()
-    },
-    getSciResultsList() {
-      resultsApi.getSciResultsList(this.searchModel).then(response => { // then是回调函数
-        this.resultsList = response.data.rows
-        this.total = response.data.total
-      })
-    },
-    openEditUI(id) {
-      if (id == null) {
-        this.title = '新增成果'
-      } else {
-        this.title = '修改成果'
-        // 根据ID查询成果
-        resultsApi.getResultsById(id).then(response => {
-          this.resultsForm = response.data
-        })
-      }
-      this.dialogFormVisible = true
-    },
-    clearForm() {
-      this.resultsForm = {}
-      this.$refs.resultsFormRef.clearValidate() // 清除表单验证信息
-    },
-    saveResults() {
-      // 先触发表单验证
-      this.$refs.resultsFormRef.validate((valid) => {
-        if (valid) {
-          // 提交给后台
-          this.resultsForm.resultsChargeId = this.searchModel.resultsChargeId
-          this.resultsForm.resultsSchoolId = this.searchModel.resultsSchoolId
-          this.resultsForm.resultsStatusId = 10 // 成果草稿
-          this.resultsForm.updateTimeString = this.getCurrentDateTime() // 修改时间
-          resultsApi.saveResults(this.resultsForm).then(response => {
-            // 成功提示
-            this.$message({
-              message: response.message,
-              type: 'success'
-            })
-            // 关闭对话框
-            this.dialogFormVisible = false
-            // 刷新表格
-            this.getSciResultsList()
-          })
-        } else {
-          console.log('提交信息有错误！')
-          return false
-        }
-      })
-    },
-    deleteResults(results) {
-      this.$confirm(`您确认删除${results.resultsName}成果吗？`, '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => { // 确定
-        resultsApi.deleteResultsById(results.resultsId).then(response => {
-          this.$message({
-            type: 'success',
-            message: response.message
-          })
-          this.getSciResultsList()
-        })
-      }).catch(() => { // 取消
-        this.$message({
-          type: 'info',
-          message: '已取消删除'
-        })
-      })
-    },
-    pass(id) {
-      this.resultsForm.resultsId = id
-      this.resultsForm.resultsStatusId = 11 // 成果鉴定中
-      this.resultsForm.submitTimeString = this.getCurrentDateTime() // 提交时间
-      resultsApi.updateResults(this.resultsForm)
-      // // 成功提示
-      this.$message({
-        message: '提交成功',
-        type: 'success'
-      })
-      this.getSciResultsList()
-      this.getSciResultsList()
-    },
-    getAllSchoolList() {
-      schoolApi.getAllSchoolList().then(response => {
-        this.schoolList = response.data
+        this.resultsForm.resultsChargeId = response.data.userId
+        this.resultsForm.resultsSchoolId = response.data.userSchoolId
       })
     },
     getAllResultsTypeList() {
@@ -334,14 +122,28 @@ export default {
         this.resultsTypeList = response.data
       })
     },
-    getAllResStatusList() {
-      statusApi.getAllResStatusList().then(response => {
-        this.statusList = response.data
+    saveResults() {
+      this.$refs.resultsFormRef.validate((valid) => {
+        if (valid) {
+          this.resultsForm.resultsStatusId = 10
+          this.resultsForm.updateTimeString = this.getCurrentDateTime()
+          this.$http.post('/sciResults/save', this.resultsForm).then(response => {
+            this.$message({
+              message: response.message,
+              type: 'success'
+            })
+            this.$router.push('/sci/res/list')
+          })
+        }
       })
     },
-    getAllUserList() {
-      userApi.getAllUserList().then(response => {
-        this.userList = response.data
+    handleFileUploadSuccess(res) {
+      this.resultsForm.resultsUrl = res
+      const fileName = res.substring(res.lastIndexOf('/') + 1)
+      this.fileName = fileName
+      this.$message({
+        type: 'success',
+        message: '上传成功'
       })
     },
     download(url) {
@@ -351,16 +153,7 @@ export default {
         message: '下载成功'
       })
     },
-    handleFileUploadSuccess(res) {
-      this.resultsForm.resultsUrl = res
-      this.$message({
-        type: 'success',
-        message: '上传成功'
-      })
-      this.dialogFormVisible = false
-      this.dialogFormVisible = true
-    },
-    getCurrentDateTime() { // 获取当前时间
+    getCurrentDateTime() {
       const today = new Date()
       const year = today.getFullYear()
       const month = ('0' + (today.getMonth() + 1)).slice(-2)
@@ -382,18 +175,15 @@ export default {
 }
 
 .page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   margin-bottom: 20px;
   padding: 20px 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
   border-radius: 8px;
   color: white;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.4);
 }
 
-.page-header .header-content h2 {
+.page-header h2 {
   margin: 0 0 4px 0;
   font-size: 20px;
   font-weight: 600;
@@ -408,34 +198,9 @@ export default {
   opacity: 0.9;
 }
 
-.page-header .el-button {
-  background-color: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.3);
-  color: white;
-  transition: all 0.3s;
-}
-
-.page-header .el-button:hover {
-  background-color: rgba(255, 255, 255, 0.3);
-  border-color: rgba(255, 255, 255, 0.5);
-  transform: translateY(-2px);
-}
-
-.search-card {
-  margin-bottom: 16px;
+.form-card {
   border-radius: 8px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.search-form /deep/ .el-form-item {
-  margin-bottom: 0;
-}
-
-.table-card {
-  border-radius: 8px;
+  border: none;
 }
 
 .card-header {
@@ -449,59 +214,128 @@ export default {
 
 .card-header i {
   margin-right: 6px;
-  color: #409eff;
+  color: #409EFF;
 }
 
-.total-count {
-  font-size: 13px;
-  color: #909399;
-  font-weight: normal;
+.results-form {
+  margin-top: 20px;
 }
 
-.pagination-wrapper {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
-  padding: 16px 0;
+.results-form /deep/ .el-form-item {
+  margin-bottom: 20px;
 }
 
-.edit-dialog /deep/ .el-dialog__header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  padding: 15px 20px;
+.results-form /deep/ .el-form-item:last-child {
+  margin-bottom: 0;
 }
 
-.edit-dialog /deep/ .el-dialog__title {
-  color: white;
+.section-card {
+  margin-bottom: 16px;
+  border-radius: 8px;
+  border: none;
+}
+
+.section-card /deep/ .el-card__header {
+  background: linear-gradient(135deg, #ecf5ff 0%, #f0f9ff 100%);
+  border-bottom: 1px solid #dcdfe6;
+  padding: 14px 20px;
+}
+
+.section-header {
+  font-size: 15px;
   font-weight: 600;
+  color: #409EFF;
+  display: flex;
+  align-items: center;
 }
 
-.edit-dialog /deep/ .el-dialog__headerbtn .el-dialog__close {
-  color: white;
+.section-header i {
+  margin-right: 8px;
+  font-size: 18px;
 }
 
-.upload-tip {
+.results-form /deep/ .el-input__inner,
+.results-form /deep/ .el-textarea__inner,
+.results-form /deep/ .el-select .el-input__inner {
+  border-radius: 6px;
+}
+
+.results-form /deep/ .el-input__wrapper {
+  border-radius: 6px;
+}
+
+.upload-wrapper /deep/ .el-upload {
+  width: 100%;
+}
+
+.upload-content {
+  border: 2px dashed #dcdfe6;
+  border-radius: 8px;
+  padding: 30px 20px;
+  text-align: center;
+  background: #fafafa;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.upload-content:hover {
+  border-color: #409EFF;
+  background: #ecf5ff;
+}
+
+.upload-icon {
+  font-size: 40px;
+  color: #c0c4cc;
+  margin-bottom: 10px;
+}
+
+.upload-text {
+  font-size: 14px;
+  color: #606266;
+  margin-bottom: 5px;
+}
+
+.upload-hint {
   font-size: 12px;
   color: #909399;
-  margin-top: 4px;
-  line-height: 1.4;
 }
 
-/* 响应式调整 */
-@media (max-width: 768px) {
-  .declaration-container {
-    padding: 12px;
-  }
+.uploaded-file {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #f0f9ff 0%, #ecf5ff 100%);
+  border-radius: 8px;
+  border: 1px solid #b3d8fd;
+}
 
-  .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
+.file-icon {
+  font-size: 24px;
+  color: #409EFF;
+  margin-right: 12px;
+}
 
-  .search-card /deep/ .el-form--inline .el-form-item {
-    display: block;
-    margin-bottom: 10px;
-  }
+.file-name {
+  flex: 1;
+  color: #606266;
+  font-size: 14px;
+}
+
+.form-footer {
+  text-align: center;
+  padding: 24px 0 10px;
+  border-top: 1px solid #ebeef5;
+  margin-top: 10px;
+}
+
+.form-footer /deep/ .el-button--primary {
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
+  border: none;
+  padding: 12px 50px;
+  border-radius: 20px;
+}
+
+.form-footer /deep/ .el-button--primary:hover {
+  background: linear-gradient(135deg, #66b1ff 0%, #409EFF 100%);
 }
 </style>

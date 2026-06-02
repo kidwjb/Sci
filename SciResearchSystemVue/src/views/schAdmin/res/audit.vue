@@ -156,7 +156,7 @@ export default {
     }
   },
   created() { // 构造函数
-    this.searchModel.resultsStatusId = 11 // 成果鉴定中
+    this.searchModel.resultsStatusId = 23 // 成果待学校审核
     this.getUserInfo()
     this.getAllSchoolList()
     this.getAllResultsTypeList()
@@ -199,7 +199,7 @@ export default {
     },
     pass(id) {
       this.resultsForm.resultsId = id
-      this.resultsForm.resultsStatusId = 12 // 院级成果鉴定通过
+      this.resultsForm.resultsStatusId = 24 // 成果待上级审核
       this.resultsForm.submitTimeString = this.getCurrentDateTime() // 提交时间
       resultsApi.updateResults(this.resultsForm)
       // // 成功提示
@@ -212,7 +212,7 @@ export default {
     },
     reject(id) {
       this.resultsForm.resultsId = id
-      this.resultsForm.resultsStatusId = 10 // 成果草稿
+      this.resultsForm.resultsStatusId = 27 // 成果校级驳回
       this.resultsForm.submitTimeString = '' // 提交时间置空
       resultsApi.updateResults(this.resultsForm)
       // 成功提示
