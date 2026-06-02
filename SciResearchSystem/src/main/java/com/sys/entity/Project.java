@@ -111,6 +111,7 @@ public class Project implements Serializable {
      * 结束时间
      */
     @ExcelIgnore
+    @TableField("end_date")
     private String endDate;
 
     /**

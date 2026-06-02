@@ -90,10 +90,10 @@
     <!--申请延期对话框-->
     <el-dialog title="申请延期" :visible.sync="addDialogVisible" width="750px" class="detail-dialog add-dialog" @close="clearForm">
       <div class="add-dialog-content">
-        <div class="dialog-info-banner">
-          <i class="el-icon-time"></i>
-          <span>请填写延期申请信息</span>
-        </div>
+          <div class="dialog-info-banner">
+            <i class="el-icon-time"></i>
+            <span>请填写延期申请信息</span>
+          </div>
         <el-form ref="extensionFormRef" :model="extensionForm" :rules="rules" label-width="110px" class="extension-form">
           <el-row :gutter="24">
             <el-col :span="12">
@@ -240,7 +240,7 @@ export default {
       const pro = this.proList.find(p => p.proId === proId)
       if (pro) {
         this.extensionForm.proName = pro.proName
-        this.extensionForm.originalEndDate = pro.endDate || pro.proEndDate || ''
+        this.extensionForm.originalEndDate = pro.end_time || ''
       }
     },
     disabledDate(date) {
@@ -490,6 +490,31 @@ export default {
 .add-dialog /deep/ .el-dialog__body {
   padding: 0;
   background: linear-gradient(180deg, #f5f7fa 0%, #fff 30%);
+}
+
+.dialog-info-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 24px;
+  margin: 20px 24px 0;
+  background: linear-gradient(135deg, #e6f4ff 0%, #bae0ff 100%);
+  border: 1px solid #91caff;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #409eff;
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.15);
+}
+
+.dialog-info-banner i {
+  font-size: 18px;
+  color: #409eff;
+}
+
+.add-dialog-content {
+  padding-bottom: 8px;
 }
 
 .dialog-content {
