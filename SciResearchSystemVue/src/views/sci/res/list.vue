@@ -117,7 +117,7 @@
             {{ (searchModel.pageNo - 1) * searchModel.pageSize + scope.$index + 1 }}
           </template>
         </el-table-column>
-        <el-table-column prop="resultsName" label="成果名称" min-width="180" show-overflow-tooltip>
+        <el-table-column prop="resultsName" label="成果名称" min-width="180" align="center" show-overflow-tooltip>
           <template slot-scope="scope">
             <div class="result-name">
               <i class="el-icon-trophy" />
@@ -128,7 +128,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="resultsChargeName" label="负责人" width="100" align="center" />
-        <el-table-column prop="schoolDesc" label="所属单位" width="120" align="center" show-overflow-tooltip />
+        <el-table-column prop="schoolDesc" label="所属学院" width="120" align="center" show-overflow-tooltip />
         <el-table-column prop="resultsSubject" label="学科" width="100" align="center" />
         <el-table-column prop="typeDesc" label="类别" width="100" align="center" />
         <el-table-column prop="statusDesc" label="状态" width="110" align="center">
@@ -191,6 +191,7 @@
 
 <script>
 import schoolApi from '@/api/schoolManage'
+import resultsApi from '@/api/resultsManage'
 import { getPersonInfo } from '@/api/user'
 import store from '@/store'
 export default {
@@ -268,6 +269,11 @@ export default {
         this.searchModel.resultsChargeId = response.data.userId
         this.searchModel.resultsSchoolId = response.data.userSchoolId
         this.getSciResultsList()
+      })
+    },
+    getAllResStatusList() {
+      this.$http.get('/status/list').then(response => {
+        this.statusList = response.data
       })
     },
     handleSizeChange(pageSize) {

@@ -10,5 +10,6 @@
     <file url="file://$PROJECT_DIR$/SciResearchSystem/src/main/resources/mapper/sys/ConclusionMapper.xml" value="e7bce8e2-db96-41c5-ac4f-f127ec18bd1b" />
     <file url="file://$PROJECT_DIR$/SciResearchSystem/src/main/resources/mapper/sys/ExtensionMapper.xml" value="e7bce8e2-db96-41c5-ac4f-f127ec18bd1b" />
     <file url="file://$PROJECT_DIR$/SciResearchSystem/src/main/resources/mapper/sys/ProjectMapper.xml" value="e7bce8e2-db96-41c5-ac4f-f127ec18bd1b" />
+    <file url="file://$PROJECT_DIR$/SciResearchSystem/src/main/resources/mapper/sys/ResultsMapper.xml" value="e7bce8e2-db96-41c5-ac4f-f127ec18bd1b" />
   </component>
 </project>

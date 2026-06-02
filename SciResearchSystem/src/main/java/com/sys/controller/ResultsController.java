@@ -11,6 +11,8 @@ import com.common.utils.ExcelUtil;
 import com.common.vo.Result;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
@@ -34,6 +36,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/res")
 public class ResultsController {
+    private static final Logger log = LoggerFactory.getLogger(ResultsController.class);
+    
     @Autowired
     private IResultsService resultsService;
 
@@ -52,16 +56,27 @@ public class ResultsController {
                                                   @RequestParam(value = "resultsStatusId",required = false) String resultsStatusId,
                                                   @RequestParam(value = "pageNo") Long pageNo,
                                                   @RequestParam(value = "pageSize") Long pageSize){
+        log.info("=== getSciResultsList 查询参数 ===");
+        log.info("resultsName: {}", resultsName);
+        log.info("resultsChargeId: {}", resultsChargeId);
+        log.info("resultsSchoolId: {}", resultsSchoolId);
+        log.info("resultsSubject: {}", resultsSubject);
+        log.info("typeId: {}", typeId);
+        log.info("resultsStatusId: {}", resultsStatusId);
+        log.info("pageNo: {}, pageSize: {}", pageNo, pageSize);
+        
         LambdaQueryWrapper<Results> wrapper = new LambdaQueryWrapper<>();
         wrapper.like(StringUtils.hasLength(resultsName), Results::getResultsName, resultsName); //传入的字符串长度大于0再做拼接
         wrapper.eq(StringUtils.hasLength(resultsChargeId), Results::getResultsChargeId, resultsChargeId);
-        wrapper.eq(StringUtils.hasLength(resultsSchoolId), Results::getResultsSchoolId, resultsSchoolId);
+
         wrapper.like(StringUtils.hasLength(resultsSubject),Results::getResultsSubject, resultsSubject);
         wrapper.eq(StringUtils.hasLength(typeId),Results::getTypeId, typeId);
         wrapper.eq(StringUtils.hasLength(resultsStatusId),Results::getResultsStatusId, resultsStatusId);  //带草稿
         wrapper.orderByDesc(Results::getUpdateTime); // 根据修改时间倒序排序
         Page<Results> page = new Page<>(pageNo,pageSize);
         resultsService.page(page,wrapper);
+        log.info("查询到数据条数: {}", page.getTotal());
+        log.info("当前页数据: {}", page.getRecords());
         page.getRecords().forEach(index->{
             index.setSchoolDesc(resultsMapper.getSchoolDescByResultsId(index.getResultsId()));
             index.setResultsChargeName(resultsMapper.getChargeNameByResultsId(index.getResultsId()));
@@ -87,7 +102,7 @@ public class ResultsController {
         LambdaQueryWrapper<Results> wrapper = new LambdaQueryWrapper<>();
         wrapper.like(StringUtils.hasLength(resultsName), Results::getResultsName, resultsName); //传入的字符串长度大于0再做拼接
         wrapper.eq(StringUtils.hasLength(resultsChargeId), Results::getResultsChargeId, resultsChargeId);
-        wrapper.eq(StringUtils.hasLength(resultsSchoolId), Results::getResultsSchoolId, resultsSchoolId);
+        // 删除 resultsSchoolId 过滤条件
         wrapper.like(StringUtils.hasLength(resultsSubject),Results::getResultsSubject, resultsSubject);
         wrapper.eq(StringUtils.hasLength(typeId),Results::getTypeId, typeId);
         wrapper.eq(StringUtils.hasLength(resultsStatusId),Results::getResultsStatusId, resultsStatusId);
