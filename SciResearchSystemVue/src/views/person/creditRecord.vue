@@ -111,8 +111,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="creditReason" label="原因" min-width="180" align="center" show-overflow-tooltip />
-        <el-table-column prop="proName" label="关联项目" width="160" show-overflow-tooltip align="center" />
-        <el-table-column prop="operatorName" label="操作人" width="100" align="center" />
+        <el-table-column prop="proName" label="关联项目" width="180" show-overflow-tooltip align="center" />
       </el-table>
     </el-card>
 
