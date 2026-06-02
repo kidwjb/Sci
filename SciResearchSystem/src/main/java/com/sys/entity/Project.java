@@ -8,6 +8,7 @@ import io.swagger.models.auth.In;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -77,10 +78,40 @@ public class Project implements Serializable {
     private String members;
 
     /**
+     * 项目层次
+     */
+    @ExcelIgnore
+    private String proLevel;
+
+    /**
+     * 项目类别
+     */
+    @ExcelIgnore
+    private String proCategory;
+
+    /**
      * 项目预算
      */
     @ExcelProperty(value = "项目预算", index = 6)
-    private Integer budget;
+    private BigDecimal budget;
+
+    /**
+     * 实际经费
+     */
+    @ExcelIgnore
+    private BigDecimal actualFund;
+
+    /**
+     * 开始时间
+     */
+    @ExcelIgnore
+    private String startDate;
+
+    /**
+     * 结束时间
+     */
+    @ExcelIgnore
+    private String endDate;
 
     /**
      * 立项目的
@@ -124,6 +155,13 @@ public class Project implements Serializable {
     @ExcelIgnore
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm")
     private LocalDateTime updateTime;
+
+    /**
+     * 开始时间(系统)
+     */
+    @ExcelIgnore
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm")
+    private LocalDateTime startTime;
 
     /**
      * 提交时间

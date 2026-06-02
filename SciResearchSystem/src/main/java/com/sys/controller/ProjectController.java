@@ -143,6 +143,7 @@ public class ProjectController {
     @ApiOperation("新增项目")  //Swagger文档注解
     @PostMapping
     public Result<?> addPro(@RequestBody Project pro){ //json转Request对象
+        pro.setStartTime(LocalDateTime.now());
         if(StringUtils.hasLength(pro.getUpdateTimeString())){
             pro.setUpdateTimeFormString(pro.getUpdateTimeString());
         }

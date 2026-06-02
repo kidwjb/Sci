@@ -10,29 +10,47 @@
 
     <!-- 搜索区域 -->
     <el-card class="search-card" shadow="hover">
-      <el-form :inline="true" :model="searchModel" class="search-form">
-        <el-form-item label="项目名称">
-          <el-input v-model="searchModel.proName" placeholder="请输入项目名称" clearable size="small" prefix-icon="el-icon-document" style="width: 180px;"/>
-        </el-form-item>
-        <el-form-item label="学科分类">
-          <el-input v-model="searchModel.proSubject" placeholder="请输入学科" clearable size="small" prefix-icon="el-icon-reading" style="width: 150px;"/>
-        </el-form-item>
-        <el-form-item label="成果类别">
-          <el-select v-model="searchModel.resultsTypeId" placeholder="请选择" filterable clearable size="small" style="width: 140px;">
-            <el-option v-for="item in resultsTypeList" :key="item.resultsTypeId" :label="item.resultsTypeDesc"
-                       :value="item.resultsTypeId" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="项目状态">
-          <el-select v-model="searchModel.proStatusId" placeholder="请选择" filterable clearable size="small" style="width: 130px;">
-            <el-option v-for="item in statusList" :key="item.statusId" :label="item.statusDesc" :value="item.statusId" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" icon="el-icon-search" size="small" @click="getSciProList">查询</el-button>
-          <el-button icon="el-icon-refresh" size="small" @click="resetSearch">重置</el-button>
-        </el-form-item>
-      </el-form>
+      <el-collapse>
+        <el-collapse-item title="高级筛选" name="search">
+          <el-form :inline="true" :model="searchModel" label-width="90px" class="search-form">
+            <el-row :gutter="20">
+              <el-col :span="8">
+                <el-form-item label="项目名称" class="form-item">
+                  <el-input v-model="searchModel.proName" placeholder="请输入项目名称" clearable size="small" style="width: 100%;" prefix-icon="el-icon-document"/>
+                </el-form-item>
+              </el-col>
+              <el-col :span="8">
+                <el-form-item label="项目状态" class="form-item">
+                  <el-select v-model="searchModel.proStatusId" placeholder="请选择" filterable clearable size="small" style="width: 100%;">
+                    <el-option v-for="item in statusList" :key="item.statusId" :label="item.statusDesc" :value="item.statusId" />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+              <el-col :span="8">
+                <el-form-item label="成果类别" class="form-item">
+                  <el-select v-model="searchModel.resultsTypeId" placeholder="请选择" filterable clearable size="small" style="width: 100%;">
+                    <el-option v-for="item in resultsTypeList" :key="item.resultsTypeId" :label="item.resultsTypeDesc"
+                               :value="item.resultsTypeId" />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <el-row :gutter="20">
+              <el-col :span="8">
+                <el-form-item label="学科分类" class="form-item">
+                  <el-input v-model="searchModel.proSubject" placeholder="请输入学科" clearable size="small" style="width: 100%;" prefix-icon="el-icon-reading"/>
+                </el-form-item>
+              </el-col>
+              <el-col :span="16" class="button-col">
+                <el-form-item class="button-item">
+                  <el-button type="primary" icon="el-icon-search" size="small" @click="getSciProList">查询</el-button>
+                  <el-button icon="el-icon-refresh" size="small" @click="resetSearch">重置</el-button>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-form>
+        </el-collapse-item>
+      </el-collapse>
     </el-card>
 
     <!-- 项目列表 -->
@@ -147,6 +165,7 @@ export default {
     }
   },
   created() {
+    this.loading = false
     this.getUserInfo()
     this.getAllResultsTypeList()
     this.getAllProStatusList()
@@ -237,10 +256,10 @@ export default {
 .page-header {
   margin-bottom: 20px;
   padding: 20px 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background-color: #409EFF;
   border-radius: 8px;
   color: white;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.4);
 }
 
 .page-header h2 {
@@ -263,12 +282,58 @@ export default {
   border-radius: 8px;
 }
 
+.search-section {
+  margin-bottom: 16px;
+}
+
 .search-form {
   margin-bottom: 0;
 }
 
 .search-form /deep/ .el-form-item {
   margin-bottom: 0;
+}
+
+.form-item {
+  width: 100%;
+}
+
+.form-item /deep/ .el-input__wrapper {
+  width: 100%;
+}
+
+.form-item /deep/ .el-select {
+  width: 100%;
+}
+
+.form-item /deep/ .el-select .el-input__wrapper {
+  width: 100%;
+}
+
+.button-col {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+
+.button-item {
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.button-item /deep/ .el-form-item__content {
+  text-align: right;
+  padding-right: 20px;
+}
+
+.search-section /deep/ .el-collapse-item__header {
+  font-weight: 600;
+  color: #409EFF;
+  font-size: 14px;
+}
+
+.search-section /deep/ .el-collapse-item__arrow {
+  color: #409EFF;
 }
 
 .table-card {
@@ -286,7 +351,7 @@ export default {
 
 .card-header i {
   margin-right: 6px;
-  color: #409eff;
+  color: #409EFF;
 }
 
 .total-count {
@@ -323,7 +388,7 @@ export default {
 }
 
 .detail-dialog /deep/ .el-dialog__header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background-color: #409EFF;
   padding: 15px 20px;
 }
 
