@@ -299,7 +299,7 @@ export default {
           getPersonInfo(token).then(response => {
             this.proForm.proChargeId = response.data.userId
             this.proForm.proSchoolId = response.data.userSchoolId
-            this.proForm.proStatusId = 3
+            this.proForm.proStatusId = 2
             this.proForm.createTimeString = this.getCurrentDateTime()
             this.proForm.updateTimeString = this.getCurrentDateTime()
             this.proForm.submitTimeString = this.getCurrentDateTime()

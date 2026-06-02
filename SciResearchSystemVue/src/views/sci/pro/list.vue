@@ -318,19 +318,54 @@ export default {
       })
     },
     getStatusType(statusId) {
-      const typeMap = { 1: 'info', 2: 'warning', 3: 'success', 4: 'info', 5: 'warning', 6: 'info', 7: 'warning', 8: 'success' }
+      const typeMap = {
+        1: 'info',       // 草稿
+        2: 'warning',    // 待校级审核
+        3: 'danger',     // 校级驳回
+        4: 'primary',    // 待上级审批
+        5: 'danger',     // 上级驳回
+        6: 'warning',    // 暂缓立项
+        7: 'success',    // 已立项
+        8: 'success',    // 执行中
+        9: 'warning',    // 中期检查待审核
+        10: 'success',   // 中期检查通过
+        11: 'danger',    // 中期检查不通过
+        12: 'warning',   // 延期待审批
+        13: 'success',   // 延期批准
+        14: 'danger',    // 延期驳回
+        15: 'danger',    // 违约
+        16: 'warning',   // 结题待审核
+        17: 'success',   // 结题校级通过
+        18: 'warning',   // 结题答辩待审核
+        19: 'success',   // 已结题
+        20: 'danger',    // 结题不通过
+        21: 'info'       // 已终止
+      }
       return typeMap[statusId] || 'info'
     },
     getStatusIcon(statusId) {
       const iconMap = {
-        1: 'el-icon-document',
-        2: 'el-icon-edit',
-        3: 'el-icon-circle-check',
-        4: 'el-icon-s-data',
-        5: 'el-icon-edit',
-        6: 'el-icon-finished',
-        7: 'el-icon-warning',
-        8: 'el-icon-circle-check'
+        1: 'el-icon-edit',           // 草稿
+        2: 'el-icon-time',           // 待校级审核
+        3: 'el-icon-close',          // 校级驳回
+        4: 'el-icon-upload2',        // 待上级审批
+        5: 'el-icon-close',         // 上级驳回
+        6: 'el-icon-warning',        // 暂缓立项
+        7: 'el-icon-check',         // 已立项
+        8: 'el-icon-loading',       // 执行中
+        9: 'el-icon-time',          // 中期检查待审核
+        10: 'el-icon-circle-check', // 中期检查通过
+        11: 'el-icon-close',        // 中期检查不通过
+        12: 'el-icon-time',         // 延期待审批
+        13: 'el-icon-circle-check',// 延期批准
+        14: 'el-icon-close',        // 延期驳回
+        15: 'el-icon-warning',      // 违约
+        16: 'el-icon-time',         // 结题待审核
+        17: 'el-icon-circle-check',// 结题校级通过
+        18: 'el-icon-time',         // 结题答辩待审核
+        19: 'el-icon-finished',     // 已结题
+        20: 'el-icon-close',        // 结题不通过
+        21: 'el-icon-minus'         // 已终止
       }
       return iconMap[statusId] || 'el-icon-info'
     },

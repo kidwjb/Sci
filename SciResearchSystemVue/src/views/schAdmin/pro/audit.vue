@@ -622,7 +622,7 @@ export default {
       declTotal: 0,
       declLoading: false,
       declSelectedProjects: [],
-      declSearchModel: { pageNo: 1, pageSize: 10, proStatusId: 3, proSchoolId: null },
+      declSearchModel: { pageNo: 1, pageSize: 10, proStatusId: 2, proSchoolId: null },
       declProList: [],
       declTodayCount: 0,
       declPassedCount: 0,
@@ -640,7 +640,7 @@ export default {
       interimTotal: 0,
       interimLoading: false,
       interimSelectedProjects: [],
-      interimSearchModel: { pageNo: 1, pageSize: 10, proStatusId: 5, proSchoolId: null },
+      interimSearchModel: { pageNo: 1, pageSize: 10, proStatusId: 9, proSchoolId: null },
       interimProList: [],
       interimTodayCount: 0,
       interimPassedCount: 0,
@@ -753,7 +753,7 @@ export default {
     declPageChange(p) { this.declSearchModel.pageNo = p; this.getDeclList() },
     declSelectionChange(s) { this.declSelectedProjects = s },
     declClearSelection() { this.declSelectedProjects = [] },
-    resetDeclSearch() { this.declSearchModel = { pageNo: 1, pageSize: 10, proStatusId: 3, proSchoolId: this.declSearchModel.proSchoolId }; this.getDeclList() },
+    resetDeclSearch() { this.declSearchModel = { pageNo: 1, pageSize: 10, proStatusId: 2, proSchoolId: this.declSearchModel.proSchoolId }; this.getDeclList() },
     openDeclDetail(row) {
       this.declDialogTitle = '项目详情 - ' + row.proName
       proApi.getProById(row.proId).then(r => { this.declProForm = r.data; this.declAuditHistory = r.data.auditHistory || [] })
@@ -763,7 +763,7 @@ export default {
     declClearForm() { this.declProForm = {}; this.declAuditHistory = [] },
     declPass(row) {
       this.$confirm('是否确认该项目通过审核? 通过后该项目将提交至上级科研部门进行立项审批。', '审核确认', { confirmButtonText: '确认通过', cancelButtonText: '取消', type: 'success' }).then(() => {
-        proApi.updatePro({ proId: row.proId, proStatusId: 2, submitTimeString: this.getCurrentDateTime() }).then(() => { this.$message.success('项目已通过学校立项审核，等待上级审批'); this.getDeclList() })
+        proApi.updatePro({ proId: row.proId, proStatusId: 4, submitTimeString: this.getCurrentDateTime() }).then(() => { this.$message.success('项目已通过学校立项审核，等待上级审批'); this.getDeclList() })
       }).catch(() => {})
     },
     openDeclReject(row) { this.declRejectForm = { proId: row.proId, proName: row.proName, rejectReason: '' }; this.declRejectVisible = true },
@@ -771,7 +771,7 @@ export default {
       this.$refs.declRejectFormRef.validate(valid => {
         if (valid) {
           this.$confirm('是否确认驳回该项目? 驳回后该项目状态将变为已驳回。', '驳回确认', { confirmButtonText: '确认驳回', cancelButtonText: '取消', type: 'warning' }).then(() => {
-            proApi.updatePro({ proId: this.declRejectForm.proId, proStatusId: 5, submitTimeString: '', rejectReason: this.declRejectForm.rejectReason }).then(() => {
+            proApi.updatePro({ proId: this.declRejectForm.proId, proStatusId: 3, submitTimeString: '', rejectReason: this.declRejectForm.rejectReason }).then(() => {
               this.$message.success('项目已驳回'); this.declRejectVisible = false; this.getDeclList()
             })
           }).catch(() => {})
@@ -781,13 +781,13 @@ export default {
     declBatchPass() {
       if (this.declSelectedProjects.length === 0) return
       this.$confirm(`确认批量通过选中的 ${this.declSelectedProjects.length} 个项目? 通过后这些项目将提交至上级科研部门进行立项审批。`, '批量审核', { confirmButtonText: '确认通过', cancelButtonText: '取消', type: 'success' }).then(() => {
-        Promise.all(this.declSelectedProjects.map(i => proApi.updatePro({ proId: i.proId, proStatusId: 2, submitTimeString: this.getCurrentDateTime() }))).then(() => { this.$message.success('批量通过成功，等待上级审批'); this.declClearSelection(); this.getDeclList() })
+        Promise.all(this.declSelectedProjects.map(i => proApi.updatePro({ proId: i.proId, proStatusId: 4, submitTimeString: this.getCurrentDateTime() }))).then(() => { this.$message.success('批量通过成功，等待上级审批'); this.declClearSelection(); this.getDeclList() })
       }).catch(() => {})
     },
     declBatchReject() {
       if (this.declSelectedProjects.length === 0) return
       this.$prompt('请输入驳回原因', '批量驳回', { confirmButtonText: '确认驳回', cancelButtonText: '取消', inputPlaceholder: '请输入驳回原因', inputValidator: v => !!v || '请输入驳回原因' }).then(({ value }) => {
-        Promise.all(this.declSelectedProjects.map(i => proApi.updatePro({ proId: i.proId, proStatusId: 1, submitTimeString: '', rejectReason: value }))).then(() => { this.$message.success('批量驳回成功'); this.declClearSelection(); this.getDeclList() })
+        Promise.all(this.declSelectedProjects.map(i => proApi.updatePro({ proId: i.proId, proStatusId: 3, submitTimeString: '', rejectReason: value }))).then(() => { this.$message.success('批量驳回成功'); this.declClearSelection(); this.getDeclList() })
       }).catch(() => {})
     },
     declGetFileName(url) { if (!url) return ''; return url.split('/').pop() || '申报书' },
@@ -809,7 +809,7 @@ export default {
     interimPageChange(p) { this.interimSearchModel.pageNo = p; this.getInterimList() },
     interimSelectionChange(s) { this.interimSelectedProjects = s },
     interimClearSelection() { this.interimSelectedProjects = [] },
-    resetInterimSearch() { this.interimSearchModel = { pageNo: 1, pageSize: 10, proStatusId: 5, proSchoolId: this.interimSearchModel.proSchoolId }; this.getInterimList() },
+    resetInterimSearch() { this.interimSearchModel = { pageNo: 1, pageSize: 10, proStatusId: 9, proSchoolId: this.interimSearchModel.proSchoolId }; this.getInterimList() },
     openInterimDetail(row) {
       this.interimDialogTitle = '项目详情 - ' + row.proName
       proApi.getProById(row.proId).then(r => { this.interimProForm = r.data; this.interimAuditHistory = r.data.auditHistory || [] })
@@ -819,14 +819,14 @@ export default {
     interimClearForm() { this.interimProForm = {}; this.interimAuditHistory = [] },
     interimPass(row) {
       this.$confirm('确认通过该项目中期检查?', '审核确认', { confirmButtonText: '确认通过', cancelButtonText: '取消', type: 'success' }).then(() => {
-        proApi.updatePro({ proId: row.proId, proStatusId: 6, submitTimeString: this.getCurrentDateTime() }).then(() => { this.$message.success('中期检查已通过'); this.getInterimList() })
+        proApi.updatePro({ proId: row.proId, proStatusId: 10, submitTimeString: this.getCurrentDateTime() }).then(() => { this.$message.success('中期检查已通过'); this.getInterimList() })
       }).catch(() => {})
     },
     openInterimReject(row) { this.interimRejectForm = { proId: row.proId, proName: row.proName, rejectReason: '' }; this.interimRejectVisible = true },
     interimConfirmReject() {
       this.$refs.interimRejectFormRef.validate(valid => {
         if (valid) {
-          proApi.updatePro({ proId: this.interimRejectForm.proId, proStatusId: 4, submitTimeString: '', rejectReason: this.interimRejectForm.rejectReason }).then(() => {
+          proApi.updatePro({ proId: this.interimRejectForm.proId, proStatusId: 11, submitTimeString: '', rejectReason: this.interimRejectForm.rejectReason }).then(() => {
             this.$message.success('已驳回'); this.interimRejectVisible = false; this.getInterimList()
           })
         }
@@ -835,13 +835,13 @@ export default {
     interimBatchPass() {
       if (this.interimSelectedProjects.length === 0) return
       this.$confirm(`确认批量通过选中的 ${this.interimSelectedProjects.length} 个项目?`, '批量审核', { confirmButtonText: '确认通过', cancelButtonText: '取消', type: 'success' }).then(() => {
-        Promise.all(this.interimSelectedProjects.map(i => proApi.updatePro({ proId: i.proId, proStatusId: 6, submitTimeString: this.getCurrentDateTime() }))).then(() => { this.$message.success('批量通过成功'); this.interimClearSelection(); this.getInterimList() })
+        Promise.all(this.interimSelectedProjects.map(i => proApi.updatePro({ proId: i.proId, proStatusId: 10, submitTimeString: this.getCurrentDateTime() }))).then(() => { this.$message.success('批量通过成功'); this.interimClearSelection(); this.getInterimList() })
       }).catch(() => {})
     },
     interimBatchReject() {
       if (this.interimSelectedProjects.length === 0) return
       this.$prompt('请输入驳回原因', '批量驳回', { confirmButtonText: '确认驳回', cancelButtonText: '取消', inputPlaceholder: '请输入驳回原因', inputValidator: v => !!v || '请输入驳回原因' }).then(({ value }) => {
-        Promise.all(this.interimSelectedProjects.map(i => proApi.updatePro({ proId: i.proId, proStatusId: 4, submitTimeString: '', rejectReason: value }))).then(() => { this.$message.success('批量驳回成功'); this.interimClearSelection(); this.getInterimList() })
+        Promise.all(this.interimSelectedProjects.map(i => proApi.updatePro({ proId: i.proId, proStatusId: 11, submitTimeString: '', rejectReason: value }))).then(() => { this.$message.success('批量驳回成功'); this.interimClearSelection(); this.getInterimList() })
       }).catch(() => {})
     },
     interimGetFileName(url) { if (!url) return ''; return url.split('/').pop() || '中期检查报告' },
@@ -863,7 +863,7 @@ export default {
     resetConclSearch() { this.conclSearchModel = { proName: '', proStatusId: null, pageNo: 1, pageSize: 10 }; this.getConclList() },
     getConclStatusType(id) { const t = { 19: 'warning', 20: 'primary', 21: 'success', 22: 'danger' }; return t[id] || 'info' },
     openConclAudit(row) {
-      this.conclAuditForm = { proId: row.proId, proName: row.proName, proChargeName: row.proChargeName, schoolDesc: row.schoolDesc, budget: row.budget, proEndfileUrl: row.proEndfileUrl, proStatusId: 20, conclusionContent: '', conclusionScore: 0, userId: this.$store.state.user.userId }
+      this.conclAuditForm = { proId: row.proId, proName: row.proName, proChargeName: row.proChargeName, schoolDesc: row.schoolDesc, budget: row.budget, proEndfileUrl: row.proEndfileUrl, proStatusId: 17, conclusionContent: '', conclusionScore: 0, userId: this.$store.state.user.userId }
       this.conclAuditVisible = true
     },
     viewConclMaterials(row) { if (row.proEndfileUrl) window.open(row.proEndfileUrl, '_blank') },

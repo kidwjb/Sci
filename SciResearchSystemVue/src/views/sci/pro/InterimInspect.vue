@@ -161,7 +161,7 @@ export default {
     }
   },
   created() { // 构造函数
-    this.searchModel.proStatusId = 4 // 校级申报通过
+    this.searchModel.proStatusId = 8 // 执行中
     this.getUserInfo()
     this.getAllSchoolList()
     this.getAllResultsTypeList()
@@ -217,7 +217,7 @@ export default {
     },
     pass(id) {
       this.proForm.proId = id
-      this.proForm.proStatusId = 5 // 中期检查申报中
+      this.proForm.proStatusId = 9 // 中期检查待审核
       this.proForm.submitTimeString = this.getCurrentDateTime() // 提交时间
       proApi.updatePro(this.proForm)
       // // 成功提示

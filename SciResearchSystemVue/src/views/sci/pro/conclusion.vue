@@ -213,7 +213,7 @@ export default {
       return Number(value).toLocaleString('zh-CN')
     },
     canSubmitConclusion(pro) {
-      return pro.proStatusId === 10
+      return pro.proStatusId === 8
     },
     openConclusionDialog(pro) {
       this.conclusionForm.proId = pro.proId
@@ -256,7 +256,7 @@ export default {
           proApi.updatePro({
             proId: this.conclusionForm.proId,
             proEndfileUrl: this.conclusionForm.proEndfileUrl,
-            proStatusId: 19
+            proStatusId: 16
           }).then(() => {
             this.$message.success('结题申请提交成功')
             this.conclusionDialogVisible = false

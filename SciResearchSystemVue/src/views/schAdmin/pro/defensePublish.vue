@@ -184,7 +184,7 @@ export default {
       })
     },
     getProList() {
-      proApi.getProAuditList({ proStatusId: 20, pageNo: 1, pageSize: 100 }).then(res => {
+      proApi.getProAuditList({ proStatusId: 17, pageNo: 1, pageSize: 100 }).then(res => {
         this.proList = res.data.rows
       })
     },

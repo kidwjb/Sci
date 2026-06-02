@@ -382,13 +382,13 @@ export default {
     calculateStatistics() {
       this.statistics.total = this.total
       this.statistics.pending = this.proList.filter(item =>
-        item.proStatusId === 2 || item.proStatusId === 3
+        [2, 4, 9, 12, 16, 18].includes(item.proStatusId)
       ).length
       this.statistics.inProgress = this.proList.filter(item =>
-        item.proStatusId >= 4 && item.proStatusId <= 6
+        [7, 8, 10, 13].includes(item.proStatusId)
       ).length
       this.statistics.completed = this.proList.filter(item =>
-        item.proStatusId >= 7
+        [19, 20, 21].includes(item.proStatusId)
       ).length
     },
     openEditUI(id) {
@@ -432,37 +432,53 @@ export default {
     },
     getStatusTagType(statusId) {
       const typeMap = {
-        1: 'info',
-        2: 'warning',
-        3: 'warning',
-        4: 'primary',
-        5: 'primary',
-        6: 'primary',
-        7: 'success',
-        8: 'success',
-        9: 'danger',
-        10: 'danger',
-        11: 'success',
-        12: 'info',
-        13: 'danger'
+        1: 'info',       // 草稿
+        2: 'warning',    // 待校级审核
+        3: 'danger',     // 校级驳回
+        4: 'primary',    // 待上级审批
+        5: 'danger',     // 上级驳回
+        6: 'warning',    // 暂缓立项
+        7: 'success',    // 已立项
+        8: 'success',    // 执行中
+        9: 'warning',    // 中期检查待审核
+        10: 'success',   // 中期检查通过
+        11: 'danger',    // 中期检查不通过
+        12: 'warning',   // 延期待审批
+        13: 'success',   // 延期批准
+        14: 'danger',    // 延期驳回
+        15: 'danger',    // 违约
+        16: 'warning',   // 结题待审核
+        17: 'success',   // 结题校级通过
+        18: 'warning',   // 结题答辩待审核
+        19: 'success',   // 已结题
+        20: 'danger',    // 结题不通过
+        21: 'info'       // 已终止
       }
       return typeMap[statusId] || 'info'
     },
     getStatusIcon(statusId) {
       const iconMap = {
-        1: 'el-icon-edit',
-        2: 'el-icon-time',
-        3: 'el-icon-time',
-        4: 'el-icon-check',
-        5: 'el-icon-document',
-        6: 'el-icon-refresh',
-        7: 'el-icon-circle-check',
-        8: 'el-icon-medal',
-        9: 'el-icon-close',
-        10: 'el-icon-remove',
-        11: 'el-icon-circle-check',
-        12: 'el-icon-document',
-        13: 'el-icon-warning'
+        1: 'el-icon-edit',      // 草稿
+        2: 'el-icon-time',      // 待校级审核
+        3: 'el-icon-close',     // 校级驳回
+        4: 'el-icon-upload2',   // 待上级审批
+        5: 'el-icon-close',     // 上级驳回
+        6: 'el-icon-warning',   // 暂缓立项
+        7: 'el-icon-check',     // 已立项
+        8: 'el-icon-loading',   // 执行中
+        9: 'el-icon-time',      // 中期检查待审核
+        10: 'el-icon-circle-check',  // 中期检查通过
+        11: 'el-icon-close',    // 中期检查不通过
+        12: 'el-icon-time',     // 延期待审批
+        13: 'el-icon-circle-check',  // 延期批准
+        14: 'el-icon-close',    // 延期驳回
+        15: 'el-icon-warning',  // 违约
+        16: 'el-icon-time',     // 结题待审核
+        17: 'el-icon-circle-check',  // 结题校级通过
+        18: 'el-icon-time',     // 结题答辩待审核
+        19: 'el-icon-finished', // 已结题
+        20: 'el-icon-close',    // 结题不通过
+        21: 'el-icon-minus'     // 已终止
       }
       return iconMap[statusId] || 'el-icon-info'
     },

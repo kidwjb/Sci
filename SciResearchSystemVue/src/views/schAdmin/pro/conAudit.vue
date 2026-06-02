@@ -187,7 +187,7 @@ export default {
     }
   },
   created() { // 构造函数
-    this.searchModel.proStatusId = 7 // 结题申报中
+    this.searchModel.proStatusId = 16 // 结题待审核
     this.getUserInfo()
     this.getAllSchoolList()
     this.getAllResultsTypeList()
@@ -229,7 +229,7 @@ export default {
     },
     pass(id) {
       this.proForm.proId = id
-      this.proForm.proStatusId = 8 // 院级结题通过
+      this.proForm.proStatusId = 17 // 结题校级通过
       this.proForm.submitTimeString = this.getCurrentDateTime() // 提交时间
       proApi.updatePro(this.proForm)
       // // 成功提示
@@ -242,7 +242,7 @@ export default {
     },
     reject(id) {
       this.proForm.proId = id
-      this.proForm.proStatusId = 6 // 中期检查通过
+      this.proForm.proStatusId = 20 // 结题不通过
       this.proForm.submitTimeString = '' // 提交时间置空
       proApi.updatePro(this.proForm)
       // 成功提示
