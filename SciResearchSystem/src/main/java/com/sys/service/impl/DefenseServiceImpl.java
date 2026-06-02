@@ -16,4 +16,9 @@ public class DefenseServiceImpl extends ServiceImpl<DefenseMapper, Defense> impl
     public String getProNameByProId(Integer proId) {
         return this.baseMapper.getProNameByProId(proId);
     }
+
+    @Override
+    public String getPublisherNameById(Integer publisherId) {
+        return this.baseMapper.getPublisherNameById(publisherId);
+    }
 }

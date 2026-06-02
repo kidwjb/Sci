@@ -15,4 +15,6 @@ public interface DefenseMapper extends BaseMapper<Defense> {
     String getUserNameByProId(Integer proId);
 
     String getProNameByProId(Integer proId);
+
+    String getPublisherNameById(Integer publisherId);
 }

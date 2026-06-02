@@ -19,7 +19,7 @@
       </el-form>
     </el-card>
 
-    <el-card class="table-card">
+    <el-card class="table-card" shadow="never">
       <div slot="header" class="table-header">
         <span><i class="el-icon-data-analysis"></i> 答辩管理列表</span>
         <span class="total-count">共 {{ total }} 条记录</span>
@@ -64,8 +64,9 @@
         </el-table-column>
         <el-table-column label="操作" width="200" align="center" fixed="right">
           <template slot-scope="scope">
-            <el-button type="primary" size="small" icon="el-icon-edit" @click="openResultDialog(scope.row)">录入结果</el-button>
-            <el-button type="info" size="small" icon="el-icon-view" @click="viewDefenseDetail(scope.row)">查看详情</el-button>
+            <el-button type="text" size="small" icon="el-icon-view" @click="viewDefenseDetail(scope.row)">详情</el-button>
+            <el-divider direction="vertical" />
+            <el-button type="text" size="small" icon="el-icon-edit" class="pass-btn" @click="openResultDialog(scope.row)">录入</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -82,105 +83,159 @@
       />
     </el-card>
 
-    <el-dialog title="录入答辩结果" :visible.sync="resultDialogVisible" width="700px" class="result-dialog" :close-on-click-modal="false">
-      <el-card class="project-info-card" shadow="hover">
-        <div slot="header" class="card-header">
-          <i class="el-icon-info"></i>
-          <span>答辩项目信息</span>
-        </div>
-        <el-descriptions :column="2" border size="small">
-          <el-descriptions-item label="项目名称">{{ resultForm.proName }}</el-descriptions-item>
-          <el-descriptions-item label="答辩时间">{{ resultForm.defenseDate }} {{ resultForm.defenseTime }}</el-descriptions-item>
-          <el-descriptions-item label="答辩地点">{{ resultForm.defenseLocation }}</el-descriptions-item>
-          <el-descriptions-item label="答辩委员会">{{ resultForm.defenseCommittee }}</el-descriptions-item>
-        </el-descriptions>
-      </el-card>
+    <el-dialog title="录入答辩结果" :visible.sync="resultDialogVisible" width="900px" class="detail-dialog" :close-on-click-modal="false">
+      <div class="detail-content">
+        <el-card class="detail-card" shadow="hover">
+          <div slot="header" class="card-header-custom"><i class="el-icon-info"></i><span>答辩项目信息</span></div>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-tickets"></i> 项目名称</div>
+                <div class="info-value project-name">{{ resultForm.proName }}</div>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-location"></i> 答辩地点</div>
+                <div class="info-value">{{ resultForm.defenseLocation || '暂无' }}</div>
+              </div>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-calendar"></i> 答辩日期</div>
+                <div class="info-value">{{ resultForm.defenseDate || '暂无' }}</div>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-time"></i> 答辩时间</div>
+                <div class="info-value">{{ resultForm.defenseTime || '暂无' }}</div>
+              </div>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="24">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-user-solid"></i> 答辩委员会</div>
+                <div class="committee-list">
+                  <el-tag v-for="(member, index) in parseCommittee(resultForm.defenseCommittee)" :key="index" type="info" effect="plain" class="committee-tag">{{ member }}</el-tag>
+                  <span v-if="!resultForm.defenseCommittee" class="no-data-text">暂无</span>
+                </div>
+              </div>
+            </el-col>
+          </el-row>
+        </el-card>
 
-      <el-card class="result-form-card" shadow="hover">
-        <div slot="header" class="card-header">
-          <i class="el-icon-document-checked"></i>
-          <span>答辩结果</span>
-        </div>
-        <el-form ref="resultFormRef" :model="resultForm" :rules="resultRules" label-width="100px">
-          <el-form-item label="答辩结论" prop="defenseResult">
-            <el-radio-group v-model="resultForm.defenseResult">
-              <el-radio label="通过">
-                <span class="result-label pass"><i class="el-icon-circle-check"></i> 通过</span>
-              </el-radio>
-              <el-radio label="不通过">
-                <span class="result-label fail"><i class="el-icon-circle-close"></i> 不通过</span>
-              </el-radio>
-              <el-radio label="优秀">
-                <span class="result-label excellent"><i class="el-icon-medal"></i> 优秀</span>
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-          <el-form-item label="答辩评分" prop="defenseScore">
-            <el-input-number v-model="resultForm.defenseScore" :min="0" :max="100" :step="1" size="medium" />
-            <span class="score-hint">（0-100分）</span>
-          </el-form-item>
-          <el-form-item label="答辩纪要" prop="defenseSummary">
-            <el-input v-model="resultForm.defenseSummary" type="textarea" :rows="4" placeholder="请输入答辩纪要，包括专家评审意见、建议等..." maxlength="1000" show-word-limit />
-          </el-form-item>
-        </el-form>
-      </el-card>
+        <el-card class="detail-card" shadow="hover">
+          <div slot="header" class="card-header-custom"><i class="el-icon-document-checked"></i><span>答辩结果</span></div>
+          <el-form ref="resultFormRef" :model="resultForm" :rules="resultRules" label-width="100px">
+            <el-form-item label="答辩结论" prop="defenseResult">
+              <el-radio-group v-model="resultForm.defenseResult" class="audit-result-group">
+                <el-radio label="通过"><span class="radio-label pass"><i class="el-icon-circle-check"></i> 通过</span></el-radio>
+                <el-radio label="不通过"><span class="radio-label reject"><i class="el-icon-circle-close"></i> 不通过</span></el-radio>
+                <el-radio label="优秀"><span class="radio-label excellent"><i class="el-icon-medal"></i> 优秀</span></el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item label="答辩评语" prop="defenseComment">
+              <el-input v-model="resultForm.defenseComment" type="textarea" :rows="4" placeholder="请输入答辩评语，包括专家评审意见、建议等..." maxlength="1000" show-word-limit />
+            </el-form-item>
+          </el-form>
+        </el-card>
+      </div>
       <div slot="footer" class="dialog-footer">
-        <el-button icon="el-icon-close" @click="resultDialogVisible = false">取消</el-button>
+        <el-button icon="el-icon-close" @click="resultDialogVisible = false">取 消</el-button>
         <el-button type="primary" icon="el-icon-check" @click="submitResult">提交结果</el-button>
       </div>
     </el-dialog>
 
-    <el-dialog title="答辩详情" :visible.sync="detailDialogVisible" width="800px" class="detail-dialog">
-      <el-card class="detail-card" shadow="hover">
-        <div slot="header" class="card-header">
-          <i class="el-icon-document"></i>
-          <span>答辩基本信息</span>
-        </div>
-        <el-descriptions :column="2" border size="small">
-          <el-descriptions-item label="项目名称">{{ defenseDetail.proName }}</el-descriptions-item>
-          <el-descriptions-item label="答辩日期">{{ defenseDetail.defenseDate }}</el-descriptions-item>
-          <el-descriptions-item label="答辩时间">{{ defenseDetail.defenseTime }}</el-descriptions-item>
-          <el-descriptions-item label="答辩地点">{{ defenseDetail.defenseLocation }}</el-descriptions-item>
-          <el-descriptions-item label="发布人">{{ defenseDetail.publisherName }}</el-descriptions-item>
-          <el-descriptions-item label="发布时间">{{ formatTime(defenseDetail.publishTime) }}</el-descriptions-item>
-        </el-descriptions>
-      </el-card>
+    <el-dialog title="答辩详情" :visible.sync="detailDialogVisible" width="900px" class="detail-dialog">
+      <div class="detail-content">
+        <el-card class="detail-card" shadow="hover">
+          <div slot="header" class="card-header-custom"><i class="el-icon-document"></i><span>答辩基本信息</span></div>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-tickets"></i> 项目名称</div>
+                <div class="info-value project-name">{{ defenseDetail.proName || '暂无' }}</div>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-user"></i> 发布人</div>
+                <div class="info-value">{{ defenseDetail.publisherName || '暂无' }}</div>
+              </div>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-calendar"></i> 答辩日期</div>
+                <div class="info-value">{{ defenseDetail.defenseDate || '暂无' }}</div>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-time"></i> 答辩时间</div>
+                <div class="info-value">{{ defenseDetail.defenseTime || '暂无' }}</div>
+              </div>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-location"></i> 答辩地点</div>
+                <div class="info-value">{{ defenseDetail.defenseLocation || '暂无' }}</div>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-time"></i> 发布时间</div>
+                <div class="info-value">{{ formatTime(defenseDetail.publishTime) }}</div>
+              </div>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20" v-if="defenseDetail.defenseCommittee">
+            <el-col :span="24">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-user-solid"></i> 答辩委员会</div>
+                <div class="committee-list">
+                  <el-tag v-for="(member, index) in parseCommittee(defenseDetail.defenseCommittee)" :key="index" type="info" effect="plain" class="committee-tag">{{ member }}</el-tag>
+                </div>
+              </div>
+            </el-col>
+          </el-row>
+        </el-card>
 
-      <el-card class="detail-card" shadow="hover">
-        <div slot="header" class="card-header">
-          <i class="el-icon-user-solid"></i>
-          <span>答辩委员会</span>
-        </div>
-        <div class="committee-list">
-          <el-tag v-for="(member, index) in parseCommittee(defenseDetail.defenseCommittee)" :key="index" type="info" effect="plain" class="committee-tag">
-            {{ member }}
-          </el-tag>
-        </div>
-      </el-card>
+        <el-card v-if="defenseDetail.defenseNotice" class="detail-card" shadow="hover">
+          <div slot="header" class="card-header-custom"><i class="el-icon-warning-outline"></i><span>答辩须知</span></div>
+          <div class="detail-section">
+            <div class="detail-content-text">{{ defenseDetail.defenseNotice }}</div>
+          </div>
+        </el-card>
 
-      <el-card v-if="defenseDetail.defenseNotice" class="detail-card" shadow="hover">
-        <div slot="header" class="card-header">
-          <i class="el-icon-warning-outline"></i>
-          <span>答辩须知</span>
-        </div>
-        <div class="notice-content">{{ defenseDetail.defenseNotice }}</div>
-      </el-card>
-
-      <el-card v-if="defenseDetail.defenseResult" class="detail-card result-card" shadow="hover">
-        <div slot="header" class="card-header">
-          <i class="el-icon-circle-check"></i>
-          <span>答辩结果</span>
-        </div>
-        <el-descriptions :column="2" border size="small">
-          <el-descriptions-item label="答辩结论">
-            <el-tag :type="getResultTagType(defenseDetail.defenseResult)" size="small">{{ defenseDetail.defenseResult }}</el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="答辩评分">
-            <span class="score-value">{{ defenseDetail.defenseScore || 0 }} 分</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="答辩纪要" :span="2">{{ defenseDetail.defenseSummary || '暂无' }}</el-descriptions-item>
-        </el-descriptions>
-      </el-card>
+        <el-card v-if="defenseDetail.defenseResult" class="detail-card" shadow="hover">
+          <div slot="header" class="card-header-custom"><i class="el-icon-circle-check"></i><span>答辩结果</span></div>
+          <el-row :gutter="20">
+            <el-col :span="8">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-medal"></i> 答辩结论</div>
+                <div class="info-value"><el-tag :type="getResultTagType(defenseDetail.defenseResult)" size="small" effect="dark">{{ defenseDetail.defenseResult }}</el-tag></div>
+              </div>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="24">
+              <div class="info-item">
+                <div class="info-label"><i class="el-icon-document"></i> 答辩评语</div>
+                <div class="detail-content-text">{{ defenseDetail.defenseComment || '暂无' }}</div>
+              </div>
+            </el-col>
+          </el-row>
+        </el-card>
+      </div>
+      <div slot="footer" class="dialog-footer"><el-button icon="el-icon-close" @click="detailDialogVisible = false">关 闭</el-button></div>
     </el-dialog>
   </div>
 </template>
@@ -210,14 +265,12 @@ export default {
         defenseLocation: '',
         defenseCommittee: '',
         defenseResult: '通过',
-        defenseScore: 0,
-        defenseSummary: ''
+        defenseComment: ''
       },
       defenseDetail: {},
       resultRules: {
         defenseResult: [{ required: true, message: '请选择答辩结论', trigger: 'change' }],
-        defenseScore: [{ required: true, message: '请输入答辩评分', trigger: 'blur' }],
-        defenseSummary: [{ required: true, message: '请输入答辩纪要', trigger: 'blur' }]
+        defenseComment: [{ required: true, message: '请输入答辩评语', trigger: 'blur' }]
       }
     }
   },
@@ -287,8 +340,7 @@ export default {
       this.resultForm.defenseLocation = row.defenseLocation
       this.resultForm.defenseCommittee = row.defenseCommittee
       this.resultForm.defenseResult = row.defenseResult || '通过'
-      this.resultForm.defenseScore = row.defenseScore || 0
-      this.resultForm.defenseSummary = row.defenseSummary || ''
+      this.resultForm.defenseComment = row.defenseComment || ''
       this.resultDialogVisible = true
     },
     viewDefenseDetail(row) {
@@ -302,8 +354,7 @@ export default {
           defenseApi.addDefenseResult({
             defenseId: this.resultForm.defenseId,
             defenseResult: this.resultForm.defenseResult,
-            defenseScore: this.resultForm.defenseScore,
-            defenseSummary: this.resultForm.defenseSummary
+            defenseComment: this.resultForm.defenseComment
           }).then(() => {
             loading.close()
             this.$message.success('答辩结果录入成功')
@@ -335,17 +386,19 @@ export default {
 }
 
 .search-card {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   border-radius: 8px;
 }
 
 .search-header {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: #409eff;
-  margin-bottom: 20px;
+  margin-bottom: 15px;
   padding-bottom: 10px;
   border-bottom: 1px solid #ebeef5;
+  display: flex;
+  align-items: center;
 }
 
 .search-header i {
@@ -353,7 +406,7 @@ export default {
 }
 
 .search-form {
-  margin-top: 10px;
+  margin-top: 5px;
 }
 
 .search-form >>> .el-form-item {
@@ -361,7 +414,7 @@ export default {
 }
 
 .search-form >>> .el-input {
-  width: 220px;
+  width: 200px;
 }
 
 .table-card {
@@ -411,24 +464,8 @@ export default {
   text-align: right;
 }
 
-.result-dialog >>> .el-dialog__header {
-  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
-  color: #fff;
-  padding: 15px 20px;
-}
-
-.result-dialog >>> .el-dialog__title {
-  color: #fff;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.result-dialog >>> .el-dialog__close {
-  color: #fff;
-}
-
 .detail-dialog >>> .el-dialog__header {
-  background: linear-gradient(135deg, #909399 0%, #a6a9ad 100%);
+  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
   color: #fff;
   padding: 15px 20px;
 }
@@ -443,22 +480,133 @@ export default {
   color: #fff;
 }
 
-.project-info-card,
-.result-form-card,
+.detail-dialog >>> .el-dialog__body {
+  padding: 15px 20px;
+  background-color: #f5f7fa;
+}
+
+.detail-content {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
 .detail-card {
   margin-bottom: 15px;
   border-radius: 8px;
+  border: none;
 }
 
-.card-header {
+.detail-card:last-child {
+  margin-bottom: 0;
+}
+
+.detail-card >>> .el-card__header {
+  background: linear-gradient(135deg, #f5f7fa 0%, #ecf5ff 100%);
+  padding: 12px 20px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.card-header-custom {
+  display: flex;
+  align-items: center;
   font-size: 15px;
   font-weight: 600;
   color: #303133;
 }
 
-.card-header i {
+.card-header-custom i {
   margin-right: 8px;
   color: #409eff;
+  font-size: 16px;
+}
+
+.info-item {
+  margin-bottom: 15px;
+}
+
+.info-item:last-child {
+  margin-bottom: 0;
+}
+
+.info-label {
+  font-size: 13px;
+  color: #909399;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+}
+
+.info-label i {
+  margin-right: 6px;
+  color: #409eff;
+}
+
+.info-value {
+  font-size: 14px;
+  color: #303133;
+  font-weight: 500;
+  padding: 6px 0;
+}
+
+.info-value.project-name {
+  font-weight: 600;
+  color: #409eff;
+}
+
+.detail-section {
+  margin-bottom: 10px;
+}
+
+.detail-section:last-child {
+  margin-bottom: 0;
+}
+
+.detail-content-text {
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.8;
+  padding: 10px 12px;
+  background: #f5f7fa;
+  border-radius: 4px;
+  border: 1px solid #ebeef5;
+}
+
+.project-info-card,
+.result-form-card {
+  margin-bottom: 15px;
+  border-radius: 8px;
+}
+
+.project-info-card >>> .el-card__header,
+.result-form-card >>> .el-card__header {
+  background: linear-gradient(135deg, #f5f7fa 0%, #ecf5ff 100%);
+  padding: 12px 20px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.radio-label {
+  font-size: 15px;
+  padding-left: 5px;
+}
+
+.radio-label i {
+  margin-right: 5px;
+}
+
+.radio-label.pass {
+  color: #67c23a;
+}
+
+.radio-label.reject {
+  color: #f56c6c;
+}
+
+.radio-label.excellent {
+  color: #e6a23c;
+}
+
+.audit-result-group >>> .el-radio {
+  margin-right: 25px;
 }
 
 .result-label {
@@ -485,6 +633,11 @@ export default {
 .score-hint {
   margin-left: 10px;
   color: #909399;
+  font-size: 13px;
+}
+
+.no-data-text {
+  color: #c0c4cc;
   font-size: 13px;
 }
 
@@ -527,6 +680,14 @@ export default {
 }
 
 .table-card >>> .el-table tr:hover > td {
-  background-color: #f5f7fa;
+  background-color: #ecf5ff;
+}
+
+.pass-btn {
+  color: #67c23a !important;
+}
+
+.reject-btn {
+  color: #f56c6c !important;
 }
 </style>

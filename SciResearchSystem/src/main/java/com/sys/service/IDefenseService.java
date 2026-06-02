@@ -9,4 +9,6 @@ import com.sys.entity.Defense;
 public interface IDefenseService extends IService<Defense> {
 
     String getProNameByProId(Integer proId);
+
+    String getPublisherNameById(Integer publisherId);
 }

@@ -16,4 +16,8 @@
         SELECT pro_name FROM project WHERE pro_id = #{proId}
     </select>
 
+    <select id="getPublisherNameById" resultType="string">
+        SELECT username FROM user WHERE user_id = #{publisherId}
+    </select>
+
 </mapper>

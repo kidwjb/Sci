@@ -80,6 +80,9 @@ public class DefenseController {
             if (defense.getProName() == null) {
                 defense.setProName(defenseService.getProNameByProId(defense.getProId()));
             }
+            if (defense.getPublisherName() == null && defense.getPublisherId() != null) {
+                defense.setPublisherName(defenseService.getPublisherNameById(defense.getPublisherId()));
+            }
         });
 
         Map<String, Object> data = new HashMap<>();
@@ -122,7 +125,16 @@ public class DefenseController {
     @ApiOperation("录入答辩结果")
     @PutMapping("/result")
     public Result<?> addDefenseResult(@RequestBody Defense defense) {
-        defenseService.updateById(defense);
+        Defense existing = defenseService.getById(defense.getDefenseId());
+        if (existing != null) {
+            if (defense.getDefenseResult() != null) {
+                existing.setDefenseResult(defense.getDefenseResult());
+            }
+            if (defense.getDefenseComment() != null) {
+                existing.setDefenseComment(defense.getDefenseComment());
+            }
+            defenseService.updateById(existing);
+        }
         return Result.success("录入答辩结果成功");
     }
 }
