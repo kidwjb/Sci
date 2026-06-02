@@ -1,7 +1,15 @@
 <template>
-  <div>
+  <div class="defense-container">
+    <!-- 页面标题 -->
+    <div class="page-header">
+      <div class="header-content">
+        <h2><i class="el-icon-mic"></i> 我的答辩安排</h2>
+        <p class="subtitle">查看和管理您的答辩安排信息</p>
+      </div>
+    </div>
+
     <!--页面标题-->
-    <el-card class="table-card">
+    <el-card class="table-card" shadow="hover">
       <div slot="header" class="card-header">
         <span><i class="el-icon-mic" /> 我的答辩安排</span>
         <span class="total-count">共 {{ total }} 条记录</span>
@@ -158,8 +166,44 @@ export default {
 </script>
 
 <style scoped>
+.defense-container {
+  padding: 20px;
+  background-color: #f5f7fa;
+  min-height: calc(100vh - 84px);
+}
+
+.page-header {
+  margin-bottom: 20px;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
+  border-radius: 8px;
+  color: white;
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.4);
+}
+
+.page-header h2 {
+  margin: 0 0 4px 0;
+  font-size: 20px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-header .subtitle {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
 .table-card {
-  margin-bottom: 15px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+}
+
+.table-card /deep/ .el-card__header {
+  padding: 12px 20px;
+  background-color: #f5f7fa;
 }
 
 .table-card /deep/ .el-card__header {
@@ -171,17 +215,23 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: #303133;
 }
 
 .card-header span:first-child {
   font-size: 15px;
   font-weight: 600;
   color: #303133;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .card-header i {
   margin-right: 8px;
-  color: #409eff;
+  color: #409EFF;
 }
 
 .total-count {
