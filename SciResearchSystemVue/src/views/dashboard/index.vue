@@ -4,9 +4,20 @@
 <!-- eslint-disable vue/max-attributes-per-line -->
 <template>
   <div class="dashboard-container">
-    <el-card>
-      <div class="dashboard-text">欢迎{{ name }}，卡号：{{ userForm.card }}，您的角色：{{ userForm.roleDesc }}，所属：{{
-        userForm.schoolDesc }}</div>
+    <el-card class="welcome-card" shadow="hover">
+      <div class="welcome-wrapper">
+        <div class="welcome-icon">
+          <i class="el-icon-user-solid"></i>
+        </div>
+        <div class="welcome-info">
+          <h3 class="welcome-title">欢迎回来，<span class="highlight">{{ name }}</span></h3>
+          <div class="welcome-meta">
+            <span class="meta-item"><i class="el-icon-postcard"></i> 卡号：{{ userForm.card }}</span>
+            <span class="meta-item"><i class="el-icon-s-custom"></i> 角色：{{ userForm.roleDesc }}</span>
+            <span class="meta-item"><i class="el-icon-office-building"></i> 所属：{{ userForm.schoolDesc }}</span>
+          </div>
+        </div>
+      </div>
     </el-card>
     <div v-show="showChart">
       <el-row>
@@ -363,10 +374,90 @@ export default {
   &-container {
     margin: 30px;
   }
+}
 
-  &-text {
-    font-size: 18px;
-    line-height: 20px;
+.welcome-card {
+  margin-bottom: 20px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
+  color: #fff;
+  overflow: hidden;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -30px;
+    right: -30px;
+    width: 150px;
+    height: 150px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -40px;
+    right: 80px;
+    width: 100px;
+    height: 100px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 50%;
+  }
+
+  .welcome-wrapper {
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .welcome-icon {
+    width: 64px;
+    height: 64px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 24px;
+    font-size: 28px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .welcome-title {
+    margin: 0 0 10px;
+    font-size: 22px;
+    font-weight: 600;
+    color: #fff;
+
+    .highlight {
+      color: #ffd04b;
+    }
+  }
+
+  .welcome-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    opacity: 0.95;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 6px 14px;
+    border-radius: 20px;
+
+    i {
+      font-size: 14px;
+    }
   }
 }
 
@@ -394,6 +485,7 @@ export default {
 }
 
 .date {
-  color: blue
+  color: #409EFF;
+  font-weight: 500;
 }
 </style>
