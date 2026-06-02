@@ -1,30 +1,51 @@
 <template>
-  <div>
-    <!--搜索框-->
-    <el-card class="search-card">
-      <div class="search-bar">
-        <div class="search-inputs">
-          <el-input v-model="searchModel.proName" placeholder="项目名称" clearable class="search-item">
-            <template slot="prepend"><i class="el-icon-document"></i></template>
-          </el-input>
-          <el-select v-model="searchModel.statusId" placeholder="审核状态" filterable clearable class="search-item">
-            <template slot="prepend"><i class="el-icon-s-order"></i></template>
-            <el-option v-for="item in statusList" :key="item.statusId" :label="item.statusName" :value="item.statusId" />
-          </el-select>
-        </div>
-        <div class="search-buttons">
-          <el-button type="primary" icon="el-icon-search" @click="getExtensionList">查询</el-button>
-          <el-button icon="el-icon-refresh" @click="resetSearch">重置</el-button>
-          <el-button type="success" icon="el-icon-plus" @click="openAddDialog">申请延期</el-button>
-        </div>
+  <div class="pro-list-container">
+    <!-- 页面标题 -->
+    <div class="page-header">
+      <div class="header-content">
+        <h2><i class="el-icon-time"></i> 延期管理</h2>
+        <p class="subtitle">管理您的项目延期申请</p>
       </div>
+    </div>
+
+    <!--搜索框-->
+    <el-card class="search-card" shadow="hover">
+      <el-collapse>
+        <el-collapse-item title="高级筛选" name="search">
+          <el-form :inline="true" :model="searchModel" label-width="90px" class="search-form">
+            <el-row :gutter="20">
+              <el-col :span="8">
+                <el-form-item label="项目名称" class="form-item">
+                  <el-input v-model="searchModel.proName" placeholder="请输入项目名称" clearable size="small" style="width: 100%;" prefix-icon="el-icon-document"/>
+                </el-form-item>
+              </el-col>
+              <el-col :span="8">
+                <el-form-item label="审核状态" class="form-item">
+                  <el-select v-model="searchModel.statusId" placeholder="请选择" filterable clearable size="small" style="width: 100%;">
+                    <el-option v-for="item in statusList" :key="item.statusId" :label="item.statusName" :value="item.statusId" />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+              <el-col :span="8" class="button-col">
+                <el-form-item class="button-item">
+                  <el-button type="primary" icon="el-icon-search" size="small" @click="getExtensionList">查询</el-button>
+                  <el-button icon="el-icon-refresh" size="small" @click="resetSearch">重置</el-button>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-form>
+        </el-collapse-item>
+      </el-collapse>
     </el-card>
 
     <!--延期列表-->
-    <el-card class="table-card">
+    <el-card class="table-card" shadow="hover">
       <div slot="header" class="card-header">
         <span><i class="el-icon-time" /> 延期管理</span>
-        <span class="total-count">共 {{ total }} 条记录</span>
+        <div>
+          <span class="total-count">共 {{ total }} 条记录</span>
+          <el-button type="success" icon="el-icon-plus" size="small" class="add-btn" @click="openAddDialog">申请延期</el-button>
+        </div>
       </div>
       <el-table :data="extensionList" stripe border highlight-current-row class="pro-table">
         <el-table-column label="序号" width="70" align="center">
@@ -262,70 +283,135 @@ export default {
 }
 </script>
 
-<style>
-.search-card {
-  margin-bottom: 15px;
+<style scoped>
+.pro-list-container {
+  padding: 20px;
+  background-color: #f5f7fa;
+  min-height: calc(100vh - 84px);
 }
 
-.search-bar {
+.page-header {
+  margin-bottom: 20px;
+  padding: 20px 24px;
+  background-color: #409EFF;
+  border-radius: 8px;
+  color: white;
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.4);
+}
+
+.page-header h2 {
+  margin: 0 0 4px 0;
+  font-size: 20px;
+  font-weight: 600;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-}
-
-.search-inputs {
-  display: flex;
-  gap: 10px;
-  flex: 1;
-  flex-wrap: nowrap;
-}
-
-.search-buttons {
-  display: flex;
   gap: 8px;
-  flex-shrink: 0;
 }
 
-.search-item {
-  width: 180px;
+.page-header .subtitle {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.9;
 }
 
-.search-card /deep/ .el-input__inner,
-.search-card /deep/ .el-select .el-input__inner,
-.search-card /deep/ .el-button {
-  border-radius: 20px;
+.search-card {
+  margin-bottom: 16px;
+  border-radius: 8px;
+}
+
+.search-form {
+  margin-bottom: 0;
+}
+
+.search-form /deep/ .el-form-item {
+  margin-bottom: 0;
+}
+
+.form-item {
+  width: 100%;
+}
+
+.form-item /deep/ .el-input__wrapper {
+  width: 100%;
+}
+
+.form-item /deep/ .el-select {
+  width: 100%;
+}
+
+.form-item /deep/ .el-select .el-input__wrapper {
+  width: 100%;
+}
+
+.button-col {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+
+.button-item {
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.button-item /deep/ .el-form-item__content {
+  text-align: right;
+  padding-right: 20px;
+}
+
+.search-card /deep/ .el-collapse-item__header {
+  font-weight: 600;
+  color: #409EFF;
+  font-size: 14px;
+}
+
+.search-card /deep/ .el-collapse-item__arrow {
+  color: #409EFF;
 }
 
 .table-card {
   margin-bottom: 15px;
-}
-
-.table-card /deep/ .el-card__header {
-  padding: 12px 20px;
-  background-color: #f5f7fa;
+  border-radius: 8px;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-.card-header span:first-child {
   font-size: 15px;
   font-weight: 600;
   color: #303133;
 }
 
+.card-header > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.add-btn {
+  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%) !important;
+  border: none !important;
+  border-radius: 20px !important;
+  font-weight: 500 !important;
+  box-shadow: 0 2px 8px rgba(103, 194, 58, 0.3) !important;
+  transition: all 0.3s ease !important;
+}
+
+.add-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(103, 194, 58, 0.4) !important;
+}
+
 .card-header i {
-  margin-right: 8px;
-  color: #409eff;
+  margin-right: 6px;
+  color: #409EFF;
 }
 
 .total-count {
   font-size: 13px;
   color: #909399;
+  font-weight: normal;
 }
 
 .pro-table {
@@ -341,7 +427,6 @@ export default {
 .pro-table /deep/ .cell {
   padding-left: 8px;
   padding-right: 8px;
-  text-align: center;
 }
 
 .pro-table /deep/ .el-table__body td {
@@ -370,20 +455,29 @@ export default {
 
 .detail-dialog /deep/ .el-dialog__header {
   background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
-  padding: 15px 20px;
+  padding: 18px 20px;
+  border-radius: 8px 8px 0 0;
 }
 
 .detail-dialog /deep/ .el-dialog__title {
   color: #fff !important;
   font-weight: 600;
+  font-size: 18px;
 }
 
 .detail-dialog /deep/ .el-dialog__headerbtn .el-dialog__close {
   color: #fff !important;
+  font-size: 20px;
 }
 
 .detail-dialog /deep/ .el-dialog__body {
   padding: 20px;
+  background-color: #f5f7fa;
+}
+
+.detail-dialog /deep/ .el-dialog {
+  border-radius: 12px;
+  overflow: hidden;
 }
 
 .detail-descriptions /deep/ .el-descriptions-item__label {
@@ -406,10 +500,30 @@ export default {
 
 .dialog-footer {
   text-align: center;
+  padding: 16px 20px;
+  background-color: #fff;
+  border-top: 1px solid #ebeef5;
 }
 
 .dialog-footer /deep/ .el-button {
-  min-width: 100px;
+  min-width: 120px;
   padding: 12px 30px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .pro-list-container {
+    padding: 12px;
+  }
+
+  .search-card /deep/ .el-form--inline .el-form-item {
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .detail-dialog /deep/ .el-dialog {
+    width: 95% !important;
+  }
 }
 </style>
