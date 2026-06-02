@@ -18,6 +18,14 @@ export const getProList = (searchModel) => {
     }
   })
 }
+
+export const getAllProList = (pageNo, pageSize) => {
+  return request({
+    url: '/pro/allList',
+    method: 'get',
+    params: { pageNo, pageSize }
+  })
+}
 export const getProAuditList = (searchModel) => {
   return request({
     url: '/pro/auditList',

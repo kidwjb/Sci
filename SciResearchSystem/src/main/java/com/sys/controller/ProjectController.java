@@ -154,6 +154,36 @@ public class ProjectController {
         return Result.success(data);
     }
 
+    @ApiOperation("超级管理员全量项目列表（带统计）")
+    @GetMapping("/allList")
+    public Result<Map<String, Object>> getAllProjectList(
+            @RequestParam(value = "pageNo") Long pageNo,
+            @RequestParam(value = "pageSize") Long pageSize) {
+        LambdaQueryWrapper<Project> wrapper = new LambdaQueryWrapper<>();
+        wrapper.ne(Project::getProStatusId, 1);
+        wrapper.orderByDesc(Project::getUpdateTime);
+        Page<Project> page = new Page<>(pageNo, pageSize);
+        projectService.page(page, wrapper);
+        page.getRecords().forEach(index -> {
+            index.setSchoolDesc(projectMapper.getSchoolDescByProId(index.getProId()));
+            index.setProChargeName(projectMapper.getChargeNameByProId(index.getProId()));
+            index.setStatusDesc(projectMapper.getProStatusDescByProId(index.getProId()));
+        });
+
+        Map<String, Object> statistics = new HashMap<>();
+        statistics.put("total", projectService.lambdaQuery().ne(Project::getProStatusId, 1).count());
+        statistics.put("pending", projectService.lambdaQuery().eq(Project::getProStatusId, 2).count());
+        statistics.put("draft", 0);
+        statistics.put("inProgress", projectService.lambdaQuery().in(Project::getProStatusId, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15).count());
+        statistics.put("completed", projectService.lambdaQuery().eq(Project::getProStatusId, 16).count());
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("statistics", statistics);
+        data.put("total", page.getTotal());
+        data.put("rows", page.getRecords());
+        return Result.success(data);
+    }
+
     @ApiOperation("新增项目")  //Swagger文档注解
     @PostMapping
     public Result<?> addPro(@RequestBody Project pro){ //json转Request对象
@@ -168,21 +198,6 @@ public class ProjectController {
         }
         projectMapper.insert(pro);
         return Result.success("新增项目成功");
-    }
-
-    @ApiOperation("修改项目信息")  //Swagger文档注解
-    @PutMapping
-    public Result<?> updatePro(@RequestBody Project pro){ //修改
-        if(StringUtils.hasLength(pro.getUpdateTimeString())){
-            pro.setUpdateTimeFormString(pro.getUpdateTimeString());
-        }
-        if(StringUtils.hasLength(pro.getSubmitTimeString())){
-            pro.setSubmitTimeFormString(pro.getSubmitTimeString());
-        }else{
-            pro.setSubmitTime(null);
-        }
-        projectMapper.updateById(pro);
-        return Result.success("修改项目成功");
     }
 
     @ApiOperation("根据项目id查询")  //Swagger文档注解

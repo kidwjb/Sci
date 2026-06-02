@@ -45,92 +45,7 @@
       </el-col>
     </el-row>
 
-    <!-- 图表区域 -->
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="12">
-        <el-card class="chart-card" shadow="hover">
-          <div slot="header" class="chart-header">
-            <span><i class="el-icon-data-analysis" /> 各学校项目数量</span>
-          </div>
-          <div id="proSchoolChart" style="width:100%; height:280px" />
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card class="chart-card" shadow="hover">
-          <div slot="header" class="chart-header">
-            <span><i class="el-icon-pie-chart" /> 项目状态分布</span>
-          </div>
-          <div id="proStatusChart" style="width:100%; height:280px" />
-        </el-card>
-      </el-col>
-    </el-row>
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="12">
-        <el-card class="chart-card" shadow="hover">
-          <div slot="header" class="chart-header">
-            <span><i class="el-icon-data-board" /> 项目层次分布</span>
-          </div>
-          <div id="proLevelChart" style="width:100%; height:280px" />
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card class="chart-card" shadow="hover">
-          <div slot="header" class="chart-header">
-            <span><i class="el-icon-trend-charts" /> 年度项目趋势</span>
-          </div>
-          <div id="proTrendChart" style="width:100%; height:280px" />
-        </el-card>
-      </el-col>
-    </el-row>
 
-    <!-- 搜索和筛选区域 -->
-    <el-card class="search-card">
-      <el-collapse>
-        <el-collapse-item title="高级筛选" name="search">
-          <el-form :inline="true" :model="searchModel" class="search-form">
-            <el-row :gutter="16">
-              <el-col :span="8">
-                <el-form-item label="项目名称" class="form-item-full">
-                  <el-input v-model="searchModel.proName" placeholder="请输入项目名称" clearable size="small" class="input-width" @keyup.enter.native="getProjectList" />
-                </el-form-item>
-              </el-col>
-              <el-col :span="8">
-                <el-form-item label="负责人ID" class="form-item-full">
-                  <el-input v-model="searchModel.proChargeId" placeholder="请输入负责人ID" clearable size="small" class="input-width" />
-                </el-form-item>
-              </el-col>
-              <el-col :span="8">
-                <el-form-item label="所属学院" class="form-item-full">
-                  <el-select v-model="searchModel.proSchoolId" placeholder="请选择学校" filterable clearable size="small" class="input-width">
-                    <el-option v-for="item in schoolList" :key="item.schoolId" :label="item.schoolName" :value="item.schoolId" />
-                  </el-select>
-                </el-form-item>
-              </el-col>
-            </el-row>
-            <el-row :gutter="16" class="second-row">
-              <el-col :span="8">
-                <el-form-item label="项目状态" class="form-item-full">
-                  <el-select v-model="searchModel.proStatusId" placeholder="请选择状态" filterable clearable size="small" class="input-width">
-                    <el-option v-for="item in statusList" :key="item.statusId" :label="item.statusName" :value="item.statusId" />
-                  </el-select>
-                </el-form-item>
-              </el-col>
-              <el-col :span="8">
-                <el-form-item label="日期范围" class="form-item-full">
-                  <el-date-picker v-model="searchModel.dateRange" type="daterange" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" value-format="yyyy-MM-dd" clearable size="small" class="input-width" />
-                </el-form-item>
-              </el-col>
-              <el-col :span="8" class="button-col">
-                <el-form-item class="form-item-full button-item">
-                  <el-button type="primary" icon="el-icon-search" size="small" @click="getProjectList">查询</el-button>
-                  <el-button icon="el-icon-refresh" size="small" @click="handleReset">重置</el-button>
-                </el-form-item>
-              </el-col>
-            </el-row>
-          </el-form>
-        </el-collapse-item>
-      </el-collapse>
-    </el-card>
 
     <!-- 结果列表 -->
     <el-card class="table-card">
@@ -141,14 +56,14 @@
       <div class="table-wrapper">
         <el-table v-loading="loading" :data="projectList" stripe border highlight-current-row>
           <el-table-column type="index" label="序号" width="70" align="center" />
-          <el-table-column prop="proName" label="项目名称" min-width="180" align="center" show-overflow-tooltip>
+          <el-table-column prop="proName" label="项目名称" min-width="250" align="center" show-overflow-tooltip>
             <template slot-scope="scope">
               <el-tooltip :content="scope.row.proName" placement="top" :open-delay="300">
                 <span class="pro-name-cell">{{ scope.row.proName }}</span>
               </el-tooltip>
             </template>
           </el-table-column>
-          <el-table-column prop="proChargeName" label="负责人" width="100" align="center" />
+          <el-table-column prop="proChargeName" label="负责人" width="180" align="center" />
           <el-table-column prop="schoolDesc" label="所属学校" width="150" align="center" />
           <el-table-column prop="proSubject" label="学科" width="100" align="center" />
           <el-table-column prop="proLevel" label="项目层次" width="100" align="center" />
@@ -157,7 +72,7 @@
               <span class="budget-value">{{ formatBudget(scope.row.budget) }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="statusDesc" label="状态" width="130" align="center">
+          <el-table-column prop="statusDesc" label="状态" width="250" align="center">
             <template slot-scope="scope">
               <el-tag :type="getStatusType(scope.row.proStatusId)" effect="dark" size="small">
                 <i :class="getStatusIcon(scope.row.proStatusId)" /> {{ scope.row.statusDesc }}
@@ -189,22 +104,152 @@
     </el-card>
 
     <!-- 详情弹窗 -->
-    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="70%" top="5vh" :close-on-click-modal="false">
-      <project-detail v-if="dialogVisible" :project-id="currentProjectId" />
+    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="900px" class="project-detail-dialog" :close-on-click-modal="false" @closed="dialogVisible = false">
+      <div v-if="projectDetail.proId" class="detail-wrapper">
+        <el-tabs tab-position="left" class="detail-tabs">
+          <el-tab-pane label="基本信息">
+            <div class="tab-content">
+              <el-card class="info-section" shadow="hover">
+                <div slot="header" class="section-header"><i class="el-icon-info" />项目基本信息</div>
+                <el-row :gutter="20">
+                  <el-col :span="12">
+                    <div class="info-row"><span class="info-label">项目名称</span><span class="info-value highlight">{{ projectDetail.proName }}</span></div>
+                  </el-col>
+                  <el-col :span="12">
+                    <div class="info-row"><span class="info-label">项目负责人</span><span class="info-value">{{ projectDetail.proChargeName || '暂无' }}</span></div>
+                  </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                  <el-col :span="12">
+                    <div class="info-row"><span class="info-label">所属学校</span><span class="info-value">{{ projectDetail.schoolDesc || '暂无' }}</span></div>
+                  </el-col>
+                  <el-col :span="12">
+                    <div class="info-row"><span class="info-label">项目状态</span><span class="info-value"><el-tag :type="getStatusType(projectDetail.proStatusId)" size="small" effect="dark">{{ projectDetail.statusDesc || '暂无' }}</el-tag></span></div>
+                  </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                  <el-col :span="12">
+                    <div class="info-row"><span class="info-label">项目层次</span><span class="info-value">{{ projectDetail.proLevel || '暂无' }}</span></div>
+                  </el-col>
+                  <el-col :span="12">
+                    <div class="info-row"><span class="info-label">学科分类</span><span class="info-value">{{ projectDetail.proSubject || '暂无' }}</span></div>
+                  </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                  <el-col :span="12">
+                    <div class="info-row"><span class="info-label">项目类别</span><span class="info-value">{{ projectDetail.proCategory || '暂无' }}</span></div>
+                  </el-col>
+                  <el-col :span="12">
+                    <div class="info-row"><span class="info-label">项目编号</span><span class="info-value mono">#{{ projectDetail.proId }}</span></div>
+                  </el-col>
+                </el-row>
+              </el-card>
+
+              <el-card class="info-section" shadow="hover">
+                <div slot="header" class="section-header"><i class="el-icon-coin" />经费信息</div>
+                <el-row :gutter="20">
+                  <el-col :span="12">
+                    <div class="info-row"><span class="info-label">项目预算</span><span class="info-value budget">{{ formatBudget(projectDetail.budget) }}</span></div>
+                  </el-col>
+                  <el-col :span="12">
+                    <div class="info-row"><span class="info-label">实际经费</span><span class="info-value">{{ projectDetail.actualFund ? '¥' + projectDetail.actualFund.toLocaleString() : '暂无' }}</span></div>
+                  </el-col>
+                </el-row>
+              </el-card>
+
+              <el-card class="info-section" shadow="hover">
+                <div slot="header" class="section-header"><i class="el-icon-calendar" />时间信息</div>
+                <el-row :gutter="20">
+                  <el-col :span="8">
+                    <div class="info-row"><span class="info-label">开始日期</span><span class="info-value">{{ projectDetail.startDate || '暂无' }}</span></div>
+                  </el-col>
+                  <el-col :span="8">
+                    <div class="info-row"><span class="info-label">结束日期</span><span class="info-value">{{ projectDetail.endDate || '暂无' }}</span></div>
+                  </el-col>
+                  <el-col :span="8">
+                    <div class="info-row"><span class="info-label">提交时间</span><span class="info-value">{{ formatDateTime(projectDetail.submitTime) }}</span></div>
+                  </el-col>
+                </el-row>
+              </el-card>
+            </div>
+          </el-tab-pane>
+
+          <el-tab-pane label="项目详情">
+            <div class="tab-content">
+              <el-card class="info-section" shadow="hover">
+                <div slot="header" class="section-header"><i class="el-icon-notebook-2" />立项目的</div>
+                <div class="text-content">{{ projectDetail.purpose || '暂无' }}</div>
+              </el-card>
+              <el-card class="info-section" shadow="hover">
+                <div slot="header" class="section-header"><i class="el-icon-trophy" />预期成果</div>
+                <div class="text-content">{{ projectDetail.expectedResult || '暂无' }}</div>
+              </el-card>
+              <el-card class="info-section" shadow="hover">
+                <div slot="header" class="section-header"><i class="el-icon-data-analysis" />方案分析</div>
+                <div class="text-content">{{ projectDetail.schemeAnalysis || '暂无' }}</div>
+              </el-card>
+              <el-card v-if="projectDetail.members" class="info-section" shadow="hover">
+                <div slot="header" class="section-header"><i class="el-icon-user" />项目成员</div>
+                <div class="text-content">{{ projectDetail.members }}</div>
+              </el-card>
+            </div>
+          </el-tab-pane>
+
+          <el-tab-pane label="附件材料">
+            <div class="tab-content">
+              <el-card class="info-section" shadow="hover">
+                <div slot="header" class="section-header"><i class="el-icon-document" />申报材料</div>
+                <div class="file-item">
+                  <i class="el-icon-file-text" />
+                  <span class="file-name">项目申报书</span>
+                  <el-button v-if="projectDetail.proProposalUrl" type="text" size="small" @click="openUrl(projectDetail.proProposalUrl)"><i class="el-icon-view" />查看</el-button>
+                  <span v-else class="no-file">暂无附件</span>
+                </div>
+              </el-card>
+              <el-card class="info-section" shadow="hover">
+                <div slot="header" class="section-header"><i class="el-icon-zoom-in" />中期检查</div>
+                <div class="file-item">
+                  <i class="el-icon-document" />
+                  <span class="file-name">中期检查报告</span>
+                  <el-button v-if="projectDetail.interInspectUrl" type="text" size="small" @click="openUrl(projectDetail.interInspectUrl)"><i class="el-icon-view" />查看</el-button>
+                  <span v-else class="no-file">暂无附件</span>
+                </div>
+              </el-card>
+              <el-card class="info-section" shadow="hover">
+                <div slot="header" class="section-header"><i class="el-icon-finished" />结项材料</div>
+                <div class="file-item">
+                  <i class="el-icon-document-checked" />
+                  <span class="file-name">项目结项书</span>
+                  <el-button v-if="projectDetail.proEndfileUrl" type="text" size="small" @click="openUrl(projectDetail.proEndfileUrl)"><i class="el-icon-view" />查看</el-button>
+                  <span v-else class="no-file">暂无附件</span>
+                </div>
+              </el-card>
+            </div>
+          </el-tab-pane>
+
+          <el-tab-pane v-if="projectDetail.rejectReason" label="驳回原因">
+            <div class="tab-content">
+              <el-card class="info-section reject-card" shadow="hover">
+                <div slot="header" class="section-header reject-header"><i class="el-icon-warning" />驳回原因</div>
+                <div class="reject-content">{{ projectDetail.rejectReason }}</div>
+              </el-card>
+            </div>
+          </el-tab-pane>
+        </el-tabs>
+      </div>
+      <div v-else class="loading-state"><i class="el-icon-loading" />加载中...</div>
+      <div slot="footer" class="dialog-footer"><el-button icon="el-icon-close" @click="dialogVisible = false">关 闭</el-button></div>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import * as echarts from 'echarts'
-import { getList, getAllStatus, getExcelFile } from '@/api/proManage'
+import { getAllProList, getExcelFile } from '@/api/proManage'
 import { getAllSchool } from '@/api/schoolManage'
+import proApi from '@/api/proManage'
 
 export default {
   name: 'SuperAdminDataQueryStatistics',
-  components: {
-    ProjectDetail: () => import('@/views/schAdmin/pro/audit.vue')
-  },
   data() {
     return {
       loading: false,
@@ -225,6 +270,7 @@ export default {
       dialogVisible: false,
       currentProjectId: null,
       dialogTitle: '项目详情',
+      projectDetail: {},
       statistics: {
         total: 128,
         pending: 15,
@@ -234,21 +280,20 @@ export default {
     }
   },
   created() {
-    this.getAllStatus()
     this.getAllSchool()
     this.getProjectList()
   },
-  mounted() {
-    this.initCharts()
-  },
   methods: {
-    getAllStatus() { getAllStatus().then(res => { this.statusList = res.data }) },
     getAllSchool() { getAllSchool().then(res => { this.schoolList = res.data }) },
     getProjectList() {
       this.loading = true
-      getList(this.searchModel).then(res => {
-        this.projectList = res.data.records
-        this.total = res.data.total
+      getAllProList(this.searchModel.pageNo, this.searchModel.pageSize).then(res => {
+        const data = res.data
+        this.projectList = data.rows
+        this.total = data.total
+        if (data.statistics) {
+          this.statistics = data.statistics
+        }
         this.loading = false
       }).catch(() => {
         this.loading = false
@@ -256,21 +301,8 @@ export default {
     },
     handleSizeChange(size) { this.searchModel.pageSize = size; this.getProjectList() },
     handleCurrentChange(pageNo) { this.searchModel.pageNo = pageNo; this.getProjectList() },
-    handleReset() {
-      this.searchModel = {
-        proName: '',
-        proChargeId: '',
-        proSchoolId: '',
-        proSubject: '',
-        proStatusId: '',
-        dateRange: [],
-        pageNo: 1,
-        pageSize: 10
-      }
-      this.getProjectList()
-    },
     getStatusType(statusId) {
-      const map = { 1: 'info', 2: 'warning', 3: 'success', 4: 'danger' }
+      const map = { 1: 'info', 2: 'warning', 3: 'danger', 4: 'success', 5: 'primary', 6: 'warning', 7: 'primary', 8: 'success', 9: 'success', 10: 'warning', 11: 'danger', 12: 'primary', 13: 'warning', 14: 'danger', 15: 'primary', 16: 'success' }
       return map[statusId] || 'info'
     },
     getStatusIcon(statusId) {
@@ -282,84 +314,29 @@ export default {
       }
       return map[statusId] || 'el-icon-question'
     },
-    getStatusTagType(statusId) {
-      return this.getStatusType(statusId)
-    },
     formatBudget(budget) {
       if (!budget) return '¥0'
       return '¥' + budget.toLocaleString()
     },
     viewDetail(row) {
       this.currentProjectId = row.proId
+      this.dialogTitle = '项目详情 - ' + row.proName
+      this.projectDetail = {}
+      proApi.getProById(row.proId).then(res => {
+        this.projectDetail = res.data || {}
+      })
       this.dialogVisible = true
     },
-    async exportExcel() {
-      try {
-        const excelModel = {
-          proChargeId: this.searchModel.proChargeId,
-          proSchoolId: this.searchModel.proSchoolId,
-          proStatusId: this.searchModel.proStatusId,
-          proName: this.searchModel.proName
-        }
-        const response = await getExcelFile(excelModel)
-        const url = window.URL.createObjectURL(new Blob([response.data]))
-        const link = document.createElement('a')
-        link.href = url
-        link.setAttribute('download', '项目数据统计.xlsx')
-        document.body.appendChild(link)
-        link.click()
-        link.remove()
-        this.$message.success('导出成功')
-      } catch (error) {
-        console.error('导出失败', error)
-        this.$message.error('导出失败')
-      }
+    formatDateTime(dt) {
+      if (!dt) return '暂无'
+      if (typeof dt === 'string') return dt.substring(0, 19).replace('T', ' ')
+      return dt
     },
-    initCharts() {
-      this.initSchoolChart()
-      this.initStatusChart()
-      this.initLevelChart()
-      this.initTrendChart()
+    openUrl(url) {
+      if (url) window.open(url, '_blank')
     },
-    initSchoolChart() {
-      const chart = echarts.init(document.getElementById('proSchoolChart'))
-      const option = {
-        tooltip: { trigger: 'axis', backgroundColor: 'rgba(50, 50, 50, 0.9)', borderColor: '#409EFF', textStyle: { color: '#fff' } },
-        grid: { left: '3%', right: '4%', bottom: '3%', top: '10%', containLabel: true },
-        xAxis: { type: 'category', data: ['计算机学院', '电子工程学院', '机械学院', '经管学院'], axisLine: { lineStyle: { color: '#dcdfe6' } }, axisLabel: { color: '#606266' } },
-        yAxis: { type: 'value', axisLine: { lineStyle: { color: '#dcdfe6' } }, axisLabel: { color: '#606266' }, splitLine: { lineStyle: { color: '#f0f0f0' } } },
-        series: [{ data: [25, 18, 12, 15], type: 'bar', barWidth: '40%', itemStyle: { color: '#409EFF', borderRadius: [4, 4, 0, 0] }, emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(64, 158, 255, 0.3)' } } }]
-      }
-      chart.setOption(option)
-    },
-    initStatusChart() {
-      const chart = echarts.init(document.getElementById('proStatusChart'))
-      const option = {
-        tooltip: { trigger: 'item', backgroundColor: 'rgba(50, 50, 50, 0.9)', borderColor: '#409EFF', textStyle: { color: '#fff' } },
-        legend: { bottom: 10, textStyle: { color: '#606266' } },
-        series: [{ type: 'pie', radius: ['45%', '70%'], center: ['50%', '45%'], avoidLabelOverlap: false, itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 2 }, label: { show: true, color: '#606266' }, emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold' } }, data: [{ value: 10, name: '审核中' }, { value: 30, name: '进行中' }, { value: 25, name: '已完成' }] }]
-      }
-      chart.setOption(option)
-    },
-    initLevelChart() {
-      const chart = echarts.init(document.getElementById('proLevelChart'))
-      const option = {
-        tooltip: { trigger: 'item', backgroundColor: 'rgba(50, 50, 50, 0.9)', borderColor: '#409EFF', textStyle: { color: '#fff' } },
-        legend: { bottom: 10, textStyle: { color: '#606266' } },
-        series: [{ type: 'pie', radius: ['40%', '70%'], center: ['50%', '45%'], itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 2 }, label: { show: true, color: '#606266' }, emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold' } }, data: [{ value: 20, name: '国家级' }, { value: 35, name: '省级' }, { value: 45, name: '市级' }, { value: 30, name: '校级' }] }]
-      }
-      chart.setOption(option)
-    },
-    initTrendChart() {
-      const chart = echarts.init(document.getElementById('proTrendChart'))
-      const option = {
-        tooltip: { trigger: 'axis', backgroundColor: 'rgba(50, 50, 50, 0.9)', borderColor: '#409EFF', textStyle: { color: '#fff' } },
-        grid: { left: '3%', right: '4%', bottom: '3%', top: '10%', containLabel: true },
-        xAxis: { type: 'category', data: ['2021', '2022', '2023', '2024', '2025'], axisLine: { lineStyle: { color: '#dcdfe6' } }, axisLabel: { color: '#606266' } },
-        yAxis: { type: 'value', axisLine: { lineStyle: { color: '#dcdfe6' } }, axisLabel: { color: '#606266' }, splitLine: { lineStyle: { color: '#f0f0f0' } } },
-        series: [{ data: [15, 22, 35, 48, 60], type: 'line', smooth: true, areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(64, 158, 255, 0.3)' }, { offset: 1, color: 'rgba(64, 158, 255, 0.05)' }] } }, lineStyle: { width: 3, color: '#409EFF' }, itemStyle: { borderWidth: 3, color: '#409EFF' } }]
-      }
-      chart.setOption(option)
+    exportExcel() {
+      this.$message.info('数据导出功能开发中')
     }
   }
 }
@@ -438,90 +415,206 @@ export default {
 .stat-progress { background: #e8f5e9; color: #5a9a6a; }
 .stat-completed { background: #e3f2fd; color: #5a7a9a; }
 
-.chart-row {
-  margin-bottom: 20px;
-}
-
-.chart-card {
+.table-card {
   border-radius: 10px;
 }
 
-.chart-header {
+/* 详情弹窗 */
+.project-detail-dialog >>> .el-dialog__header {
+  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+  padding: 15px 20px;
+}
+
+.project-detail-dialog >>> .el-dialog__title {
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.project-detail-dialog >>> .el-dialog__close {
+  color: #fff;
+}
+
+.project-detail-dialog >>> .el-dialog__body {
+  padding: 0;
+}
+
+.detail-wrapper {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.detail-tabs {
+  min-height: 500px;
+}
+
+.detail-tabs >>> .el-tabs__header {
+  background: #f5f7fa;
+  border-right: 1px solid #e4e7ed;
+  min-width: 120px;
+}
+
+.detail-tabs >>> .el-tabs__item {
+  padding: 0 20px;
+  height: 45px;
+  line-height: 45px;
+  font-size: 14px;
+}
+
+.detail-tabs >>> .el-tabs__item.is-active {
+  color: #409eff;
+  font-weight: 600;
+}
+
+.detail-tabs >>> .el-tabs__active-bar {
+  background-color: #409eff;
+}
+
+.detail-tabs >>> .el-tabs__nav-wrap::after {
+  display: none;
+}
+
+.tab-content {
+  padding: 15px 20px;
+}
+
+.info-section {
+  margin-bottom: 15px;
+  border-radius: 8px;
+}
+
+.info-section:last-child {
+  margin-bottom: 0;
+}
+
+.info-section >>> .el-card__header {
+  padding: 10px 15px;
+  background: linear-gradient(135deg, #f5f7fa 0%, #ecf5ff 100%);
+  border-bottom: 1px solid #ebeef5;
+}
+
+.section-header {
   display: flex;
   align-items: center;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   color: #303133;
 }
 
-.chart-header i {
+.section-header i {
   margin-right: 8px;
-  color: #409EFF;
+  color: #409eff;
+  font-size: 15px;
 }
 
-.search-card {
-  margin-bottom: 20px;
-  border-radius: 10px;
-}
-
-.search-form {
-  padding: 10px 0;
-}
-
-.search-form .el-form-item {
-  margin-bottom: 0;
-  width: 100%;
-}
-
-.second-row {
-  margin-top: 20px !important;
-}
-
-.form-item-full {
-  width: 100%;
+.info-row {
   display: flex;
   align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px dashed #f0f0f0;
 }
 
-.form-item-full >>> .el-form-item__label {
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-label {
   min-width: 80px;
-  text-align: justify;
-  padding-right: 8px;
+  font-size: 13px;
+  color: #909399;
+  flex-shrink: 0;
 }
 
-.form-item-full >>> .el-form-item__content {
-  flex: 1;
-  line-height: normal;
+.info-value {
+  font-size: 14px;
+  color: #303133;
+  font-weight: 500;
 }
 
-.input-width {
-  width: 100%;
+.info-value.highlight {
+  color: #409eff;
+  font-weight: 600;
 }
 
-.button-col {
+.info-value.mono {
+  font-family: 'Courier New', monospace;
+  color: #606266;
+}
+
+.info-value.budget {
+  color: #67c23a;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.text-content {
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.8;
+  padding: 8px 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.file-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  padding: 10px 12px;
+  background: #f5f7fa;
+  border-radius: 4px;
+  margin-bottom: 8px;
 }
 
-.button-item {
+.file-item:last-child {
+  margin-bottom: 0;
+}
+
+.file-item i {
+  margin-right: 10px;
+  color: #409eff;
+  font-size: 16px;
+}
+
+.file-name {
   flex: 1;
-  padding-left: 90px;
+  font-size: 14px;
+  color: #606266;
 }
 
-.button-item >>> .el-form-item__content {
+.no-file {
+  color: #c0c4cc;
+  font-size: 13px;
+}
+
+.reject-card >>> .el-card__header {
+  background: linear-gradient(135deg, #fdf6ec 0%, #fef0e6 100%);
+}
+
+.reject-header i {
+  color: #e6a23c;
+}
+
+.reject-content {
+  font-size: 14px;
+  color: #f56c6c;
+  line-height: 1.8;
+  padding: 10px 12px;
+  background: #fef0f0;
+  border-radius: 4px;
+  border: 1px solid #fde2e2;
+}
+
+.loading-state {
   display: flex;
-  justify-content: space-between;
-  gap: 15px;
-}
-
-.button-item >>> .el-button {
-  padding: 10px 20px;
+  justify-content: center;
+  align-items: center;
+  height: 300px;
+  color: #909399;
   font-size: 14px;
 }
 
-.table-card {
-  border-radius: 10px;
+.loading-state i {
+  margin-right: 8px;
 }
 
 .table-header {
