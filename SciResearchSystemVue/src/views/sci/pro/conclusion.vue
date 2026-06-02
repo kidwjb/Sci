@@ -1,99 +1,158 @@
 <template>
-  <div>
+  <div class="conclusion-container">
+    <!-- 页面标题 -->
+    <div class="page-header">
+      <div class="header-content">
+        <h2><i class="el-icon-document-checked"></i> 结题管理</h2>
+        <p class="subtitle">管理科研项目结题申请与审核</p>
+      </div>
+    </div>
+
     <!--搜索框-->
-    <el-card class="search-card">
-      <el-row :gutter="15">
-        <el-col :span="18">
-          <div class="search-inputs">
-            <el-input v-model="searchModel.proName" placeholder="项目名称" clearable class="search-item">
-              <template slot="prepend"><i class="el-icon-document"></i></template>
-            </el-input>
-            <el-select v-model="searchModel.proStatusId" placeholder="项目状态" filterable clearable class="search-item">
-              <template slot="prepend"><i class="el-icon-s-order"></i></template>
-              <el-option v-for="item in statusList" :key="item.statusId" :label="item.statusDesc" :value="item.statusId" />
-            </el-select>
-          </div>
-        </el-col>
-        <el-col :span="6" align="right">
-          <el-button type="primary" icon="el-icon-search" round @click="getProList">查询</el-button>
-          <el-button icon="el-icon-refresh" round @click="resetSearch">重置</el-button>
-        </el-col>
-      </el-row>
+    <el-card class="search-card" shadow="hover">
+      <el-form :inline="true" :model="searchModel" label-width="90px" class="search-form">
+        <el-row :gutter="20">
+          <el-col :span="9">
+            <el-form-item label="项目名称" class="form-item">
+              <el-input v-model="searchModel.proName" placeholder="请输入项目名称" clearable size="small" style="width: 100%;" prefix-icon="el-icon-document"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="9">
+            <el-form-item label="所属学院" class="form-item">
+              <el-select v-model="searchModel.proSchoolId" placeholder="请选择" filterable clearable size="small" style="width: 100%;">
+                <el-option v-for="item in schoolList" :key="item.schoolId" :label="item.schoolDesc" :value="item.schoolId" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6" class="button-col">
+            <el-form-item class="button-item">
+              <el-button type="primary" icon="el-icon-search" size="small" @click="getProList">查询</el-button>
+              <el-button icon="el-icon-refresh" size="small" @click="resetSearch">重置</el-button>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
     </el-card>
 
     <!--项目列表-->
-    <el-card class="table-card">
+    <el-card class="table-card" shadow="hover">
       <div slot="header" class="card-header">
-        <span><i class="el-icon-tickets" /> 结题管理</span>
+        <span><i class="el-icon-tickets"></i> 项目列表</span>
         <span class="total-count">共 {{ total }} 条记录</span>
       </div>
-      <el-table :data="proList" stripe border highlight-current-row class="pro-table">
+      <el-table :data="proList" stripe border highlight-current-row class="pro-table" v-loading="loading" element-loading-text="加载中...">
         <el-table-column label="序号" width="70" align="center">
           <template slot-scope="scope">{{ (searchModel.pageNo - 1) * searchModel.pageSize + scope.$index + 1 }}</template>
         </el-table-column>
-        <el-table-column prop="proName" label="项目名称" min-width="200" show-overflow-tooltip align="center" />
+        <el-table-column prop="proName" label="项目名称" min-width="250" show-overflow-tooltip align="center" />
         <el-table-column prop="schoolDesc" label="所属学院" width="130" align="center" />
-        <el-table-column prop="statusDesc" label="项目状态" width="130" align="center">
+        <el-table-column prop="statusDesc" label="项目状态" width="250" align="center">
           <template slot-scope="scope">
-            <el-tag :type="getStatusType(scope.row.proStatusId)">{{ scope.row.statusDesc }}</el-tag>
+            <el-tag :type="getStatusType(scope.row.proStatusId)" size="small" effect="dark">
+              <i :class="getStatusIcon(scope.row.proStatusId)"></i>
+              {{ scope.row.statusDesc }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="budget" label="项目预算(元)" width="120" align="center">
-          <template slot-scope="scope">{{ formatBudget(scope.row.budget) }}</template>
+          <template slot-scope="scope">
+            <span class="budget-value">{{ formatBudget(scope.row.budget) }}</span>
+          </template>
         </el-table-column>
         <el-table-column prop="endDate" label="结束日期" width="120" align="center" />
         <el-table-column label="操作" width="220" align="center" fixed="right">
           <template slot-scope="scope">
-            <el-button v-if="canSubmitConclusion(scope.row)" type="success" icon="el-icon-document-checked" size="mini" @click="openConclusionDialog(scope.row)">申请结题</el-button>
-            <el-button type="primary" icon="el-icon-view" size="mini" @click="viewConclusion(scope.row.proId)">查看意见</el-button>
+            <el-tooltip v-if="canSubmitConclusion(scope.row)" content="申请结题" placement="top">
+              <el-button type="success" icon="el-icon-document-checked" size="mini" circle @click="openConclusionDialog(scope.row)" />
+            </el-tooltip>
+            <el-tooltip content="查看意见" placement="top">
+              <el-button type="primary" icon="el-icon-view" size="mini" circle @click="viewConclusion(scope.row.proId)" />
+            </el-tooltip>
           </template>
         </el-table-column>
       </el-table>
     </el-card>
 
     <!--分页-->
-    <el-pagination
-      :current-page="searchModel.pageNo"
-      :page-sizes="[5, 10, 20, 50]"
-      :page-size="searchModel.pageSize"
-      layout="total, sizes, prev, pager, next, jumper"
-      :total="total"
-      @size-change="handleSizeChange"
-      @current-change="handleCurrentChange"
-    />
+    <div class="pagination-wrapper">
+      <el-pagination
+        :current-page="searchModel.pageNo"
+        :page-sizes="[5, 10, 20, 50]"
+        :page-size="searchModel.pageSize"
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="total"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+        background
+      />
+    </div>
 
     <!--申请结题对话框-->
-    <el-dialog title="申请结题" :visible.sync="conclusionDialogVisible" width="650px" class="detail-dialog" @close="resetConclusionForm">
-      <el-form ref="conclusionFormRef" :model="conclusionForm" :rules="rules" label-width="120px" class="conclusion-form">
-        <el-form-item label="项目名称">
-          <el-input v-model="conclusionForm.proName" disabled class="disabled-input" />
-        </el-form-item>
-        <el-form-item label="项目结项书" prop="proEndfileUrl">
-          <el-upload
-            :action="uploadUrl"
-            :headers="{ token: token }"
-            :on-success="handleUploadSuccess"
-            :before-upload="beforeUpload"
-            :show-file-list="true"
-            class="upload-demo"
-          >
-            <el-button size="small" type="primary" icon="el-icon-upload2">上传结项书</el-button>
-            <div slot="tip" class="el-upload__tip">支持pdf、word、zip格式，文件大小不超过100MB</div>
-          </el-upload>
-        </el-form-item>
-        <el-form-item label="结题说明">
-          <el-input v-model="conclusionForm.conclusionContent" type="textarea" :rows="4" placeholder="请输入项目结题说明，包括研究成果、论文发表、专利获取等情况" maxlength="500" show-word-limit />
-        </el-form-item>
-        <el-alert title="温馨提示" type="info" :closable="false" show-icon>
-          <template slot>
-            <p>结题材料包括：论文、结题报告、专利、文献检索报告等</p>
-            <p>请确保上传的结项书内容完整、真实有效</p>
-          </template>
-        </el-alert>
-      </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button icon="el-icon-close" @click="conclusionDialogVisible = false">取 消</el-button>
-        <el-button type="primary" icon="el-icon-check" :loading="submitLoading" @click="submitConclusion">提 交</el-button>
+    <el-dialog title="" :visible.sync="conclusionDialogVisible" width="700px" class="conclusion-dialog" @close="resetConclusionForm" :close-on-click-modal="false" top="calc(50vh - 320px)">
+      <div slot="title" class="dialog-title-custom">
+        <i class="el-icon-document-checked"></i>
+        <span>申请结题</span>
+      </div>
+      <div class="dialog-content">
+        <el-card shadow="hover" class="form-card">
+          <div slot="header" class="card-header-custom">
+            <i class="el-icon-info"></i>
+            <span>项目信息</span>
+          </div>
+          <el-form ref="conclusionFormRef" :model="conclusionForm" :rules="rules" label-width="100px" class="conclusion-form">
+            <el-form-item label="项目名称">
+              <el-input v-model="conclusionForm.proName" disabled class="disabled-input">
+                <template slot="prefix"><i class="el-icon-suitcase-1"></i></template>
+              </el-input>
+            </el-form-item>
+          </el-form>
+        </el-card>
+
+        <el-card shadow="hover" class="form-card">
+          <div slot="header" class="card-header-custom">
+            <i class="el-icon-upload2"></i>
+            <span>结题材料</span>
+          </div>
+          <el-form ref="conclusionFormRef" :model="conclusionForm" :rules="rules" label-width="100px" class="conclusion-form">
+            <el-form-item label="项目结项书" prop="proEndfileUrl">
+              <div class="upload-wrapper">
+                <el-upload
+                  :action="uploadUrl"
+                  :headers="{ token: token }"
+                  :on-success="handleUploadSuccess"
+                  :before-upload="beforeUpload"
+                  :show-file-list="true"
+                  class="upload-demo"
+                >
+                  <el-button size="small" type="primary" icon="el-icon-upload2" class="upload-btn">
+                    上传结项书
+                  </el-button>
+                </el-upload>
+                <div class="upload-tip">
+                  <i class="el-icon-question"></i>
+                  支持 pdf、word、zip 格式，文件大小不超过 100MB
+                </div>
+              </div>
+            </el-form-item>
+            <el-form-item label="结题说明">
+              <el-input v-model="conclusionForm.conclusionContent" type="textarea" :rows="4" placeholder="请输入项目结题说明，包括研究成果、论文发表、专利获取等情况" maxlength="500" show-word-limit class="conclusion-textarea" />
+            </el-form-item>
+          </el-form>
+        </el-card>
+
+        <div class="tip-box">
+          <div class="tip-title"><i class="el-icon-info"></i> 温馨提示</div>
+          <ul class="tip-list">
+            <li><i class="el-icon-document"></i> 结题材料包括：论文、结题报告、专利、文献检索报告等</li>
+            <li><i class="el-icon-warning"></i> 请确保上传的结项书内容完整、真实有效</li>
+          </ul>
+        </div>
+      </div>
+      <div slot="footer" class="dialog-footer-custom">
+        <el-button icon="el-icon-close" size="small" @click="conclusionDialogVisible = false">取 消</el-button>
+        <el-button type="primary" icon="el-icon-check" size="small" :loading="submitLoading" @click="submitConclusion">
+          提交申请
+        </el-button>
       </div>
     </el-dialog>
 
@@ -136,10 +195,11 @@ export default {
     return {
       searchModel: {
         proName: '',
-        proStatusId: null,
+        proSchoolId: null,
         pageNo: 1,
         pageSize: 10
       },
+      conclusionStatusIds: [8, 16, 17, 18, 19, 20, 21],
       proList: [],
       statusList: [],
       total: 0,
@@ -155,6 +215,7 @@ export default {
         conclusionContent: ''
       },
       opinionList: [],
+      loading: false,
       rules: {
         proEndfileUrl: [{ required: true, message: '请上传项目结项书', trigger: 'change' }]
       },
@@ -169,8 +230,8 @@ export default {
   methods: {
     getProList() {
       proApi.getSciProList(this.searchModel).then(res => {
-        this.proList = res.data.rows
-        this.total = res.data.total
+        this.proList = res.data.rows.filter(item => this.conclusionStatusIds.includes(item.proStatusId))
+        this.total = this.proList.length
       })
     },
     getStatusList() {
@@ -181,7 +242,7 @@ export default {
     resetSearch() {
       this.searchModel = {
         proName: '',
-        proStatusId: null,
+        proSchoolId: null,
         pageNo: 1,
         pageSize: this.searchModel.pageSize
       }
@@ -189,13 +250,27 @@ export default {
     },
     getStatusType(statusId) {
       const typeMap = {
-        10: 'success',
-        19: 'warning',
-        20: 'info',
-        21: 'success',
-        22: 'danger'
+        8: 'info',        // 执行中
+        16: 'warning',    // 结题待审核
+        17: 'success',    // 结题校级通过
+        18: 'warning',    // 结题答辩待审核
+        19: 'success',    // 已结题
+        20: 'danger',     // 结题不通过
+        21: 'info'        // 已终止
       }
       return typeMap[statusId] || 'info'
+    },
+    getStatusIcon(statusId) {
+      const iconMap = {
+        8: 'el-icon-video-play',     // 执行中
+        16: 'el-icon-time',          // 结题待审核
+        17: 'el-icon-circle-check',  // 结题校级通过
+        18: 'el-icon-mic',           // 结题答辩待审核
+        19: 'el-icon-finished',      // 已结题
+        20: 'el-icon-close',         // 结题不通过
+        21: 'el-icon-minus'          // 已终止
+      }
+      return iconMap[statusId] || 'el-icon-info'
     },
     getResultType(result) {
       const typeMap = {
@@ -213,7 +288,7 @@ export default {
       return Number(value).toLocaleString('zh-CN')
     },
     canSubmitConclusion(pro) {
-      return pro.proStatusId === 8
+      return pro.proStatusId === 8 || pro.proStatusId === 20
     },
     openConclusionDialog(pro) {
       this.conclusionForm.proId = pro.proId
@@ -287,41 +362,83 @@ export default {
 </script>
 
 <style scoped>
-.search-card {
-  margin-bottom: 15px;
+.conclusion-container {
+  padding: 20px;
+  background-color: #f5f7fa;
+  min-height: calc(100vh - 84px);
 }
 
-.search-inputs {
-  display: flex;
-  gap: 10px;
-  flex-wrap: nowrap;
+.page-header {
+  margin-bottom: 20px;
+  padding: 20px 24px;
+  background-color: #409EFF;
+  border-radius: 8px;
+  color: white;
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.4);
 }
 
-.search-item {
-  flex: 1;
-  min-width: 150px;
-}
-
-.search-item /deep/ .el-input__inner {
-  border-radius: 20px;
-}
-
-.search-item /deep/ .el-input-group__prepend {
-  background-color: #fff;
-  border-right: none;
-}
-
-.search-card /deep/ .el-col {
+.page-header h2 {
+  margin: 0 0 4px 0;
+  font-size: 20px;
+  font-weight: 600;
   display: flex;
   align-items: center;
+  gap: 8px;
 }
 
-.search-card /deep/ .el-button {
-  margin-left: 5px;
+.page-header .subtitle {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.search-card {
+  margin-bottom: 16px;
+  border-radius: 8px;
+}
+
+.search-form {
+  margin-bottom: 0;
+}
+
+.search-form /deep/ .el-form-item {
+  margin-bottom: 0;
+}
+
+.form-item {
+  width: 100%;
+}
+
+.form-item /deep/ .el-input__wrapper {
+  width: 100%;
+}
+
+.form-item /deep/ .el-select {
+  width: 100%;
+}
+
+.form-item /deep/ .el-select .el-input__wrapper {
+  width: 100%;
+}
+
+.button-col {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+
+.button-item {
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.button-item /deep/ .el-form-item__content {
+  text-align: right;
 }
 
 .table-card {
-  margin-bottom: 15px;
+  margin-bottom: 16px;
+  border-radius: 8px;
 }
 
 .table-card /deep/ .el-card__header {
@@ -342,13 +459,14 @@ export default {
 }
 
 .card-header i {
-  margin-right: 8px;
+  margin-right: 6px;
   color: #409eff;
 }
 
 .total-count {
   font-size: 13px;
   color: #909399;
+  font-weight: normal;
 }
 
 .pro-table {
@@ -366,53 +484,195 @@ export default {
   padding-right: 8px;
 }
 
-.conclusion-form /deep/ .el-textarea__inner {
-  border-radius: 8px;
+.budget-value {
+  font-weight: 600;
+  color: #f56c6c;
 }
 
-.upload-demo /deep/ .el-upload__tip {
-  margin-top: 8px;
-  color: #909399;
+.pagination-wrapper {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding: 16px 0;
 }
 
-.disabled-input /deep/ .el-input__inner {
+.dialog-title-custom {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.dialog-title-custom i {
+  margin-right: 10px;
+  font-size: 22px;
+}
+
+.conclusion-dialog /deep/ .el-dialog__header {
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
+  padding: 18px 20px;
+  border-radius: 8px 8px 0 0;
+}
+
+.conclusion-dialog /deep/ .el-dialog__headerbtn .el-dialog__close {
+  color: #fff !important;
+  font-size: 20px;
+  top: 18px;
+  right: 20px;
+}
+
+.conclusion-dialog /deep/ .el-dialog__body {
+  padding: 20px;
   background-color: #f5f7fa;
+}
+
+.conclusion-dialog /deep/ .el-dialog {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.dialog-content {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.form-card {
+  margin-bottom: 16px;
+  border-radius: 8px;
+  border: none;
+}
+
+.form-card:last-of-type {
+  margin-bottom: 16px;
+}
+
+.card-header-custom {
+  font-size: 15px;
+  font-weight: 600;
+  color: #303133;
+  display: flex;
+  align-items: center;
+}
+
+.card-header-custom i {
+  margin-right: 8px;
+  color: #409EFF;
+  font-size: 18px;
+}
+
+.conclusion-form {
+  margin-top: 10px;
+}
+
+.conclusion-form /deep/ .el-form-item__label {
+  font-weight: 500;
   color: #606266;
 }
 
-.detail-dialog /deep/ .el-dialog__header {
+.disabled-input /deep/ .el-input__inner {
+  background-color: #f0f2f5;
+  color: #909399;
+  border-color: #dcdfe6;
+}
+
+.disabled-input /deep/ .el-input__prefix {
+  color: #67c23a;
+}
+
+.upload-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upload-btn {
   background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
-  padding: 15px 20px;
+  border: none;
 }
 
-.detail-dialog /deep/ .el-dialog__title {
-  color: #fff;
-  font-size: 16px;
+.upload-btn:hover {
+  background: linear-gradient(135deg, #66b1ff 0%, #8ec5fc 100%);
+}
+
+.upload-tip {
+  font-size: 12px;
+  color: #909399;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.upload-tip i {
+  color: #409EFF;
+}
+
+.conclusion-textarea /deep/ .el-textarea__inner {
+  border-radius: 8px;
+  padding: 12px 15px;
+}
+
+.tip-box {
+  background: linear-gradient(135deg, #ecf5ff 0%, #f0f9ff 100%);
+  border: 1px solid #b3d8fd;
+  border-radius: 8px;
+  padding: 16px 20px;
+}
+
+.tip-title {
+  font-size: 14px;
   font-weight: 600;
+  color: #409EFF;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.detail-dialog /deep/ .el-dialog__close {
-  color: #fff;
+.tip-title i {
+  font-size: 16px;
 }
 
-.detail-dialog /deep/ .el-dialog__body {
-  padding: 20px;
+.tip-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 
-.dialog-footer {
-  text-align: right;
-}
-
-.dialog-footer /deep/ .el-button {
-  padding: 9px 20px;
-}
-
-.el-alert {
-  margin-top: 15px;
-}
-
-.el-alert /deep/ p {
-  margin: 5px 0;
+.tip-list li {
   font-size: 13px;
+  color: #606266;
+  padding: 6px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.5;
+}
+
+.tip-list li i {
+  color: #409EFF;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.dialog-footer-custom {
+  text-align: right;
+  padding: 12px 20px;
+  background-color: #fff;
+  border-top: 1px solid #ebeef5;
+}
+
+.dialog-footer-custom /deep/ .el-button {
+  padding: 9px 20px;
+  border-radius: 6px;
+}
+
+.dialog-footer-custom /deep/ .el-button--primary {
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
+  border: none;
+}
+
+.dialog-footer-custom /deep/ .el-button--primary:hover {
+  background: linear-gradient(135deg, #66b1ff 0%, #8ec5fc 100%);
 }
 </style>

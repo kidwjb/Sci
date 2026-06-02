@@ -271,7 +271,6 @@ export default {
       const token = store.getters.token
       getPersonInfo(token).then(response => {
         this.searchModel.proChargeId = response.data.userId
-        this.searchModel.proSchoolId = response.data.userSchoolId
         this.getSciProList()
       })
     },
@@ -284,7 +283,9 @@ export default {
       this.getSciProList()
     },
     getSciProList() {
+      console.log('搜索条件:', this.searchModel)
       proApi.getSciProList(this.searchModel).then(response => {
+        console.log('返回数据:', response)
         this.proList = response.data.rows
         this.total = response.data.total
       })
@@ -293,8 +294,7 @@ export default {
       this.searchModel = {
         pageNo: 1,
         pageSize: this.searchModel.pageSize,
-        proChargeId: this.searchModel.proChargeId,
-        proSchoolId: this.searchModel.proSchoolId
+        proChargeId: this.searchModel.proChargeId
       }
       this.getSciProList()
     },
