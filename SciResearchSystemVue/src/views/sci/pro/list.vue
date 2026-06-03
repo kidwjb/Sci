@@ -75,7 +75,7 @@
         <el-table-column prop="proChargeName" label="负责人" width="100" align="center"/>
         <el-table-column prop="schoolDesc" label="所属学院" min-width="150" align="center" show-overflow-tooltip/>
         <el-table-column prop="proSubject" label="学科分类" width="120" align="center"/>
-        <el-table-column prop="statusDesc" label="项目状态" width="200" align="center">
+        <el-table-column prop="statusDesc" label="项目状态" width="300" align="center">
           <template slot-scope="scope">
             <el-tag :type="getStatusType(scope.row.proStatusId)" size="small" effect="dark">
               <i :class="getStatusIcon(scope.row.proStatusId)"></i>
@@ -492,10 +492,6 @@ export default {
     continueEdit(id) {
       proApi.getProById(id).then(response => {
         this.editForm = {...response.data}
-        if (this.editForm.proProposalUrl && !this.editForm.proProposalFileName) {
-          const fileName = this.editForm.proProposalUrl.substring(this.editForm.proProposalUrl.lastIndexOf('/') + 1)
-          this.editForm.proProposalFileName = fileName
-        }
         this.dialogEditVisible = true
       })
     },
@@ -522,47 +518,14 @@ export default {
     saveEdit() {
       this.$refs.editFormRef.validate(valid => {
         if (valid) {
-          if (!this.editForm.proProposalUrl) {
+          this.editForm.proStatusId = 2
+          proApi.savePro(this.editForm).then(response => {
             this.$message({
-              message: '请上传项目申报书',
-              type: 'warning'
+              message: '保存成功',
+              type: 'success'
             })
-            return
-          }
-          this.$confirm('<span style="color: red; font-size: 16px;">请确认信息是否填写正确且完整！</span>', '提示', {
-            confirmButtonText: '确定提交',
-            cancelButtonText: '信息有误',
-            type: 'warning',
-            dangerouslyUseHTMLString: true
-          }).then(() => {
-            const token = store.getters.token
-            getPersonInfo(token).then(response => {
-              this.editForm.proChargeId = response.data.userId
-              this.editForm.proSchoolId = response.data.userSchoolId
-              this.editForm.proStatusId = 2
-              this.editForm.updateTimeString = this.getCurrentDateTime()
-              this.editForm.submitTimeString = this.getCurrentDateTime()
-              this.editForm.startDate = this.editForm.startDate || null
-              this.editForm.endDate = this.editForm.endDate || null
-              proApi.savePro(this.editForm).then(response => {
-                this.$message({
-                  message: response.message,
-                  type: 'success'
-                })
-                this.dialogEditVisible = false
-                this.getSciProList()
-              })
-            })
-          }).catch(() => {
-            this.$message({
-              type: 'info',
-              message: '已取消提交'
-            })
-          })
-        } else {
-          this.$message({
-            message: '请检查并填写所有必填项',
-            type: 'warning'
+            this.dialogEditVisible = false
+            this.getSciProList()
           })
         }
       })

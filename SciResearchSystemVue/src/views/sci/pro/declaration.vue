@@ -439,6 +439,8 @@ export default {
             message: '草稿保存成功',
             type: 'success'
           })
+          this.resetForm()
+          this.$router.go(0)
         })
       })
     }
