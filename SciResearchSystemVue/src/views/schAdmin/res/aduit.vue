@@ -90,8 +90,8 @@
                 <el-form-item label="审核状态" class="form-item">
                   <el-select v-model="searchModel.resultsStatusId" placeholder="请选择" filterable clearable size="small" style="width: 100%;">
                     <el-option label="待审核" :value="23" />
-                    <el-option label="已通过" :value="24" />
-                    <el-option label="已驳回" :value="27" />
+                    <el-option label="待上级审核" :value="24" />
+                    <el-option label="校级驳回" :value="25" />
                   </el-select>
                 </el-form-item>
               </el-col>
@@ -127,11 +127,11 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="resultsChargeName" label="负责人" width="100" align="center" />
-        <el-table-column prop="schoolDesc" label="所属学院" width="120" align="center" show-overflow-tooltip />
-        <el-table-column prop="resultsSubject" label="学科" width="100" align="center" />
-        <el-table-column prop="typeDesc" label="类别" width="100" align="center" />
-        <el-table-column prop="statusDesc" label="状态" width="140" align="center">
+        <el-table-column prop="resultsChargeName" label="负责人" width="180" align="center" />
+        <el-table-column prop="schoolDesc" label="所属学院" width="180" align="center" show-overflow-tooltip />
+        <el-table-column prop="resultsSubject" label="学科" width="180" align="center" />
+        <el-table-column prop="typeDesc" label="类别" width="180" align="center" />
+        <el-table-column prop="statusDesc" label="状态" width="200" align="center">
           <template slot-scope="scope">
             <el-tag :type="getStatusType(scope.row.resultsStatusId)" effect="dark" size="small" class="status-tag">
               <i :class="getStatusIcon(scope.row.resultsStatusId)" /> {{ scope.row.statusDesc }}
@@ -179,62 +179,118 @@
       </div>
     </el-card>
 
-    <el-dialog :visible.sync="viewDialogVisible" title="成果详情" width="800px" class="view-dialog" :close-on-click-modal="false" center>
+    <el-dialog :visible.sync="viewDialogVisible" title="成果详情" width="1000px" class="view-dialog" :close-on-click-modal="false" center>
       <div class="view-content">
         <div class="view-header">
-          <div class="view-title">
+          <div class="header-icon">
             <i class="el-icon-trophy" />
-            <span>{{ viewForm.resultsName || '未命名成果' }}</span>
           </div>
-          <el-tag :type="getStatusType(viewForm.resultsStatusId)" effect="dark" size="small" class="view-status-tag">
-            <i :class="getStatusIcon(viewForm.resultsStatusId)" /> {{ viewForm.statusDesc }}
-          </el-tag>
+          <div class="header-info">
+            <h3 class="view-title">{{ viewForm.resultsName || '未命名成果' }}</h3>
+            <div class="header-tags">
+              <el-tag :type="getStatusType(viewForm.resultsStatusId)" effect="dark" size="small">
+                <i :class="getStatusIcon(viewForm.resultsStatusId)" /> {{ viewForm.statusDesc }}
+              </el-tag>
+              <el-tag type="primary" effect="plain" size="small">{{ viewForm.typeDesc || '-' }}</el-tag>
+            </div>
+          </div>
         </div>
 
         <div class="view-section">
-          <div class="info-row">
-            <div class="info-item">
-              <span class="info-label"><i class="el-icon-user" /> 负责人</span>
-              <span class="info-value">{{ viewForm.resultsChargeName || '-' }}</span>
-            </div>
-            <div class="info-item">
-              <span class="info-label"><i class="el-icon-office-building" /> 所属学院</span>
-              <span class="info-value">{{ viewForm.schoolDesc || '-' }}</span>
-            </div>
+          <div class="section-title">
+            <i class="el-icon-info" /> 基本信息
           </div>
-          <div class="info-row">
-            <div class="info-item">
-              <span class="info-label"><i class="el-icon-reading" /> 学科</span>
-              <span class="info-value">{{ viewForm.resultsSubject || '-' }}</span>
-            </div>
-            <div class="info-item">
-              <span class="info-label"><i class="el-icon-collection-tag" /> 类别</span>
-              <span class="info-value">{{ viewForm.typeDesc || '-' }}</span>
-            </div>
+          <el-row :gutter="20" class="info-grid">
+            <el-col :span="8">
+              <div class="info-card">
+                <div class="info-icon-wrap primary">
+                  <i class="el-icon-user" />
+                </div>
+                <div class="info-content">
+                  <label>负责人</label>
+                  <span>{{ viewForm.resultsChargeName || '-' }}</span>
+                </div>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="info-card">
+                <div class="info-icon-wrap success">
+                  <i class="el-icon-office-building" />
+                </div>
+                <div class="info-content">
+                  <label>所属学院</label>
+                  <span>{{ viewForm.schoolDesc || '-' }}</span>
+                </div>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="info-card">
+                <div class="info-icon-wrap warning">
+                  <i class="el-icon-reading" />
+                </div>
+                <div class="info-content">
+                  <label>学科</label>
+                  <span>{{ viewForm.resultsSubject || '-' }}</span>
+                </div>
+              </div>
+            </el-col>
+          </el-row>
+        </div>
+
+        <div class="view-section">
+          <div class="section-title">
+            <i class="el-icon-time" /> 时间信息
           </div>
-          <div class="info-row single">
-            <div class="info-item">
-              <span class="info-label"><i class="el-icon-time" /> 提交时间</span>
-              <span class="info-value">{{ viewForm.submitTime || '-' }}</span>
-            </div>
-          </div>
+          <el-row :gutter="20" class="info-grid">
+            <el-col :span="12">
+              <div class="info-card">
+                <div class="info-icon-wrap info">
+                  <i class="el-icon-time" />
+                </div>
+                <div class="info-content">
+                  <label>提交时间</label>
+                  <span>{{ viewForm.submitTime || '-' }}</span>
+                </div>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="info-card">
+                <div class="info-icon-wrap">
+                  <i class="el-icon-clock" />
+                </div>
+                <div class="info-content">
+                  <label>更新时间</label>
+                  <span>{{ viewForm.updateTime || '-' }}</span>
+                </div>
+              </div>
+            </el-col>
+          </el-row>
         </div>
 
         <div class="view-section">
           <div class="section-title">
             <i class="el-icon-document" /> 成果描述
           </div>
-          <div class="view-desc">{{ viewForm.resultsDesc || '暂无描述' }}</div>
+          <div class="desc-box">{{ viewForm.resultsDesc || '暂无描述' }}</div>
         </div>
 
         <div class="view-section" v-if="viewForm.resultsUrl">
           <div class="section-title">
             <i class="el-icon-paperclip" /> 证明文件
           </div>
-          <div class="file-item">
-            <i class="el-icon-files" />
-            <span class="file-name">{{ getFileName(viewForm.resultsUrl) }}</span>
-            <el-button type="primary" size="small" icon="el-icon-download" @click="downloadFile(viewForm.resultsUrl)">下载</el-button>
+          <div class="file-box">
+            <div class="file-info">
+              <div class="file-icon">
+                <i class="el-icon-document" />
+              </div>
+              <div class="file-detail">
+                <span class="file-name">{{ getFileName(viewForm.resultsUrl) }}</span>
+                <span class="file-tip">点击下载查看</span>
+              </div>
+            </div>
+            <el-button type="success" icon="el-icon-download" size="small" @click="downloadFile(viewForm.resultsUrl)" class="download-btn">
+              下载
+            </el-button>
           </div>
         </div>
 
@@ -242,7 +298,10 @@
           <div class="section-title">
             <i class="el-icon-edit-outline" /> 审核意见
           </div>
-          <div class="view-desc audit-opinion">{{ viewForm.auditOpinion }}</div>
+          <div class="audit-box">
+            <i class="el-icon-chat-dot-square" />
+            <span>{{ viewForm.auditOpinion }}</span>
+          </div>
         </div>
       </div>
       <div slot="footer" class="dialog-footer">
@@ -250,21 +309,39 @@
       </div>
     </el-dialog>
 
-    <el-dialog :visible.sync="auditDialogVisible" :title="auditType === 'approve' ? '审核通过' : '审核驳回'" width="600px" class="audit-dialog" :close-on-click-modal="false">
+    <el-dialog :visible.sync="auditDialogVisible" :title="auditType === 'approve' ? '审核通过' : '审核驳回'" width="800px" class="audit-dialog" :close-on-click-modal="false">
       <div class="audit-content">
+        <div class="audit-header" :class="auditType">
+          <div class="audit-header-icon">
+            <i :class="auditType === 'approve' ? 'el-icon-circle-check' : 'el-icon-circle-close'" />
+          </div>
+          <div class="audit-header-info">
+            <span class="audit-header-title">{{ auditType === 'approve' ? '确认审核通过' : '确认驳回申请' }}</span>
+            <span class="audit-header-tip">{{ auditType === 'approve' ? '成果将上报至上级科研管理部门' : '申请人可修改后重新提交' }}</span>
+          </div>
+        </div>
+
         <div class="audit-info">
-          <div class="audit-item">
-            <span class="audit-label">成果名称：</span>
-            <span class="audit-value">{{ auditForm.resultsName }}</span>
+          <div class="info-row">
+            <div class="info-item">
+              <label><i class="el-icon-trophy" /> 成果名称</label>
+              <span>{{ auditForm.resultsName }}</span>
+            </div>
           </div>
-          <div class="audit-item">
-            <span class="audit-label">负责人：</span>
-            <span class="audit-value">{{ auditForm.resultsChargeName }}</span>
-          </div>
-          <div class="audit-item">
-            <span class="audit-label">所属学院：</span>
-            <span class="audit-value">{{ auditForm.schoolDesc }}</span>
-          </div>
+          <el-row :gutter="16">
+            <el-col :span="12">
+              <div class="info-item">
+                <label><i class="el-icon-user" /> 负责人</label>
+                <span>{{ auditForm.resultsChargeName }}</span>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <div class="info-item">
+                <label><i class="el-icon-office-building" /> 所属学院</label>
+                <span>{{ auditForm.schoolDesc }}</span>
+              </div>
+            </el-col>
+          </el-row>
         </div>
 
         <el-form :model="auditForm" :rules="auditRules" ref="auditFormRef" label-width="100px" class="audit-form">
@@ -280,15 +357,17 @@
           </el-form-item>
         </el-form>
 
-        <div class="audit-tip" :type="auditType === 'approve' ? 'success' : 'warning'">
+        <div class="audit-tip" :class="auditType">
           <i :class="auditType === 'approve' ? 'el-icon-info' : 'el-icon-warning'" />
           <span v-if="auditType === 'approve'">确认后该成果将上报至上级科研管理部门进行最终审核</span>
           <span v-else>确认后该成果将被驳回，申请人可修改后重新提交</span>
         </div>
       </div>
       <div slot="footer" class="dialog-footer">
-        <el-button @click="auditDialogVisible = false">取消</el-button>
-        <el-button :type="auditType === 'approve' ? 'success' : 'danger'" icon="el-icon-check" @click="submitAudit">确认{{ auditType === 'approve' ? '通过' : '驳回' }}</el-button>
+        <el-button @click="auditDialogVisible = false" size="small">取消</el-button>
+        <el-button :type="auditType === 'approve' ? 'success' : 'danger'" icon="el-icon-check" @click="submitAudit" size="small">
+          确认{{ auditType === 'approve' ? '通过' : '驳回' }}
+        </el-button>
       </div>
     </el-dialog>
   </div>
@@ -365,8 +444,8 @@ export default {
     },
     updateCounts() {
       this.pendingCount = this.resultsList.filter(item => item.resultsStatusId === 23).length
-      this.approvedCount = this.resultsList.filter(item => item.resultsStatusId === 24).length
-      this.rejectedCount = this.resultsList.filter(item => item.resultsStatusId === 27).length
+      this.approvedCount = this.resultsList.filter(item => item.resultsStatusId === 24 || item.resultsStatusId === 26).length
+      this.rejectedCount = this.resultsList.filter(item => item.resultsStatusId === 25 || item.resultsStatusId === 27).length
     },
     async getResultsTypeList() {
       try {
@@ -414,36 +493,57 @@ export default {
       this.$refs.auditFormRef.validate(async (valid) => {
         if (!valid) return
         try {
-          const statusId = this.auditType === 'approve' ? 24 : 27
-          const response = await resultsApi.auditResults({
+          const statusId = this.auditType === 'approve' ? 24 : 25
+          const auditData = {
             resultsId: this.auditForm.resultsId,
             resultsStatusId: statusId,
             auditOpinion: this.auditForm.auditOpinion || (this.auditType === 'approve' ? '审核通过' : '驳回申请')
-          })
-          if (response.data.code === 200) {
+          }
+          const response = await resultsApi.auditResults(auditData)
+          console.log('审核响应:', response)
+          const code = response?.data?.code || response?.code
+          const message = response?.data?.msg || response?.data?.message || response?.msg || response?.message || '操作完成'
+          if (code === 200 || code === 20000) {
             this.$message.success(this.auditType === 'approve' ? '审核通过成功' : '驳回成功')
             this.auditDialogVisible = false
             this.getAuditList()
           } else {
-            this.$message.error(response.data.msg || '操作失败')
+            this.$message.error(message || '操作失败')
           }
         } catch (error) {
-          this.$message.error('操作失败: ' + error.message)
+          console.error('审核错误:', error)
+          this.$message.error('操作失败: ' + (error.message || error || '未知错误'))
         }
       })
     },
+    getCurrentDateTime() {
+      const now = new Date()
+      const year = now.getFullYear()
+      const month = String(now.getMonth() + 1).padStart(2, '0')
+      const day = String(now.getDate()).padStart(2, '0')
+      const hours = String(now.getHours()).padStart(2, '0')
+      const minutes = String(now.getMinutes()).padStart(2, '0')
+      const seconds = String(now.getSeconds()).padStart(2, '0')
+      return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
+    },
     getStatusType(statusId) {
       const typeMap = {
+        22: 'info',
         23: 'warning',
-        24: 'success',
+        24: 'primary',
+        25: 'danger',
+        26: 'success',
         27: 'danger'
       }
       return typeMap[statusId] || 'info'
     },
     getStatusIcon(statusId) {
       const iconMap = {
+        22: 'el-icon-edit-outline',
         23: 'el-icon-time',
-        24: 'el-icon-circle-check',
+        24: 'el-icon-s-promotion',
+        25: 'el-icon-circle-close',
+        26: 'el-icon-circle-check',
         27: 'el-icon-circle-close'
       }
       return iconMap[statusId] || 'el-icon-info'
@@ -630,165 +730,483 @@ export default {
   text-align: right;
 }
 
-.view-dialog .view-content {
-  padding: 10px 0;
+.view-dialog /deep/ .el-dialog__header {
+  background: linear-gradient(135deg, #409eff 0%, #0079fe 100%);
+  padding: 18px 20px;
+  border-radius: 8px 8px 0 0;
+}
+
+.view-dialog /deep/ .el-dialog__title {
+  color: #fff !important;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.view-dialog /deep/ .el-dialog__headerbtn .el-dialog__close {
+  color: #fff !important;
+  font-size: 20px;
+}
+
+.view-dialog /deep/ .el-dialog__headerbtn:hover .el-dialog__close {
+  color: #f56c6c !important;
+}
+
+.view-dialog /deep/ .el-dialog__body {
+  padding: 0;
+  background: linear-gradient(180deg, #f8fbff 0%, #eef4ff 100%);
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.view-dialog /deep/ .el-dialog {
+  max-height: 70vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.view-dialog /deep/ .el-dialog__footer {
+  padding: 16px 20px;
+  background: white;
+  border-top: 1px solid #ebeef5;
+}
+
+.view-content {
+  padding: 0;
 }
 
 .view-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #ebeef5;
-  margin-bottom: 20px;
+  padding: 24px 28px;
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 50%, #79bbff 100%);
+  color: white;
 }
 
-.view-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
+.view-header .header-icon {
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
   display: flex;
   align-items: center;
+  justify-content: center;
+  margin-right: 20px;
+  font-size: 28px;
+}
+
+.view-header .header-info {
+  flex: 1;
+}
+
+.view-header .view-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: white;
+  margin: 0 0 10px 0;
+  line-height: 1.4;
+}
+
+.view-header .header-tags {
+  display: flex;
   gap: 10px;
 }
 
-.view-title i {
-  color: #409eff;
+.view-header .header-tags .el-tag {
+  border: none;
 }
 
 .view-section {
-  margin-bottom: 20px;
+  padding: 20px 28px;
+  border-bottom: 1px solid #ebeef5;
 }
 
-.section-title {
+.view-section:last-child {
+  border-bottom: none;
+}
+
+.view-section .section-title {
+  display: flex;
+  align-items: center;
   font-size: 15px;
   font-weight: 600;
   color: #303133;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #409EFF;
+}
+
+.view-section .section-title i {
+  margin-right: 8px;
+  color: #409EFF;
+  font-size: 18px;
+}
+
+.info-grid {
+  margin: 0 !important;
+}
+
+.info-grid .el-col {
   margin-bottom: 12px;
+}
+
+.info-card {
   display: flex;
   align-items: center;
-  gap: 8px;
+  padding: 14px 16px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.08);
+  transition: all 0.3s ease;
+  border: 1px solid #ebeef5;
 }
 
-.section-title i {
-  color: #409eff;
+.info-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(64, 158, 255, 0.15);
 }
 
-.view-section .info-row {
+.info-icon-wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
   display: flex;
-  margin-bottom: 15px;
+  align-items: center;
+  justify-content: center;
+  margin-right: 14px;
+  font-size: 20px;
+  background: #f0f9ff;
+  color: #409EFF;
 }
 
-.view-section .info-row.single {
-  justify-content: flex-start;
+.info-icon-wrap.primary {
+  background: linear-gradient(135deg, #ecf5ff 0%, #d0e8ff 100%);
+  color: #409EFF;
 }
 
-.info-item {
+.info-icon-wrap.success {
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  color: #67c23a;
+}
+
+.info-icon-wrap.warning {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  color: #e6a23c;
+}
+
+.info-icon-wrap.info {
+  background: linear-gradient(135deg, #ecf5ff 0%, #dbeafe 100%);
+  color: #3b82f6;
+}
+
+.info-content {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  min-width: 0;
 }
 
-.info-label {
-  font-size: 13px;
+.info-content label {
+  display: block;
+  font-size: 12px;
   color: #909399;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.info-value {
-  font-size: 14px;
-  color: #303133;
+  margin-bottom: 4px;
   font-weight: 500;
 }
 
-.view-desc {
-  padding: 12px 15px;
-  background-color: #f5f7fa;
-  border-radius: 6px;
+.info-content span {
+  display: block;
+  font-size: 14px;
+  color: #303133;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.desc-box {
+  padding: 18px 20px;
+  background: white;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.8;
+  max-height: 150px;
+  overflow-y: auto;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.08);
+  border: 1px solid #ebeef5;
+}
+
+.desc-box::-webkit-scrollbar {
+  width: 6px;
+}
+
+.desc-box::-webkit-scrollbar-thumb {
+  background: #c0c4cc;
+  border-radius: 3px;
+}
+
+.file-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.08);
+  border: 1px solid #ebeef5;
+}
+
+.file-info {
+  display: flex;
+  align-items: center;
+}
+
+.file-icon {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #f0f9ff 0%, #d0e8ff 100%);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #409EFF;
+  font-size: 24px;
+  margin-right: 16px;
+}
+
+.file-detail {
+  display: flex;
+  flex-direction: column;
+}
+
+.file-detail .file-name {
+  font-size: 14px;
+  color: #303133;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.file-detail .file-tip {
+  font-size: 12px;
+  color: #909399;
+}
+
+.download-btn {
+  transition: all 0.3s ease;
+}
+
+.download-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(67, 196, 58, 0.3);
+}
+
+.audit-box {
+  display: flex;
+  align-items: flex-start;
+  padding: 16px 20px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.08);
+  border: 1px solid #ebeef5;
+  border-left: 4px solid #409EFF;
+}
+
+.audit-box i {
+  margin-right: 12px;
+  font-size: 20px;
+  color: #409EFF;
+  margin-top: 2px;
+}
+
+.audit-box span {
   font-size: 14px;
   color: #606266;
   line-height: 1.6;
 }
 
-.view-desc.audit-opinion {
-  border-left: 3px solid #409eff;
+.audit-dialog /deep/ .el-dialog__header {
+  padding: 18px 20px;
+  border-radius: 8px 8px 0 0;
 }
 
-.file-item {
+.audit-dialog /deep/ .el-dialog__title {
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.audit-dialog.approve /deep/ .el-dialog__header {
+  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
+}
+
+.audit-dialog.approve /deep/ .el-dialog__title,
+.audit-dialog.approve /deep/ .el-dialog__headerbtn .el-dialog__close {
+  color: #fff !important;
+}
+
+.audit-dialog.reject /deep/ .el-dialog__header {
+  background: linear-gradient(135deg, #f56c6c 0%, #f78989 100%);
+}
+
+.audit-dialog.reject /deep/ .el-dialog__title,
+.audit-dialog.reject /deep/ .el-dialog__headerbtn .el-dialog__close {
+  color: #fff !important;
+}
+
+.audit-dialog /deep/ .el-dialog__headerbtn:hover .el-dialog__close {
+  color: #fff !important;
+  opacity: 0.8;
+}
+
+.audit-dialog /deep/ .el-dialog__body {
+  padding: 20px;
+  background: linear-gradient(180deg, #f8fbff 0%, #eef4ff 100%);
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.audit-dialog /deep/ .el-dialog {
+  max-height: 65vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.audit-dialog /deep/ .el-dialog__footer {
+  padding: 16px 20px;
+  background: white;
+  border-top: 1px solid #ebeef5;
+}
+
+.audit-content {
+  padding: 0;
+}
+
+.audit-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 15px;
-  background-color: #f5f7fa;
-  border-radius: 6px;
-}
-
-.file-name {
-  flex: 1;
-  font-size: 14px;
-  color: #606266;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.audit-dialog .audit-content {
-  padding: 10px 0;
-}
-
-.audit-info {
-  background-color: #f5f7fa;
-  border-radius: 8px;
-  padding: 15px 20px;
+  padding: 20px;
+  border-radius: 10px;
   margin-bottom: 20px;
 }
 
-.audit-item {
-  display: flex;
-  margin-bottom: 8px;
+.audit-header.approve {
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  border: 1px solid #bbf7d0;
 }
 
-.audit-item:last-child {
+.audit-header.reject {
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  border: 1px solid #fecaca;
+}
+
+.audit-header-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16px;
+  font-size: 26px;
+}
+
+.audit-header.approve .audit-header-icon {
+  background: #67c23a;
+  color: white;
+}
+
+.audit-header.reject .audit-header-icon {
+  background: #f56c6c;
+  color: white;
+}
+
+.audit-header-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.audit-header-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 4px;
+}
+
+.audit-header-tip {
+  font-size: 13px;
+  color: #909399;
+}
+
+.audit-info {
+  background: white;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.08);
+  border: 1px solid #ebeef5;
+}
+
+.audit-info .info-row {
+  margin-bottom: 12px;
+}
+
+.audit-info .info-row:last-child {
   margin-bottom: 0;
 }
 
-.audit-label {
-  font-size: 14px;
-  color: #909399;
-  width: 90px;
+.audit-info .info-item {
+  padding: 12px 14px;
+  background: #f5f7fa;
+  border-radius: 8px;
 }
 
-.audit-value {
+.audit-info .info-item label {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: #909399;
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.audit-info .info-item label i {
+  margin-right: 6px;
+  color: #409EFF;
+}
+
+.audit-info .info-item span {
+  display: block;
   font-size: 14px;
   color: #303133;
   font-weight: 500;
 }
 
 .audit-form {
-  margin-bottom: 15px;
+  margin-bottom: 16px;
 }
 
 .audit-tip {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 15px;
-  border-radius: 6px;
+  padding: 14px 16px;
+  border-radius: 8px;
   font-size: 13px;
+  margin-top: 16px;
 }
 
-.audit-tip.success {
-  background-color: #f0f9eb;
+.audit-tip.approve {
+  background: #f0fdf4;
   color: #67c23a;
-  border: 1px solid #c2e7b0;
+  border: 1px solid #bbf7d0;
 }
 
-.audit-tip.warning {
-  background-color: #fdf6ec;
-  color: #e6a23c;
-  border: 1px solid #f5dab1;
+.audit-tip.reject {
+  background: #fef2f2;
+  color: #f56c6c;
+  border: 1px solid #fecaca;
+}
+
+.audit-tip i {
+  font-size: 18px;
 }
 </style>
