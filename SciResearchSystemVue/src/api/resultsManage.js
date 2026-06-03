@@ -44,6 +44,19 @@ export default {
       }
     })
   },
+  auditResults(auditData) {
+    return request({
+      url: '/res/audit',
+      method: 'put',
+      data: auditData
+    })
+  },
+  getResultsTypeList() {
+    return request({
+      url: '/resType/list',
+      method: 'get'
+    })
+  },
   getSciResultsList(searchModel) {
     return request({
       url: '/res/sciList',

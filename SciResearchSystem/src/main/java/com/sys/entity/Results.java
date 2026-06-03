@@ -71,6 +71,12 @@ public class Results implements Serializable {
     private Integer resultsStatusId;
 
     /**
+     * 学校审核意见
+     */
+    @ExcelIgnore
+    private String auditOpinion;
+
+    /**
      * 成果描述
      */
     @ExcelIgnore

@@ -100,14 +100,13 @@ public class ResultsController {
                                                             @RequestParam(value = "pageNo") Long pageNo,
                                                             @RequestParam(value = "pageSize") Long pageSize){
         LambdaQueryWrapper<Results> wrapper = new LambdaQueryWrapper<>();
-        wrapper.like(StringUtils.hasLength(resultsName), Results::getResultsName, resultsName); //传入的字符串长度大于0再做拼接
+        wrapper.like(StringUtils.hasLength(resultsName), Results::getResultsName, resultsName);
         wrapper.eq(StringUtils.hasLength(resultsChargeId), Results::getResultsChargeId, resultsChargeId);
-        // 删除 resultsSchoolId 过滤条件
         wrapper.like(StringUtils.hasLength(resultsSubject),Results::getResultsSubject, resultsSubject);
         wrapper.eq(StringUtils.hasLength(typeId),Results::getTypeId, typeId);
         wrapper.eq(StringUtils.hasLength(resultsStatusId),Results::getResultsStatusId, resultsStatusId);
-        wrapper.ne(Results::getResultsStatusId, 10); //不带草稿
-        wrapper.orderByAsc(Results::getSubmitTime); // 根据提交时间正序排序
+        wrapper.ne(Results::getResultsStatusId, 22);
+        wrapper.orderByAsc(Results::getSubmitTime);
         Page<Results> page = new Page<>(pageNo,pageSize);
         resultsService.page(page,wrapper);
         page.getRecords().forEach(index->{
@@ -120,6 +119,19 @@ public class ResultsController {
         data.put("total",page.getTotal());
         data.put("rows",page.getRecords());
         return Result.success(data);
+    }
+
+    @ApiOperation("审核成果")
+    @PutMapping("/audit")
+    public Result<?> auditResults(@RequestBody Results results) {
+        if (results.getResultsId() == null) {
+            return Result.fail("成果ID不能为空");
+        }
+        if (results.getResultsStatusId() == null) {
+            return Result.fail("审核状态不能为空");
+        }
+        resultsMapper.updateById(results);
+        return Result.success("审核操作成功");
     }
 
     @ApiOperation("管理员成果信息列表显示")  //Swagger文档注解
@@ -161,6 +173,7 @@ public class ResultsController {
             @RequestParam(value = "pageNo") Long pageNo,
             @RequestParam(value = "pageSize") Long pageSize) {
         LambdaQueryWrapper<Results> wrapper = new LambdaQueryWrapper<>();
+        wrapper.ne(Results::getResultsStatusId, 22); // 排除成果草稿
         wrapper.orderByDesc(Results::getUpdateTime);
         Page<Results> page = new Page<>(pageNo, pageSize);
         resultsService.page(page, wrapper);
