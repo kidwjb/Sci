@@ -360,6 +360,32 @@ import store from '@/store'
 
 export default {
   data() {
+    const validateStartDate = (rule, value, callback) => {
+      if (value && this.editForm.endDate) {
+        const start = new Date(value)
+        const end = new Date(this.editForm.endDate)
+        if (start > end) {
+          callback(new Error('开始日期不能晚于结束日期'))
+        } else {
+          callback()
+        }
+      } else {
+        callback()
+      }
+    }
+    const validateEndDate = (rule, value, callback) => {
+      if (value && this.editForm.startDate) {
+        const start = new Date(this.editForm.startDate)
+        const end = new Date(value)
+        if (end < start) {
+          callback(new Error('结束日期不能早于开始日期'))
+        } else {
+          callback()
+        }
+      } else {
+        callback()
+      }
+    }
     return {
       proForm: {},
       dialogDetailVisible: false,
@@ -397,10 +423,12 @@ export default {
           {required: true, message: '请输入项目预算', trigger: 'blur'}
         ],
         startDate: [
-          {required: true, message: '请选择开始时间', trigger: 'change'}
+          {required: true, message: '请选择开始时间', trigger: 'change'},
+          {validator: validateStartDate, trigger: 'change'}
         ],
         endDate: [
-          {required: true, message: '请选择结束时间', trigger: 'change'}
+          {required: true, message: '请选择结束时间', trigger: 'change'},
+          {validator: validateEndDate, trigger: 'change'}
         ],
         purpose: [
           {required: true, message: '请输入立项目的与意义', trigger: 'blur'}
@@ -464,6 +492,10 @@ export default {
     continueEdit(id) {
       proApi.getProById(id).then(response => {
         this.editForm = {...response.data}
+        if (this.editForm.proProposalUrl && !this.editForm.proProposalFileName) {
+          const fileName = this.editForm.proProposalUrl.substring(this.editForm.proProposalUrl.lastIndexOf('/') + 1)
+          this.editForm.proProposalFileName = fileName
+        }
         this.dialogEditVisible = true
       })
     },
@@ -490,13 +522,47 @@ export default {
     saveEdit() {
       this.$refs.editFormRef.validate(valid => {
         if (valid) {
-          proApi.savePro(this.editForm).then(response => {
+          if (!this.editForm.proProposalUrl) {
             this.$message({
-              message: '保存成功',
-              type: 'success'
+              message: '请上传项目申报书',
+              type: 'warning'
             })
-            this.dialogEditVisible = false
-            this.getSciProList()
+            return
+          }
+          this.$confirm('<span style="color: red; font-size: 16px;">请确认信息是否填写正确且完整！</span>', '提示', {
+            confirmButtonText: '确定提交',
+            cancelButtonText: '信息有误',
+            type: 'warning',
+            dangerouslyUseHTMLString: true
+          }).then(() => {
+            const token = store.getters.token
+            getPersonInfo(token).then(response => {
+              this.editForm.proChargeId = response.data.userId
+              this.editForm.proSchoolId = response.data.userSchoolId
+              this.editForm.proStatusId = 2
+              this.editForm.updateTimeString = this.getCurrentDateTime()
+              this.editForm.submitTimeString = this.getCurrentDateTime()
+              this.editForm.startDate = this.editForm.startDate || null
+              this.editForm.endDate = this.editForm.endDate || null
+              proApi.savePro(this.editForm).then(response => {
+                this.$message({
+                  message: response.message,
+                  type: 'success'
+                })
+                this.dialogEditVisible = false
+                this.getSciProList()
+              })
+            })
+          }).catch(() => {
+            this.$message({
+              type: 'info',
+              message: '已取消提交'
+            })
+          })
+        } else {
+          this.$message({
+            message: '请检查并填写所有必填项',
+            type: 'warning'
           })
         }
       })

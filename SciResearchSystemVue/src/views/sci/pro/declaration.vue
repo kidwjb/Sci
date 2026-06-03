@@ -172,6 +172,32 @@ import store from '@/store'
 import { serverIp } from '@/serverConfig'
 export default {
   data() {
+    const validateStartDate = (rule, value, callback) => {
+      if (value && this.proForm.endDate) {
+        const start = new Date(value)
+        const end = new Date(this.proForm.endDate)
+        if (start > end) {
+          callback(new Error('开始日期不能晚于结束日期'))
+        } else {
+          callback()
+        }
+      } else {
+        callback()
+      }
+    }
+    const validateEndDate = (rule, value, callback) => {
+      if (value && this.proForm.startDate) {
+        const start = new Date(this.proForm.startDate)
+        const end = new Date(value)
+        if (end < start) {
+          callback(new Error('结束日期不能早于开始日期'))
+        } else {
+          callback()
+        }
+      } else {
+        callback()
+      }
+    }
     return {
       activeTab: 'basic',
       serverIp: serverIp,
@@ -205,10 +231,12 @@ export default {
           {required: true, message: '请输入项目预算', trigger: 'blur'}
         ],
         startDate: [
-          {required: true, message: '请选择开始时间', trigger: 'change'}
+          {required: true, message: '请选择开始时间', trigger: 'change'},
+          {validator: validateStartDate, trigger: 'change'}
         ],
         endDate: [
-          {required: true, message: '请选择结束时间', trigger: 'change'}
+          {required: true, message: '请选择结束时间', trigger: 'change'},
+          {validator: validateEndDate, trigger: 'change'}
         ]
       },
       detailRules: {
