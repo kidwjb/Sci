@@ -1,95 +1,85 @@
 <template>
   <div class="results-list-container">
     <div class="page-header">
-      <h2><i class="el-icon-collection" /> 成果数据查询</h2>
+      <div class="header-left">
+        <i class="el-icon-collection"></i>
+        <h2>成果统计</h2>
+      </div>
+      <div class="header-stats">
+        <div class="stat-item stat-total">
+          <span class="stat-value">{{ statistics.total }}</span>
+          <span class="stat-label">成果总数</span>
+        </div>
+        <div class="stat-item stat-pending">
+          <span class="stat-value">{{ statistics.pending }}</span>
+          <span class="stat-label">待审核</span>
+        </div>
+        <div class="stat-item stat-progress">
+          <span class="stat-value">{{ statistics.inProgress }}</span>
+          <span class="stat-label">进行中</span>
+        </div>
+        <div class="stat-item stat-completed">
+          <span class="stat-value">{{ statistics.completed }}</span>
+          <span class="stat-label">已完成</span>
+        </div>
+      </div>
     </div>
-
-    <el-row :gutter="20" class="statistics-cards">
-      <el-col :span="6">
-        <el-card class="stat-card stat-total">
-          <div class="stat-icon"><i class="el-icon-document" /></div>
-          <div class="stat-info">
-            <div class="stat-value">{{ statistics.total }}</div>
-            <div class="stat-label">成果总数</div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card class="stat-card stat-pending">
-          <div class="stat-icon"><i class="el-icon-time" /></div>
-          <div class="stat-info">
-            <div class="stat-value">{{ statistics.pending }}</div>
-            <div class="stat-label">待审核</div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card class="stat-card stat-progress">
-          <div class="stat-icon"><i class="el-icon-loading" /></div>
-          <div class="stat-info">
-            <div class="stat-value">{{ statistics.inProgress }}</div>
-            <div class="stat-label">进行中</div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card class="stat-card stat-completed">
-          <div class="stat-icon"><i class="el-icon-circle-check" /></div>
-          <div class="stat-info">
-            <div class="stat-value">{{ statistics.completed }}</div>
-            <div class="stat-label">已完成</div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
 
     <el-card class="table-card">
       <div slot="header" class="table-header">
-        <span><i class="el-icon-tickets" /> 成果列表</span>
-        <el-button type="success" icon="el-icon-download" size="small" @click="getExcel">导出Excel</el-button>
+        <span><i class="el-icon-tickets"></i> 成果列表</span>
+        <el-button type="primary" icon="el-icon-download" size="small" class="export-btn" @click="getExcel">导出Excel</el-button>
       </div>
-      <el-table :data="resultsList" stripe border v-loading="loading">
-        <el-table-column type="index" label="序号" width="70" align="center" />
-        <el-table-column prop="resultsName" label="成果名称" min-width="200" show-overflow-tooltip align="center" />
-        <el-table-column prop="resultsChargeName" label="负责人" width="120" align="center" />
-        <el-table-column prop="schoolDesc" label="所属学院" width="140" align="center" />
-        <el-table-column prop="resultsSubject" label="成果学科" width="140" align="center" show-overflow-tooltip>
-          <template slot-scope="scope">
-            <el-tag type="info" size="small" effect="plain">{{ scope.row.resultsSubject }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="typeDesc" label="成果类别" width="130" align="center">
-          <template slot-scope="scope">
-            <el-tag type="primary" size="small" effect="plain">{{ scope.row.typeDesc }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="statusDesc" label="成果状态" width="200" align="center">
-          <template slot-scope="scope">
-            <el-tag :type="getStatusType(scope.row.resultsStatusId)" size="small" effect="dark">{{ scope.row.statusDesc }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="updateTime" label="更新时间" width="160" align="center">
-          <template slot-scope="scope">
-            <span class="time-text">{{ formatTime(scope.row.updateTime) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="100" align="center" fixed="right">
-          <template slot-scope="scope">
-            <el-button type="text" size="small" icon="el-icon-view" @click="openEditUI(scope.row.resultsId)">查看</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <div class="table-wrapper">
+        <el-table :data="resultsList" stripe border v-loading="loading">
+          <el-table-column type="index" label="序号" width="80" align="center" />
+          <el-table-column prop="resultsName" label="成果名称" min-width="200" show-overflow-tooltip align="center">
+            <template slot-scope="scope">
+              <el-tooltip :content="scope.row.resultsName" placement="top" :open-delay="300">
+                <span class="result-name-cell">{{ scope.row.resultsName }}</span>
+              </el-tooltip>
+            </template>
+          </el-table-column>
+          <el-table-column prop="resultsChargeName" label="负责人" width="120" align="center" />
+          <el-table-column prop="schoolDesc" label="所属学院" width="140" align="center" show-overflow-tooltip />
+          <el-table-column prop="resultsSubject" label="成果学科" width="130" align="center">
+            <template slot-scope="scope">
+              <el-tag type="info" size="small" effect="plain">{{ scope.row.resultsSubject }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="typeDesc" label="成果类别" width="130" align="center">
+            <template slot-scope="scope">
+              <el-tag type="primary" size="small" effect="plain">{{ scope.row.typeDesc }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="statusDesc" label="成果状态" width="200" align="center">
+            <template slot-scope="scope">
+              <el-tag :type="getStatusType(scope.row.resultsStatusId)" size="small" effect="dark">
+                <i :class="getStatusIcon(scope.row.resultsStatusId)" /> {{ scope.row.statusDesc }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="updateTime" label="更新时间" width="160" align="center" />
+          <el-table-column label="操作" width="100" align="center" fixed="right">
+            <template slot-scope="scope">
+              <el-button type="text" size="small" icon="el-icon-view" @click="openEditUI(scope.row.resultsId)">查看</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
 
-      <el-pagination
-        :current-page="searchModel.pageNo"
-        :page-sizes="[10, 20, 50, 100]"
-        :page-size="searchModel.pageSize"
-        layout="total, sizes, prev, pager, next, jumper"
-        :total="total"
-        class="pagination"
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-      />
+      <div class="pagination-wrapper">
+        <el-pagination
+          :current-page="searchModel.pageNo"
+          :page-sizes="[10, 20, 50, 100]"
+          :page-size="searchModel.pageSize"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          class="pagination"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
     </el-card>
 
     <el-dialog :title="title" :visible.sync="dialogFormVisible" width="850px" class="results-detail-dialog" :close-on-click-modal="false" @closed="clearForm">
@@ -98,37 +88,61 @@
           <el-tab-pane label="基本信息">
             <div class="tab-content">
               <el-card class="info-section" shadow="hover">
-                <div slot="header" class="section-header"><i class="el-icon-info" />成果基本信息</div>
+                <div slot="header" class="section-header"><i class="el-icon-info" />基本信息</div>
                 <el-row :gutter="20">
                   <el-col :span="12">
-                    <div class="info-row"><span class="info-label">成果名称</span><span class="info-value highlight">{{ resultsForm.resultsName }}</span></div>
+                    <div class="info-item">
+                      <div class="info-label"><i class="el-icon-user"></i> 成果名称</div>
+                      <div class="info-value highlight">{{ resultsForm.resultsName }}</div>
+                    </div>
                   </el-col>
                   <el-col :span="12">
-                    <div class="info-row"><span class="info-label">负责人</span><span class="info-value">{{ resultsForm.resultsChargeName || '暂无' }}</span></div>
+                    <div class="info-item">
+                      <div class="info-label"><i class="el-icon-user"></i> 负责人</div>
+                      <div class="info-value">{{ resultsForm.resultsChargeName || '暂无' }}</div>
+                    </div>
                   </el-col>
                 </el-row>
                 <el-row :gutter="20">
                   <el-col :span="12">
-                    <div class="info-row"><span class="info-label">所属学院</span><span class="info-value">{{ resultsForm.schoolDesc || '暂无' }}</span></div>
+                    <div class="info-item">
+                      <div class="info-label"><i class="el-icon-office-building"></i> 所属学院</div>
+                      <div class="info-value">{{ resultsForm.schoolDesc || '暂无' }}</div>
+                    </div>
                   </el-col>
                   <el-col :span="12">
-                    <div class="info-row"><span class="info-label">成果状态</span><span class="info-value"><el-tag :type="getStatusType(resultsForm.resultsStatusId)" size="small" effect="dark">{{ resultsForm.statusDesc || '暂无' }}</el-tag></span></div>
-                  </el-col>
-                </el-row>
-                <el-row :gutter="20">
-                  <el-col :span="12">
-                    <div class="info-row"><span class="info-label">学科分类</span><span class="info-value">{{ resultsForm.resultsSubject || '暂无' }}</span></div>
-                  </el-col>
-                  <el-col :span="12">
-                    <div class="info-row"><span class="info-label">成果类别</span><span class="info-value"><el-tag type="primary" size="small" effect="plain">{{ resultsForm.typeDesc || '暂无' }}</el-tag></span></div>
+                    <div class="info-item">
+                      <div class="info-label"><i class="el-icon-s-order"></i> 成果状态</div>
+                      <div class="info-value"><el-tag :type="getStatusType(resultsForm.resultsStatusId)" size="small" effect="dark">{{ resultsForm.statusDesc || '暂无' }}</el-tag></div>
+                    </div>
                   </el-col>
                 </el-row>
                 <el-row :gutter="20">
                   <el-col :span="12">
-                    <div class="info-row"><span class="info-label">成果编号</span><span class="info-value mono">#{{ resultsForm.resultsId }}</span></div>
+                    <div class="info-item">
+                      <div class="info-label"><i class="el-icon-reading"></i> 学科分类</div>
+                      <div class="info-value">{{ resultsForm.resultsSubject || '暂无' }}</div>
+                    </div>
                   </el-col>
                   <el-col :span="12">
-                    <div class="info-row"><span class="info-label">提交时间</span><span class="info-value">{{ formatTime(resultsForm.submitTime) }}</span></div>
+                    <div class="info-item">
+                      <div class="info-label"><i class="el-icon-collection"></i> 成果类别</div>
+                      <div class="info-value"><el-tag type="primary" size="small" effect="plain">{{ resultsForm.typeDesc || '暂无' }}</el-tag></div>
+                    </div>
+                  </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                  <el-col :span="12">
+                    <div class="info-item">
+                      <div class="info-label"><i class="el-icon-document"></i> 成果编号</div>
+                      <div class="info-value mono">#{{ resultsForm.resultsId }}</div>
+                    </div>
+                  </el-col>
+                  <el-col :span="12">
+                    <div class="info-item">
+                      <div class="info-label"><i class="el-icon-time"></i> 提交时间</div>
+                      <div class="info-value">{{ formatTime(resultsForm.submitTime) }}</div>
+                    </div>
                   </el-col>
                 </el-row>
               </el-card>
@@ -149,9 +163,12 @@
               <el-card class="info-section" shadow="hover">
                 <div slot="header" class="section-header"><i class="el-icon-paperclip" />证明文件</div>
                 <div class="file-item" v-if="resultsForm.resultsUrl">
-                  <i class="el-icon-document" />
-                  <span class="file-name">成果证明文件</span>
-                  <el-button type="primary" size="small" icon="el-icon-view" @click="openUrl(resultsForm.resultsUrl)">查看文件</el-button>
+                  <div class="file-icon"><i class="el-icon-document"></i></div>
+                  <div class="file-info">
+                    <span class="file-name">成果证明文件</span>
+                    <span class="file-tip">点击查看证明材料</span>
+                  </div>
+                  <el-button type="primary" size="small" icon="el-icon-view" @click="openUrl(resultsForm.resultsUrl)">查看</el-button>
                 </div>
                 <div v-else class="no-file-tip"><i class="el-icon-warning" />暂无附件</div>
               </el-card>
@@ -160,7 +177,9 @@
         </el-tabs>
       </div>
       <div v-else class="loading-state"><i class="el-icon-loading" />加载中...</div>
-      <div slot="footer" class="dialog-footer"><el-button icon="el-icon-close" @click="dialogFormVisible = false">关 闭</el-button></div>
+      <div slot="footer" class="dialog-footer">
+        <el-button icon="el-icon-close" @click="dialogFormVisible = false">关闭</el-button>
+      </div>
     </el-dialog>
   </div>
 </template>
@@ -220,8 +239,19 @@ export default {
       return time.substring(0, 16)
     },
     getStatusType(statusId) {
-      const map = { 11: 'warning', 12: 'primary', 13: 'success', 14: 'success' }
+      const map = { 22: 'info', 23: 'warning', 24: 'primary', 25: 'danger', 26: 'success', 27: 'danger' }
       return map[statusId] || 'info'
+    },
+    getStatusIcon(statusId) {
+      const iconMap = {
+        22: 'el-icon-edit',
+        23: 'el-icon-time',
+        24: 'el-icon-s-promotion',
+        25: 'el-icon-circle-close',
+        26: 'el-icon-circle-check',
+        27: 'el-icon-circle-close'
+      }
+      return iconMap[statusId] || 'el-icon-info'
     },
     openEditUI(id) {
       this.title = '查看成果详情'
@@ -236,8 +266,23 @@ export default {
     openUrl(url) {
       if (url) window.open(url, '_blank')
     },
-    getExcel() {
-      this.$message.info('数据导出功能开发中')
+    async getExcel() {
+      try {
+        const response = await resultsApi.getExcelFile()
+        const blob = new Blob([response], { type: 'application/vnd.ms-excel' })
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.setAttribute('download', '成果列表.xlsx')
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+        window.URL.revokeObjectURL(url)
+        this.$message.success('导出成功')
+      } catch (error) {
+        console.error('导出失败', error)
+        this.$message.error('导出失败')
+      }
     }
   }
 }
@@ -246,7 +291,7 @@ export default {
 <style scoped>
 .results-list-container {
   padding: 20px;
-  background: #f5f7fa;
+  background-color: #f5f7fa;
   min-height: calc(100vh - 84px);
 }
 
@@ -255,68 +300,82 @@ export default {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #ecf5ff 0%, #d9ecff 100%);
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.1);
 }
 
-.page-header h2 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
+.header-left {
   display: flex;
   align-items: center;
+  gap: 12px;
 }
 
-.page-header h2 i {
-  margin-right: 10px;
-  color: #67c23a;
-}
-
-.statistics-cards {
-  margin-bottom: 20px;
-}
-
-.stat-card {
-  display: flex;
-  align-items: center;
-  padding: 12px 15px;
-  border-radius: 6px;
-  transition: all 0.3s;
-}
-
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-.stat-icon {
+.header-left i {
   font-size: 28px;
-  margin-right: 12px;
-  opacity: 0.7;
+  color: #409eff;
 }
 
-.stat-info {
+.header-left h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: #1a5f7a;
+}
+
+.header-stats {
+  display: flex;
+  gap: 20px;
+}
+
+.stat-item {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  align-items: center;
+  padding: 12px 20px;
+  border-radius: 8px;
+  min-width: 80px;
+  transition: transform 0.3s;
+}
+
+.stat-item:hover {
+  transform: translateY(-2px);
 }
 
 .stat-value {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: 24px;
+  font-weight: 700;
+  color: #409EFF;
 }
 
 .stat-label {
   font-size: 12px;
-  color: #909399;
-  line-height: 1.2;
-  margin-top: 2px;
+  color: #606266;
+  margin-top: 4px;
 }
 
-.stat-total { background: #e8f4f8; color: #5a9aad; }
-.stat-pending { background: #fdf2e9; color: #c4935a; }
-.stat-progress { background: #e8f5e9; color: #5a9a6a; }
-.stat-completed { background: #e3f2fd; color: #5a7a9a; }
+.stat-total { background: #ecf5ff; }
+.stat-pending { background: #fdf6ec; }
+.stat-progress { background: #f0f9eb; }
+.stat-completed { background: #e1f3d8; }
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: #303133;
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #606266;
+  margin-top: 4px;
+}
 
 .table-card {
   border-radius: 10px;
@@ -341,14 +400,45 @@ export default {
   color: #409eff;
 }
 
-.time-text {
-  color: #909399;
-  font-size: 13px;
+.export-btn {
+  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+  color: #606266;
+  border: none;
+  box-shadow: 0 2px 8px rgba(168, 237, 234, 0.4);
+  transition: all 0.3s ease;
+}
+
+.export-btn:hover {
+  background: linear-gradient(135deg, #fed6e3 0%, #a8edea 100%);
+  box-shadow: 0 4px 12px rgba(254, 214, 227, 0.5);
+  transform: translateY(-1px);
+}
+
+.export-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(168, 237, 234, 0.3);
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.result-name-cell {
+  color: #409eff;
+  cursor: pointer;
+}
+
+.result-name-cell:hover {
+  color: #66b1ff;
+}
+
+.pagination-wrapper {
+  margin-top: 16px;
+  text-align: right;
 }
 
 .pagination {
-  margin-top: 20px;
-  text-align: right;
+  margin-top: 0;
 }
 
 .table-card >>> .el-table th {
@@ -365,7 +455,12 @@ export default {
   background-color: #ecf5ff;
 }
 
-/* 详情弹窗 */
+.time-text {
+  color: #909399;
+  font-size: 13px;
+}
+
+/* 详情弹窗样式 */
 .results-detail-dialog >>> .el-dialog__header {
   background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
   padding: 15px 20px;
@@ -453,22 +548,28 @@ export default {
   font-size: 15px;
 }
 
-.info-row {
+.info-item {
   display: flex;
-  align-items: center;
-  padding: 8px 0;
+  flex-direction: column;
+  padding: 10px 0;
   border-bottom: 1px dashed #f0f0f0;
 }
 
-.info-row:last-child {
+.info-item:last-child {
   border-bottom: none;
 }
 
 .info-label {
-  min-width: 80px;
   font-size: 13px;
   color: #909399;
-  flex-shrink: 0;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+}
+
+.info-label i {
+  margin-right: 5px;
+  color: #409eff;
 }
 
 .info-value {
@@ -499,37 +600,59 @@ export default {
 .file-item {
   display: flex;
   align-items: center;
-  padding: 10px 12px;
+  padding: 15px;
   background: #f5f7fa;
-  border-radius: 4px;
-  margin-bottom: 8px;
+  border-radius: 8px;
+  margin-bottom: 10px;
 }
 
 .file-item:last-child {
   margin-bottom: 0;
 }
 
-.file-item i {
-  margin-right: 10px;
-  color: #409eff;
-  font-size: 16px;
+.file-icon {
+  width: 45px;
+  height: 45px;
+  background: linear-gradient(135deg, #409eff, #66b1ff);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 15px;
+  font-size: 20px;
+  color: #fff;
+}
+
+.file-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .file-name {
-  flex: 1;
   font-size: 14px;
-  color: #606266;
+  color: #303133;
+  font-weight: 500;
+}
+
+.file-tip {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 4px;
 }
 
 .no-file-tip {
-  padding: 20px;
+  padding: 30px;
   text-align: center;
   color: #c0c4cc;
   font-size: 14px;
+  background: #f5f7fa;
+  border-radius: 8px;
 }
 
 .no-file-tip i {
   margin-right: 5px;
+  font-size: 16px;
 }
 
 .loading-state {
@@ -543,5 +666,14 @@ export default {
 
 .loading-state i {
   margin-right: 8px;
+}
+
+.dialog-footer {
+  text-align: center;
+  padding: 15px 20px;
+}
+
+.dialog-footer .el-button {
+  padding: 10px 30px;
 }
 </style>
