@@ -709,7 +709,8 @@ export default {
         if (valid) {
           const data = {
             resultsId: this.rejectForm.resultsId,
-            resultsStatusId: 25 // 成果驳回
+            resultsStatusId: 27,
+            auditOpinion: this.rejectForm.rejectReason
           }
           resultsApi.updateResults(data).then(() => {
             this.$message.success('已驳回该成果')

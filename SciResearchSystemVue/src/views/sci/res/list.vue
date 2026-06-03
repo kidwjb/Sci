@@ -244,6 +244,17 @@
               <el-button type="primary" size="small" icon="el-icon-download" @click="downloadFile(viewForm.resultsUrl)">下载</el-button>
             </div>
           </div>
+
+          <div class="view-section" v-if="viewForm.auditOpinion">
+            <div class="section-title">
+              <i class="el-icon-chat-line-round" /> 审核意见
+            </div>
+            <div class="opinion-box">
+              <i class="el-icon-warning" v-if="viewForm.resultsStatusId === 25 || viewForm.resultsStatusId === 27"></i>
+              <i class="el-icon-success" v-else></i>
+              <span>{{ viewForm.auditOpinion }}</span>
+            </div>
+          </div>
         </div>
         <div slot="footer" class="dialog-footer">
           <el-button type="primary" icon="el-icon-check" @click="viewDialogVisible = false">确 定</el-button>
@@ -608,6 +619,7 @@ export default {
         if (valid) {
           this.resubmitForm.resultsStatusId = 23
           this.resubmitForm.updateTimeString = this.getCurrentDateTime()
+          this.resubmitForm.auditOpinion = null
           resultsApi.saveResults(this.resubmitForm).then(response => {
             this.$message({ message: '申请成功', type: 'success' })
             this.resubmitDialogVisible = false
@@ -1021,6 +1033,24 @@ export default {
   color: #606266;
   line-height: 1.8;
   border-left: 4px solid #409EFF;
+}
+
+.opinion-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #fff5f5 0%, #ffeaea 100%);
+  border-radius: 8px;
+  border-left: 4px solid #f56c6c;
+  color: #c45656;
+  line-height: 1.8;
+}
+
+.opinion-box i {
+  font-size: 18px;
+  margin-top: 2px;
+  color: #f56c6c;
 }
 
 .view-dialog {
