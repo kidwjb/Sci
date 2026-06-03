@@ -152,7 +152,7 @@ export default {
     }
   },
   created() { // 构造函数
-    this.searchModel.proStatusId = 8 // 执行中
+    this.searchModel.proStatusId = 9 // 中期检查待审核/通过/结题申报中
     this.getUserInfo()
     this.getAllSchoolList()
     this.getAllResultsTypeList()

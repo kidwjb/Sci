@@ -8,61 +8,65 @@
       </div>
     </div>
 
-    <!--页面标题-->
-    <el-card class="table-card" shadow="hover">
-      <div slot="header" class="card-header">
-        <span><i class="el-icon-mic" /> 我的答辩安排</span>
-        <span class="total-count">共 {{ total }} 条记录</span>
-      </div>
-      <el-table :data="defenseList" stripe border highlight-current-row class="pro-table">
-        <el-table-column label="序号" width="70" align="center">
-          <template slot-scope="scope">{{ (searchModel.pageNo - 1) * searchModel.pageSize + scope.$index + 1 }}</template>
-        </el-table-column>
-        <el-table-column prop="proName" label="项目名称" min-width="180" show-overflow-tooltip align="center" />
-        <el-table-column prop="defenseDate" label="答辩日期" width="120" align="center">
-          <template slot-scope="scope">
-            <i class="el-icon-calendar" /> {{ scope.row.defenseDate }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="defenseTime" label="答辩时间" width="100" align="center">
-          <template slot-scope="scope">
-            <el-tag type="warning" size="small">{{ scope.row.defenseTime }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="defenseLocation" label="答辩地点" width="150" align="center">
-          <template slot-scope="scope">
-            <i class="el-icon-location" /> {{ scope.row.defenseLocation }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="defenseCommittee" label="答辩委员会" min-width="150" show-overflow-tooltip align="center" />
-        <el-table-column prop="defenseResult" label="答辩结果" width="100" align="center">
-          <template slot-scope="scope">
-            <el-tag v-if="scope.row.defenseResult" :type="getResultType(scope.row.defenseResult)">
-              <i :class="getResultIcon(scope.row.defenseResult)" /> {{ scope.row.defenseResult }}
-            </el-tag>
-            <el-tag v-else type="info" size="small">
-              <i class="el-icon-time" /> 待答辩
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="100" align="center" fixed="right">
-          <template slot-scope="scope">
-            <el-button type="primary" icon="el-icon-view" size="mini" @click="viewDetail(scope.row)">详情</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+    <el-card class="main-card" shadow="hover">
+          <div slot="label">
+            <i class="el-icon-calendar"></i> 我的答辩安排
+          </div>
+          <!--答辩安排表格-->
+          <div class="tab-content">
+            <div class="card-header">
+              <span><i class="el-icon-mic" /> 我的答辩安排</span>
+              <span class="total-count">共 {{ total }} 条记录</span>
+            </div>
+            <el-table :data="defenseList" stripe border highlight-current-row class="pro-table">
+              <el-table-column label="序号" width="70" align="center">
+                <template slot-scope="scope">{{ (searchModel.pageNo - 1) * searchModel.pageSize + scope.$index + 1 }}</template>
+              </el-table-column>
+              <el-table-column prop="proName" label="项目名称" min-width="180" show-overflow-tooltip align="center" />
+              <el-table-column prop="defenseDate" label="答辩日期" width="120" align="center">
+                <template slot-scope="scope">
+                  <i class="el-icon-calendar" /> {{ scope.row.defenseDate }}
+                </template>
+              </el-table-column>
+              <el-table-column prop="defenseTime" label="答辩时间" width="100" align="center">
+                <template slot-scope="scope">
+                  <el-tag type="warning" size="small">{{ scope.row.defenseTime }}</el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column prop="defenseLocation" label="答辩地点" width="150" align="center">
+                <template slot-scope="scope">
+                  <i class="el-icon-location" /> {{ scope.row.defenseLocation }}
+                </template>
+              </el-table-column>
+              <el-table-column prop="defenseCommittee" label="答辩委员会" min-width="150" show-overflow-tooltip align="center" />
+              <el-table-column prop="defenseResult" label="答辩结果" width="100" align="center">
+                <template slot-scope="scope">
+                  <el-tag v-if="scope.row.defenseResult" :type="getResultType(scope.row.defenseResult)">
+                    <i :class="getResultIcon(scope.row.defenseResult)" /> {{ scope.row.defenseResult }}
+                  </el-tag>
+                  <el-tag v-else type="info" size="small">
+                    <i class="el-icon-time" /> 待答辩
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" width="100" align="center" fixed="right">
+                <template slot-scope="scope">
+                  <el-button type="primary" icon="el-icon-view" size="mini" @click="viewDetail(scope.row)">详情</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <el-pagination
+              :current-page="searchModel.pageNo"
+              :page-sizes="[5, 10, 20, 50]"
+              :page-size="searchModel.pageSize"
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="total"
+              @size-change="handleSizeChange"
+              @current-change="handleCurrentChange"
+              class="table-pagination"
+            />
+          </div>
     </el-card>
-
-    <!--分页-->
-    <el-pagination
-      :current-page="searchModel.pageNo"
-      :page-sizes="[5, 10, 20, 50]"
-      :page-size="searchModel.pageSize"
-      layout="total, sizes, prev, pager, next, jumper"
-      :total="total"
-      @size-change="handleSizeChange"
-      @current-change="handleCurrentChange"
-    />
 
     <!--答辩详情对话框-->
     <el-dialog
@@ -208,10 +212,12 @@
 
 <script>
 import defenseApi from '@/api/defenseManage'
+import { serverIp } from '@/serverConfig'
 
 export default {
   data() {
     return {
+      activeTab: 'schedule',
       searchModel: {
         userId: this.$store.state.user.userId,
         pageNo: 1,
@@ -305,52 +311,107 @@ export default {
   opacity: 0.9;
 }
 
-.table-card {
-  margin-bottom: 16px;
-  border-radius: 8px;
-}
+.main-card {
+    border-radius: 8px;
+  }
 
-.table-card /deep/ .el-card__header {
-  padding: 12px 20px;
-  background-color: #f5f7fa;
-}
+  .defense-tabs {
+    border-radius: 8px;
+    overflow: hidden;
+  }
 
-.table-card /deep/ .el-card__header {
-  padding: 12px 20px;
-  background-color: #f5f7fa;
-}
+  .defense-tabs /deep/ .el-tabs__header {
+    background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
+    margin: 0;
+  }
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 15px;
-  font-weight: 600;
-  color: #303133;
-}
+  .defense-tabs /deep/ .el-tabs__item {
+    height: 50px;
+    line-height: 50px;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.7);
+    border: none;
+    background: transparent;
+  }
 
-.card-header span:first-child {
-  font-size: 15px;
-  font-weight: 600;
-  color: #303133;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+  .defense-tabs /deep/ .el-tabs__item:hover {
+    color: #fff;
+  }
 
-.card-header i {
-  margin-right: 8px;
-  color: #409EFF;
-}
+  .defense-tabs /deep/ .el-tabs__item.is-active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+  }
 
-.total-count {
-  font-size: 13px;
-  color: #909399;
-}
+  .defense-tabs /deep/ .el-tabs__nav-wrap::after {
+    display: none;
+  }
 
-.pro-table {
-  font-size: 13px;
-}
+  .defense-tabs /deep/ .el-tabs__content {
+    padding: 0;
+  }
+
+  .defense-tabs /deep/ .el-tabs__header .el-tabs__item i {
+    margin-right: 6px;
+  }
+
+  .tab-content {
+    padding: 16px 20px;
+  }
+
+  .table-card {
+    margin-bottom: 16px;
+    border-radius: 8px;
+  }
+
+  .table-card /deep/ .el-card__header {
+    padding: 12px 20px;
+    background-color: #f5f7fa;
+  }
+
+  .table-card /deep/ .el-card__header {
+    padding: 12px 20px;
+    background-color: #f5f7fa;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: #303133;
+    margin-bottom: 16px;
+  }
+
+  .card-header span:first-child {
+    font-size: 15px;
+    font-weight: 600;
+    color: #303133;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-header i {
+    margin-right: 8px;
+    color: #409EFF;
+  }
+
+  .total-count {
+    font-size: 13px;
+    color: #909399;
+  }
+
+  .table-pagination {
+    margin-top: 16px;
+    text-align: right;
+  }
+
+  .pro-table {
+    font-size: 13px;
+  }
 
 .pro-table /deep/ .el-table__header th {
   background-color: #f5f7fa;
@@ -804,8 +865,8 @@ export default {
 }
 
 @media (max-width: 600px) {
-  .info-grid {
-    grid-template-columns: 1fr;
+    .info-grid {
+      grid-template-columns: 1fr;
+    }
   }
-}
 </style>

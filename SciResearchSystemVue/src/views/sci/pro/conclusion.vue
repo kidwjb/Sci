@@ -113,15 +113,22 @@
             <el-form-item label="项目结项书" prop="proEndfileUrl">
               <div class="upload-wrapper">
                 <el-upload
+                  ref="uploadRef"
                   :action="uploadUrl"
                   :headers="{ token: token }"
+                  :auto-upload="false"
+                  :on-change="handleFileChange"
+                  :on-remove="handleFileRemove"
                   :on-success="handleUploadSuccess"
+                  :on-error="handleUploadError"
                   :before-upload="beforeUpload"
-                  :show-file-list="true"
+                  :file-list="fileList"
+                  :limit="1"
+                  accept=".pdf,.doc,.docx,.zip"
                   class="upload-demo"
                 >
                   <el-button size="small" type="primary" icon="el-icon-upload2" class="upload-btn">
-                    上传结项书
+                    选择文件
                   </el-button>
                 </el-upload>
                 <div class="upload-tip">
@@ -129,9 +136,6 @@
                   支持 pdf、word、zip 格式，文件大小不超过 100MB
                 </div>
               </div>
-            </el-form-item>
-            <el-form-item label="结题说明">
-              <el-input v-model="conclusionForm.conclusionContent" type="textarea" :rows="4" placeholder="请输入项目结题说明，包括研究成果、论文发表、专利获取等情况" maxlength="500" show-word-limit class="conclusion-textarea" />
             </el-form-item>
           </el-form>
         </el-card>
@@ -208,10 +212,11 @@ export default {
         proName: '',
         userId: this.$store.state.user.userId,
         userSchoolId: this.$store.state.user.userSchoolId,
-        proEndfileUrl: '',
-        conclusionContent: ''
+        proEndfileUrl: ''
       },
       opinionList: [],
+      fileList: [],
+      uploadLoading: false,
       loading: false,
       rules: {
         proEndfileUrl: [{ required: true, message: '请上传项目结项书', trigger: 'change' }]
@@ -297,15 +302,36 @@ export default {
         proName: '',
         userId: this.$store.state.user.userId,
         userSchoolId: this.$store.state.user.userSchoolId,
-        proEndfileUrl: '',
-        conclusionContent: ''
+        proEndfileUrl: ''
       }
+      this.fileList = []
       this.$refs.conclusionFormRef && this.$refs.conclusionFormRef.resetFields()
     },
     handleUploadSuccess(res) {
       this.conclusionForm.proEndfileUrl = res.data
-      this.$refs.conclusionFormRef && this.$refs.conclusionFormRef.validateField('proEndfileUrl')
-      this.$message.success('上传成功')
+      proApi.updatePro({
+        proId: this.conclusionForm.proId,
+        proEndfileUrl: this.conclusionForm.proEndfileUrl,
+        proStatusId: 16
+      }).then(() => {
+        this.$message.success('结题申请提交成功')
+        this.conclusionDialogVisible = false
+        this.fileList = []
+        this.getProList()
+      }).finally(() => {
+        this.submitLoading = false
+      })
+    },
+    handleUploadError() {
+      this.$message.error('文件上传失败，请重试')
+      this.submitLoading = false
+    },
+    handleFileChange(file, files) {
+      this.fileList = files.slice(-1)
+    },
+    handleFileRemove(file, files) {
+      this.fileList = files
+      this.conclusionForm.proEndfileUrl = ''
     },
     beforeUpload(file) {
       const isLt100M = file.size / 1024 / 1024 < 100
@@ -323,18 +349,12 @@ export default {
     submitConclusion() {
       this.$refs.conclusionFormRef.validate(valid => {
         if (valid) {
+          if (this.fileList.length === 0) {
+            this.$message.error('请上传项目结项书')
+            return
+          }
           this.submitLoading = true
-          proApi.updatePro({
-            proId: this.conclusionForm.proId,
-            proEndfileUrl: this.conclusionForm.proEndfileUrl,
-            proStatusId: 16
-          }).then(() => {
-            this.$message.success('结题申请提交成功')
-            this.conclusionDialogVisible = false
-            this.getProList()
-          }).finally(() => {
-            this.submitLoading = false
-          })
+          this.$refs.uploadRef.submit()
         }
       })
     },
