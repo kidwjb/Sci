@@ -200,6 +200,21 @@ public class ProjectController {
         return Result.success("新增项目成功");
     }
 
+    @ApiOperation("更新项目")  //Swagger文档注解
+    @PostMapping("/update")
+    public Result<?> updatePro(@RequestBody Project pro){
+        if(StringUtils.hasLength(pro.getUpdateTimeString())){
+            pro.setUpdateTimeFormString(pro.getUpdateTimeString());
+        }
+        if(StringUtils.hasLength(pro.getSubmitTimeString())){
+            pro.setSubmitTimeFormString(pro.getSubmitTimeString());
+        }else{
+            pro.setSubmitTime(null);
+        }
+        projectMapper.updateById(pro);
+        return Result.success("更新项目成功");
+    }
+
     @ApiOperation("根据项目id查询")  //Swagger文档注解
     @GetMapping("/{id}")
     public Result<Project> getProById(@PathVariable("id") Integer proId){

@@ -142,7 +142,7 @@
                 <div class="upload-area">
                   <el-input v-model="proForm.proProposalFileName" style="width: 400px" placeholder="请上传项目申报书" readonly />
                   <el-upload :action="'http://' + serverIp + ':9999/files/upload'" :show-file-list="false"
-                    :on-success="handleFileUploadSuccess" style="display: inline">
+                    :on-success="handleFileUploadSuccess" :before-upload="beforeUpload" style="display: inline">
                     <el-button type="primary" style="margin-left: 10px;">上传<i class="el-icon-top" /></el-button>
                   </el-upload>
                   <el-button v-if="proForm.proProposalUrl" type="success" style="margin-left: 10px;"
@@ -397,11 +397,16 @@ export default {
     saveDraft() {
       const token = store.getters.token
       getPersonInfo(token).then(response => {
-        this.proForm.proChargeId = response.data.userId
-        this.proForm.proSchoolId = response.data.userSchoolId
-        this.proForm.proStatusId = 1
-        this.proForm.updateTimeString = this.getCurrentDateTime()
-        proApi.savePro(this.proForm).then(response => {
+        const submitData = {
+          ...this.proForm,
+          proChargeId: response.data.userId,
+          proSchoolId: response.data.userSchoolId,
+          proStatusId: 1,
+          updateTimeString: this.getCurrentDateTime(),
+          startDate: this.proForm.startDate || null,
+          endDate: this.proForm.endDate || null
+        }
+        proApi.savePro(submitData).then(response => {
           this.$message({
             message: '草稿保存成功',
             type: 'success'

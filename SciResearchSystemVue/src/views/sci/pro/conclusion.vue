@@ -4,7 +4,7 @@
     <div class="page-header">
       <div class="header-content">
         <h2><i class="el-icon-document-checked"></i> 结题管理</h2>
-        <p class="subtitle">管理科研项目结题申请与审核</p>
+        <p class="subtitle">管理科研项目结题申请与答辩</p>
       </div>
     </div>
 

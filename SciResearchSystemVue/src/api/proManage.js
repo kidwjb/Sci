@@ -73,11 +73,19 @@ export const updatePro = (pro) => {
   })
 }
 
+export const updateProPost = (pro) => {
+  return request({
+    url: '/pro/update',
+    method: 'post',
+    data: pro
+  })
+}
+
 export const savePro = (pro) => {
   if (pro.proId == null || pro.proId === undefined) {
     return addPro(pro)
   }
-  return updatePro(pro)
+  return updateProPost(pro)
 }
 export const getProById = (id) => {
   return request({
