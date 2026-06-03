@@ -158,6 +158,7 @@
       <!-- 底部操作按钮 -->
       <div class="form-actions">
         <el-button type="warning" icon="el-icon-refresh" size="medium" @click="clearForm">清空</el-button>
+        <el-button type="info" icon="el-icon-document" size="medium" @click="saveDraft">保存草稿</el-button>
         <el-button type="success" icon="el-icon-check" size="medium" @click="submitPro">提交申报</el-button>
       </div>
     </el-card>
@@ -184,50 +185,56 @@ export default {
       },
       rules: {
         proName: [
-          { required: true, message: '请输入项目名称', trigger: 'blur' },
-          { min: 2, max: 50, message: '长度在 2 到 50 个字符', trigger: 'blur' }
+          {required: true, message: '请输入项目名称', trigger: 'blur'},
+          {min: 2, max: 50, message: '长度在 2 到 50 个字符', trigger: 'blur'}
         ],
         proSubject: [
-          { required: true, message: '请输入项目学科', trigger: 'blur' },
-          { min: 2, max: 20, message: '长度在 2 到 20 个字符', trigger: 'blur' }
+          {required: true, message: '请输入项目学科', trigger: 'blur'},
+          {min: 2, max: 20, message: '长度在 2 到 20 个字符', trigger: 'blur'}
         ],
         proLevel: [
-          { required: true, message: '请选择项目层次', trigger: 'change' }
+          {required: true, message: '请选择项目层次', trigger: 'change'}
         ],
         proCategory: [
-          { required: true, message: '请选择项目类别', trigger: 'change' }
+          {required: true, message: '请选择项目类别', trigger: 'change'}
         ],
         members: [
-          { required: true, message: '请输入成员姓名', trigger: 'blur' }
+          {required: true, message: '请输入成员姓名', trigger: 'blur'}
         ],
         budget: [
-          { required: true, message: '请输入项目预算', trigger: 'blur' }
+          {required: true, message: '请输入项目预算', trigger: 'blur'}
         ],
         startDate: [
-          { required: true, message: '请选择开始时间', trigger: 'change' }
+          {required: true, message: '请选择开始时间', trigger: 'change'}
         ],
         endDate: [
-          { required: true, message: '请选择结束时间', trigger: 'change' }
+          {required: true, message: '请选择结束时间', trigger: 'change'}
         ]
       },
       detailRules: {
         purpose: [
-          { required: true, message: '请输入立项目的与意义', trigger: 'blur' }
+          {required: true, message: '请输入立项目的与意义', trigger: 'blur'}
         ],
         expectedResult: [
-          { required: true, message: '请输入预期成果', trigger: 'blur' }
+          {required: true, message: '请输入预期成果', trigger: 'blur'}
         ],
         schemeAnalysis: [
-          { required: true, message: '请输入研究方案分析', trigger: 'blur' }
+          {required: true, message: '请输入研究方案分析', trigger: 'blur'}
         ]
       },
       fileRules: {
         proProposalUrl: [
-          { required: true, message: '请上传项目申报书', trigger: 'change' }
+          {required: true, message: '请上传项目申报书', trigger: 'change'}
         ]
       },
       resultsTypeList: []
     }
+  },
+  created() {
+    this.initUserInfo()
+  },
+  methods: {
+    initUserInfo() {
       const token = store.getters.token
       getPersonInfo(token).then(response => {
         this.proForm.proChargeId = response.data.userId
@@ -235,27 +242,11 @@ export default {
         this.proForm.proChargeName = response.data.userName
       })
     },
-    getUserInfo() {
-      const validateForm = (ref) => {
-        return new Promise((resolve, reject) => {
-          if (this.$refs[ref]) {
-            this.$refs[ref].validate((valid) => {
-              if (valid) {
-                resolve()
-              } else {
-                reject(new Error(ref + ' validation failed'))
-              }
-            })
-          } else {
-            resolve()
-          }
-        })
-      }
-
+    submitPro() {
       Promise.all([
-        validateForm('proFormRef'),
-        validateForm('detailFormRef'),
-        validateForm('fileFormRef')
+        this.$refs.proFormRef.validate().catch(e => { throw { ref: 'proFormRef', error: e } }),
+        this.$refs.detailFormRef.validate().catch(e => { throw { ref: 'detailFormRef', error: e } }),
+        this.$refs.fileFormRef.validate().catch(e => { throw { ref: 'fileFormRef', error: e } })
       ]).then(() => {
         if (!this.proForm.proProposalUrl) {
           this.activeTab = 'files'
@@ -293,10 +284,10 @@ export default {
             message: '已取消提交'
           })
         })
-      }).catch(() => {
-        if (this.$refs.detailFormRef && !this.$refs.detailFormRef.validateState) {
+      }).catch((error) => {
+        if (error.ref === 'detailFormRef') {
           this.activeTab = 'detail'
-        } else if (this.$refs.fileFormRef && !this.$refs.fileFormRef.validateState) {
+        } else if (error.ref === 'fileFormRef') {
           this.activeTab = 'files'
         } else {
           this.activeTab = 'basic'
@@ -330,7 +321,6 @@ export default {
           this.$refs.fileFormRef.clearValidate()
         }
         this.activeTab = 'basic'
-        this.getUserInfo()
         this.$message({
           type: 'success',
           message: '已清空所有内容'
@@ -343,31 +333,33 @@ export default {
       })
     },
     resetForm() {
-      this.proForm = {
-          budget: 0,
-          startDate: '',
-          endDate: '',
-          proProposalUrl: '',
-          proProposalFileName: ''
-        }
-      if (this.$refs.proFormRef) {
-        this.$refs.proFormRef.clearValidate()
-      }
-      if (this.$refs.detailFormRef) {
-        this.$refs.detailFormRef.clearValidate()
-      }
-      if (this.$refs.fileFormRef) {
-        this.$refs.fileFormRef.clearValidate()
-      }
       this.activeTab = 'basic'
+      this.proForm = {
+        budget: 0,
+        startDate: '',
+        endDate: '',
+        proProposalUrl: '',
+        proProposalFileName: ''
+      }
+      this.$nextTick(() => {
+        if (this.$refs.proFormRef) {
+          this.$refs.proFormRef.resetFields()
+        }
+        if (this.$refs.detailFormRef) {
+          this.$refs.detailFormRef.resetFields()
+        }
+        if (this.$refs.fileFormRef) {
+          this.$refs.fileFormRef.resetFields()
+        }
+      })
     },
     handleFileUploadSuccess(res) {
       this.proForm.proProposalUrl = res
       const fileName = res.substring(res.lastIndexOf('/') + 1)
       this.proForm.proProposalFileName = fileName
-      this.$nextTick(() => {
-        this.$refs.fileFormRef.validateField('proProposalUrl')
-      })
+      if (this.$refs.fileFormRef) {
+        this.$refs.fileFormRef.clearValidate()
+      }
       this.$message({
         type: 'success',
         message: '上传成功'
@@ -375,8 +367,8 @@ export default {
     },
     beforeUpload(file) {
       const isValidType = file.type === 'application/pdf' ||
-                          file.type === 'application/msword' ||
-                          file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        file.type === 'application/msword' ||
+        file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
       const isLt100M = file.size / 1024 / 1024 < 100
 
       if (!isValidType) {
@@ -401,7 +393,23 @@ export default {
       const minutes = ('0' + today.getMinutes()).slice(-2)
       const seconds = ('0' + today.getSeconds()).slice(-2)
       return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
+    },
+    saveDraft() {
+      const token = store.getters.token
+      getPersonInfo(token).then(response => {
+        this.proForm.proChargeId = response.data.userId
+        this.proForm.proSchoolId = response.data.userSchoolId
+        this.proForm.proStatusId = 1
+        this.proForm.updateTimeString = this.getCurrentDateTime()
+        proApi.savePro(this.proForm).then(response => {
+          this.$message({
+            message: '草稿保存成功',
+            type: 'success'
+          })
+        })
+      })
     }
+  }
 }
 </script>
 <style scoped>
