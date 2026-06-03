@@ -24,6 +24,114 @@
 
     <el-card class="main-card">
       <el-tabs v-model="activeTab" type="border-card" @tab-click="handleTabClick">
+        <el-tab-pane name="query">
+          <template slot="label">
+            <i class="el-icon-search"></i>
+            <span>成果列表</span>
+          </template>
+          <div class="tab-content">
+            <div class="search-section">
+              <el-collapse>
+                <el-collapse-item title="高级筛选" name="query-search">
+                  <el-form :inline="true" :model="queryModel" label-width="90px" class="search-form">
+                    <el-row :gutter="20">
+                      <el-col :span="8">
+                        <el-form-item label="成果名称" class="form-item">
+                          <el-input v-model="queryModel.resultsName" placeholder="请输入成果名称" clearable size="small" style="width: 100%;" />
+                        </el-form-item>
+                      </el-col>
+                      <el-col :span="8">
+                        <el-form-item label="所属学校" class="form-item">
+                          <el-select v-model="queryModel.resultsSchoolId" placeholder="请选择学校" filterable clearable size="small" style="width: 100%;">
+                            <el-option v-for="item in schoolList" :key="item.schoolId" :label="item.schoolName" :value="item.schoolId" />
+                          </el-select>
+                        </el-form-item>
+                      </el-col>
+                      <el-col :span="8">
+                        <el-form-item label="成果状态" class="form-item">
+                          <el-select v-model="queryModel.resultsStatusId" placeholder="请选择状态" filterable clearable size="small" style="width: 100%;">
+                            <el-option v-for="item in statusList" :key="item.statusId" :label="item.statusDesc" :value="item.statusId" />
+                          </el-select>
+                        </el-form-item>
+                      </el-col>
+                    </el-row>
+                    <el-row :gutter="20">
+                      <el-col :span="8">
+                        <el-form-item label="成果学科" class="form-item">
+                          <el-input v-model="queryModel.resultsSubject" placeholder="请输入学科" clearable size="small" style="width: 100%;" />
+                        </el-form-item>
+                      </el-col>
+                      <el-col :span="8">
+                        <el-form-item label="成果类别" class="form-item">
+                          <el-select v-model="queryModel.typeId" placeholder="请选择类别" filterable clearable size="small" style="width: 100%;">
+                            <el-option v-for="item in resultsTypeList" :key="item.resultsTypeId" :label="item.resultsTypeDesc" :value="item.resultsTypeId" />
+                          </el-select>
+                        </el-form-item>
+                      </el-col>
+                      <el-col :span="8">
+                        <el-form-item label="负责人" class="form-item">
+                          <el-input v-model="queryModel.resultsChargeName" placeholder="请输入负责人" clearable size="small" style="width: 100%;" />
+                        </el-form-item>
+                      </el-col>
+                    </el-row>
+                    <el-row :gutter="16">
+                      <el-col :span="24" class="button-group">
+                        <el-form-item class="form-item">
+                          <el-button type="primary" icon="el-icon-search" size="small" style="margin-right: 20px; padding: 10px 20px;" @click="handleQuery">查询</el-button>
+                          <el-button icon="el-icon-refresh" size="small" style="padding: 10px 20px;" @click="handleQueryReset">重置</el-button>
+                        </el-form-item>
+                      </el-col>
+                    </el-row>
+                  </el-form>
+                </el-collapse-item>
+              </el-collapse>
+            </div>
+            <div class="table-section">
+              <el-table :data="queryResultsList" stripe border v-loading="queryLoading" :header-cell-style="tableHeaderStyle">
+                <el-table-column type="index" label="序号" width="60" align="center" />
+                <el-table-column prop="resultsName" label="成果名称" min-width="200" show-overflow-tooltip align="center" />
+                <el-table-column prop="resultsChargeName" label="负责人" width="120" align="center" />
+                <el-table-column prop="schoolName" label="所属学校" width="150" align="center" />
+                <el-table-column prop="resultsSubject" label="学科" width="130" align="center">
+                  <template slot-scope="scope">
+                    <el-tag type="info" size="small">{{ scope.row.resultsSubject }}</el-tag>
+                  </template>
+                </el-table-column>
+                <el-table-column prop="typeDesc" label="成果类别" width="130" align="center">
+                  <template slot-scope="scope">
+                    <el-tag type="primary" size="small">{{ scope.row.typeDesc }}</el-tag>
+                  </template>
+                </el-table-column>
+                <el-table-column prop="statusDesc" label="状态" width="130" align="center">
+                  <template slot-scope="scope">
+                    <el-tag :type="getStatusType(scope.row.resultsStatusId)" size="small">{{ scope.row.statusDesc }}</el-tag>
+                  </template>
+                </el-table-column>
+                <el-table-column prop="submitTime" label="提交时间" width="160" align="center">
+                  <template slot-scope="scope">
+                    <span class="time-text">{{ formatTime(scope.row.submitTime) }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="操作" width="100" align="center" fixed="right">
+                  <template slot-scope="scope">
+                    <el-button type="text" icon="el-icon-view" @click="openDetail(scope.row)">查看</el-button>
+                  </template>
+                </el-table-column>
+              </el-table>
+              <el-pagination
+                :current-page="queryModel.pageNo"
+                :page-sizes="[10, 20, 50, 100]"
+                :page-size="queryModel.pageSize"
+                layout="total, sizes, prev, pager, next, jumper"
+                :total="queryTotal"
+                class="pagination"
+                @size-change="handleQuerySizeChange"
+                @current-change="handleQueryCurrentChange"
+              />
+            </div>
+          </div>
+        </el-tab-pane>
+
         <el-tab-pane name="audit">
           <template slot="label">
             <i class="el-icon-document-checked"></i>
@@ -214,113 +322,7 @@
           </div>
         </el-tab-pane>
 
-        <el-tab-pane name="query">
-          <template slot="label">
-            <i class="el-icon-search"></i>
-            <span>成果列表</span>
-          </template>
-          <div class="tab-content">
-            <div class="search-section">
-              <el-collapse>
-                <el-collapse-item title="高级筛选" name="query-search">
-                  <el-form :inline="true" :model="queryModel" label-width="90px" class="search-form">
-                    <el-row :gutter="20">
-                      <el-col :span="8">
-                        <el-form-item label="成果名称" class="form-item">
-                          <el-input v-model="queryModel.resultsName" placeholder="请输入成果名称" clearable size="small" style="width: 100%;" />
-                        </el-form-item>
-                      </el-col>
-                      <el-col :span="8">
-                        <el-form-item label="所属学校" class="form-item">
-                          <el-select v-model="queryModel.resultsSchoolId" placeholder="请选择学校" filterable clearable size="small" style="width: 100%;">
-                            <el-option v-for="item in schoolList" :key="item.schoolId" :label="item.schoolName" :value="item.schoolId" />
-                          </el-select>
-                        </el-form-item>
-                      </el-col>
-                      <el-col :span="8">
-                        <el-form-item label="成果状态" class="form-item">
-                          <el-select v-model="queryModel.resultsStatusId" placeholder="请选择状态" filterable clearable size="small" style="width: 100%;">
-                            <el-option v-for="item in statusList" :key="item.statusId" :label="item.statusDesc" :value="item.statusId" />
-                          </el-select>
-                        </el-form-item>
-                      </el-col>
-                    </el-row>
-                    <el-row :gutter="20">
-                      <el-col :span="8">
-                        <el-form-item label="成果学科" class="form-item">
-                          <el-input v-model="queryModel.resultsSubject" placeholder="请输入学科" clearable size="small" style="width: 100%;" />
-                        </el-form-item>
-                      </el-col>
-                      <el-col :span="8">
-                        <el-form-item label="成果类别" class="form-item">
-                          <el-select v-model="queryModel.typeId" placeholder="请选择类别" filterable clearable size="small" style="width: 100%;">
-                            <el-option v-for="item in resultsTypeList" :key="item.resultsTypeId" :label="item.resultsTypeDesc" :value="item.resultsTypeId" />
-                          </el-select>
-                        </el-form-item>
-                      </el-col>
-                      <el-col :span="8">
-                        <el-form-item label="负责人" class="form-item">
-                          <el-input v-model="queryModel.resultsChargeName" placeholder="请输入负责人" clearable size="small" style="width: 100%;" />
-                        </el-form-item>
-                      </el-col>
-                    </el-row>
-                    <el-row :gutter="16">
-                      <el-col :span="24" class="button-group">
-                        <el-form-item class="form-item">
-                          <el-button type="primary" icon="el-icon-search" size="small" style="margin-right: 20px; padding: 10px 20px;" @click="handleQuery">查询</el-button>
-                          <el-button icon="el-icon-refresh" size="small" style="padding: 10px 20px;" @click="handleQueryReset">重置</el-button>
-                        </el-form-item>
-                      </el-col>
-                    </el-row>
-                  </el-form>
-                </el-collapse-item>
-              </el-collapse>
-            </div>
-            <div class="table-section">
-              <el-table :data="queryResultsList" stripe border v-loading="queryLoading" :header-cell-style="tableHeaderStyle">
-                <el-table-column type="index" label="序号" width="60" align="center" />
-                <el-table-column prop="resultsName" label="成果名称" min-width="200" show-overflow-tooltip align="center" />
-                <el-table-column prop="resultsChargeName" label="负责人" width="120" align="center" />
-                <el-table-column prop="schoolName" label="所属学校" width="150" align="center" />
-                <el-table-column prop="resultsSubject" label="学科" width="130" align="center">
-                  <template slot-scope="scope">
-                    <el-tag type="info" size="small">{{ scope.row.resultsSubject }}</el-tag>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="typeDesc" label="成果类别" width="130" align="center">
-                  <template slot-scope="scope">
-                    <el-tag type="primary" size="small">{{ scope.row.typeDesc }}</el-tag>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="statusDesc" label="状态" width="130" align="center">
-                  <template slot-scope="scope">
-                    <el-tag :type="getStatusType(scope.row.resultsStatusId)" size="small">{{ scope.row.statusDesc }}</el-tag>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="submitTime" label="提交时间" width="160" align="center">
-                  <template slot-scope="scope">
-                    <span class="time-text">{{ formatTime(scope.row.submitTime) }}</span>
-                  </template>
-                </el-table-column>
-                <el-table-column label="操作" width="100" align="center" fixed="right">
-                  <template slot-scope="scope">
-                    <el-button type="text" icon="el-icon-view" @click="openDetail(scope.row)">查看</el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
-              <el-pagination
-                :current-page="queryModel.pageNo"
-                :page-sizes="[10, 20, 50, 100]"
-                :page-size="queryModel.pageSize"
-                layout="total, sizes, prev, pager, next, jumper"
-                :total="queryTotal"
-                class="pagination"
-                @size-change="handleQuerySizeChange"
-                @current-change="handleQueryCurrentChange"
-              />
-            </div>
-          </div>
-        </el-tab-pane>
+
       </el-tabs>
     </el-card>
 
