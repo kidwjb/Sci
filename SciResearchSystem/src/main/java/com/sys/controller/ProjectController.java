@@ -18,6 +18,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,6 +50,7 @@ public class ProjectController {
                                                   @RequestParam(value = "proSchoolId",required = false) String proSchoolId,
                                                   @RequestParam(value = "proSubject",required = false) String proSubject,
                                                   @RequestParam(value = "proStatusId",required = false) String proStatusId,
+                                                  @RequestParam(value = "proStatusIds",required = false) String proStatusIds,
                                                   @RequestParam(value = "pageNo") Long pageNo,
                                                   @RequestParam(value = "pageSize") Long pageSize){
         LambdaQueryWrapper<Project> wrapper = new LambdaQueryWrapper<>();
@@ -56,7 +58,12 @@ public class ProjectController {
         wrapper.eq(StringUtils.hasLength(proChargeId), Project::getProChargeId, proChargeId);
         wrapper.eq(StringUtils.hasLength(proSchoolId), Project::getProSchoolId, proSchoolId);
         wrapper.like(StringUtils.hasLength(proSubject),Project::getProSubject, proSubject);
-        wrapper.eq(StringUtils.hasLength(proStatusId),Project::getProStatusId, proStatusId);  //带草稿
+        if (StringUtils.hasLength(proStatusIds)) {
+            List<String> statusList = Arrays.asList(proStatusIds.split(","));
+            wrapper.in(Project::getProStatusId, statusList);
+        } else if (StringUtils.hasLength(proStatusId)) {
+            wrapper.eq(Project::getProStatusId, proStatusId);
+        }
         wrapper.orderByDesc(Project::getUpdateTime); // 根据修改时间倒序排序
         Page<Project> page = new Page<>(pageNo,pageSize);
         projectService.page(page,wrapper);

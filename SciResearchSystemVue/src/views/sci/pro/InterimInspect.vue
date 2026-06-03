@@ -7,7 +7,7 @@
     <div class="page-header">
       <div class="header-content">
         <h2><i class="el-icon-suitcase-1"></i> 中期检查管理</h2>
-        <p class="subtitle">管理并审核您的科研项目中期检查</p>
+        <p class="subtitle">管理并查看您的科研项目中期检查</p>
       </div>
     </div>
 
@@ -51,11 +51,11 @@
             <span class="index-badge">{{ (searchModel.pageNo - 1) * searchModel.pageSize + scope.$index + 1 }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="proName" label="项目名称" min-width="150" align="center" show-overflow-tooltip />
+        <el-table-column prop="proName" label="项目名称" min-width="250" align="center" show-overflow-tooltip />
         <el-table-column prop="proChargeName" label="负责人" width="100" align="center" />
         <el-table-column prop="schoolDesc" label="所属单位" width="120" align="center" />
         <el-table-column prop="proSubject" label="学科" width="100" align="center" />
-        <el-table-column prop="statusDesc" label="项目状态" width="200" align="center">
+        <el-table-column prop="statusDesc" label="项目状态" width="300" align="center">
           <template slot-scope="scope">
             <el-tag :type="getStatusType(scope.row.statusDesc)" size="small">
               <i :class="getStatusIcon(scope.row.statusDesc)"></i>
@@ -70,10 +70,13 @@
           </template>
         </el-table-column>
         <el-table-column prop="updateTime" label="更新时间" width="110" align="center" />
-        <el-table-column label="操作" width="120" align="center" fixed="right">
+        <el-table-column label="操作" width="200" align="center" fixed="right">
           <template slot-scope="scope">
             <div class="action-buttons">
-              <el-tooltip content="提交中期检查" placement="top">
+              <el-tooltip content="查看详情" placement="top">
+                <el-button type="info" size="mini" circle icon="el-icon-view" @click="openDetailUI(scope.row.proId)" class="detail-btn" />
+              </el-tooltip>
+              <el-tooltip content="提交中期检查" placement="top" v-if="scope.row.proStatusId === 7 || scope.row.proStatusId === 8">
                 <el-button type="success" size="mini" circle icon="el-icon-check" @click="openFileUI(scope.row.proId)" class="action-btn" />
               </el-tooltip>
             </div>
@@ -119,6 +122,170 @@
         <el-button type="primary" @click="pass(proForm.proId)" size="small" icon="el-icon-check">确认提交</el-button>
       </div>
     </el-dialog>
+    <!-- 项目详情对话框 -->
+    <el-dialog v-drag :title="'项目详情 - ' + detailForm.proName" :visible.sync="dialogDetailVisible"
+      :close-on-click-modal="false" width="900px" class="detail-dialog">
+      <div class="detail-content">
+        <!-- 项目名称大标题 -->
+        <div class="detail-header">
+          <div class="header-icon">
+            <i class="el-icon-suitcase-1"></i>
+          </div>
+          <div class="header-info">
+            <h3 class="pro-title">{{ detailForm.proName || '未命名项目' }}</h3>
+            <div class="header-tags">
+              <el-tag :type="getStatusType(detailForm.statusDesc)" size="small" effect="dark">
+                <i :class="getStatusIcon(detailForm.statusDesc)"></i>
+                {{ detailForm.statusDesc || '未知状态' }}
+              </el-tag>
+              <el-tag type="primary" size="small" effect="plain">{{ detailForm.resultsTypeDesc || '-' }}</el-tag>
+            </div>
+          </div>
+        </div>
+
+        <!-- 基本信息分组 -->
+        <div class="detail-section">
+          <div class="section-title">
+            <i class="el-icon-info"></i>
+            <span>基本信息</span>
+          </div>
+          <el-row :gutter="20" class="info-grid">
+            <el-col :span="8">
+              <div class="info-card">
+                <div class="info-icon-wrap primary">
+                  <i class="el-icon-user"></i>
+                </div>
+                <div class="info-content">
+                  <label>项目负责人</label>
+                  <span>{{ detailForm.proChargeName || '-' }}</span>
+                </div>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="info-card">
+                <div class="info-icon-wrap success">
+                  <i class="el-icon-office-building"></i>
+                </div>
+                <div class="info-content">
+                  <label>所属单位</label>
+                  <span>{{ detailForm.schoolDesc || '-' }}</span>
+                </div>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="info-card">
+                <div class="info-icon-wrap warning">
+                  <i class="el-icon-reading"></i>
+                </div>
+                <div class="info-content">
+                  <label>学科分类</label>
+                  <span>{{ detailForm.proSubject || '-' }}</span>
+                </div>
+              </div>
+            </el-col>
+          </el-row>
+        </div>
+
+        <!-- 项目财务与时间分组 -->
+        <div class="detail-section">
+          <div class="section-title">
+            <i class="el-icon-data-line"></i>
+            <span>财务与时间</span>
+          </div>
+          <el-row :gutter="20" class="info-grid">
+            <el-col :span="8">
+              <div class="info-card highlight">
+                <div class="info-icon-wrap money">
+                  <i class="el-icon-coin"></i>
+                </div>
+                <div class="info-content">
+                  <label>项目预算</label>
+                  <span class="budget-value">¥ {{ detailForm.budget || 0 }} 万元</span>
+                </div>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="info-card">
+                <div class="info-icon-wrap info">
+                  <i class="el-icon-time"></i>
+                </div>
+                <div class="info-content">
+                  <label>创建时间</label>
+                  <span>{{ detailForm.createTime || '-' }}</span>
+                </div>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="info-card">
+                <div class="info-icon-wrap">
+                  <i class="el-icon-clock"></i>
+                </div>
+                <div class="info-content">
+                  <label>更新时间</label>
+                  <span>{{ detailForm.updateTime || '-' }}</span>
+                </div>
+              </div>
+            </el-col>
+          </el-row>
+        </div>
+
+        <!-- 项目成员分组 -->
+        <div class="detail-section">
+          <div class="section-title">
+            <i class="el-icon-user-solid"></i>
+            <span>项目成员</span>
+          </div>
+          <div class="members-box">
+            <div class="members-avatar" v-if="detailForm.members">
+              <i class="el-icon-user"></i>
+            </div>
+            <span class="members-text">{{ detailForm.members || '-' }}</span>
+          </div>
+        </div>
+
+        <!-- 中期检查报告分组 -->
+        <div class="detail-section">
+          <div class="section-title">
+            <i class="el-icon-document"></i>
+            <span>中期检查报告</span>
+          </div>
+          <div class="report-box">
+            <template v-if="detailForm.interInspectUrl">
+              <div class="report-info">
+                <div class="report-icon">
+                  <i class="el-icon-document"></i>
+                </div>
+                <div class="report-detail">
+                  <span class="report-name">中期检查报告</span>
+                  <span class="report-tip">PDF / Word 文档</span>
+                </div>
+              </div>
+              <el-button type="success" icon="el-icon-download" size="small" @click="download(detailForm.interInspectUrl)" class="download-btn">
+                下载报告
+              </el-button>
+            </template>
+            <div v-else class="no-report">
+              <i class="el-icon-warning-outline"></i>
+              <span>暂未上传中期检查报告</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 项目简介分组 -->
+        <div class="detail-section">
+          <div class="section-title">
+            <i class="el-icon-notebook-2"></i>
+            <span>项目简介</span>
+          </div>
+          <div class="description-wrapper">
+            <div class="description-inner">{{ detailForm.proDesc || '暂无简介' }}</div>
+          </div>
+        </div>
+      </div>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="dialogDetailVisible = false" size="small" icon="el-icon-check">我知道了</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -137,6 +304,8 @@ export default {
       serverIp: serverIp,
       fileTitle: '中期检查报告',
       dialogFileFormVisible: false,
+      dialogDetailVisible: false,
+      detailForm: {},
       formLabelWidth: '100px',
       total: 0,
       searchModel: {
@@ -152,7 +321,7 @@ export default {
     }
   },
   created() { // 构造函数
-    this.searchModel.proStatusId = 9 // 中期检查待审核/通过/结题申报中
+    this.searchModel.proStatusIds = '7,8,9,10,11' // 中期检查相关状态
     this.getUserInfo()
     this.getAllSchoolList()
     this.getAllResultsTypeList()
@@ -182,11 +351,19 @@ export default {
       })
     },
     openFileUI(id) {
-      // 根据ID查询项目
       proApi.getProById(id).then(response => {
         this.proForm = response.data
       })
       this.dialogFileFormVisible = true
+    },
+    openDetailUI(id) {
+      proApi.getProById(id).then(response => {
+        this.detailForm = response.data
+        this.detailForm.proChargeName = response.data.proChargeName
+        this.detailForm.schoolDesc = response.data.schoolDesc
+        this.detailForm.statusDesc = response.data.statusDesc
+      })
+      this.dialogDetailVisible = true
     },
     clearFileForm() {
       this.proForm = {}
@@ -269,6 +446,7 @@ export default {
       this.searchModel.proName = ''
       this.searchModel.proSubject = ''
       this.searchModel.resultsTypeId = ''
+      this.searchModel.proStatusIds = '7,8,9,10,11'
       this.getSciProList()
     },
     getStatusType(status) {
@@ -502,6 +680,362 @@ export default {
 .file-dialog /deep/ .el-dialog {
   border-radius: 12px;
   overflow: hidden;
+}
+
+.detail-dialog /deep/ .el-dialog__header {
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 100%);
+  padding: 18px 20px;
+  border-radius: 8px 8px 0 0;
+}
+
+.detail-dialog /deep/ .el-dialog__title {
+  color: #fff !important;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.detail-dialog /deep/ .el-dialog__headerbtn .el-dialog__close {
+  color: #fff !important;
+  font-size: 20px;
+}
+
+.detail-dialog /deep/ .el-dialog__headerbtn:hover .el-dialog__close {
+  color: #f56c6c !important;
+}
+
+.detail-dialog /deep/ .el-dialog__body {
+  padding: 20px;
+  background-color: #f0f9ff;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.detail-dialog /deep/ .el-dialog {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.detail-dialog /deep/ .el-dialog__body {
+  padding: 0;
+  background: linear-gradient(180deg, #f8fbff 0%, #eef4ff 100%);
+}
+
+.detail-dialog /deep/ .el-dialog__footer {
+  padding: 16px 20px;
+  background: white;
+  border-top: 1px solid #ebeef5;
+}
+
+.detail-content {
+  padding: 0;
+}
+
+/* 项目详情头部 */
+.detail-header {
+  display: flex;
+  align-items: center;
+  padding: 24px 28px;
+  background: linear-gradient(135deg, #409EFF 0%, #66b1ff 50%, #79bbff 100%);
+  color: white;
+}
+
+.detail-header .header-icon {
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 20px;
+  font-size: 28px;
+}
+
+.detail-header .header-info {
+  flex: 1;
+}
+
+.detail-header .pro-title {
+  margin: 0 0 10px 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: white;
+  line-height: 1.4;
+}
+
+.detail-header .header-tags {
+  display: flex;
+  gap: 10px;
+}
+
+.detail-header .header-tags .el-tag {
+  border: none;
+}
+
+/* 分组样式 */
+.detail-section {
+  padding: 20px 28px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.detail-section:last-child {
+  border-bottom: none;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #409EFF;
+}
+
+.section-title i {
+  margin-right: 8px;
+  color: #409EFF;
+  font-size: 18px;
+}
+
+/* 信息卡片网格 */
+.info-grid {
+  margin: 0 !important;
+}
+
+.info-grid .el-col {
+  margin-bottom: 12px;
+}
+
+.info-card {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.08);
+  transition: all 0.3s ease;
+  border: 1px solid #ebeef5;
+}
+
+.info-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(64, 158, 255, 0.15);
+}
+
+.info-card.highlight {
+  background: linear-gradient(135deg, #ecf5ff 0%, #d0e8ff 100%);
+  border-color: #409EFF;
+}
+
+.info-icon-wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 14px;
+  font-size: 20px;
+  background: #f0f9ff;
+  color: #409EFF;
+}
+
+.info-icon-wrap.primary {
+  background: linear-gradient(135deg, #ecf5ff 0%, #d0e8ff 100%);
+  color: #409EFF;
+}
+
+.info-icon-wrap.success {
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  color: #67c23a;
+}
+
+.info-icon-wrap.warning {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  color: #e6a23c;
+}
+
+.info-icon-wrap.money {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  color: #f59e0b;
+}
+
+.info-icon-wrap.info {
+  background: linear-gradient(135deg, #ecf5ff 0%, #dbeafe 100%);
+  color: #3b82f6;
+}
+
+.info-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.info-content label {
+  display: block;
+  font-size: 12px;
+  color: #909399;
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.info-content span {
+  display: block;
+  font-size: 14px;
+  color: #303133;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.budget-value {
+  color: #409EFF !important;
+  font-weight: 600 !important;
+  font-size: 16px !important;
+}
+
+/* 项目成员 */
+.members-box {
+  display: flex;
+  align-items: center;
+  padding: 16px 20px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.08);
+  border: 1px solid #ebeef5;
+}
+
+.members-avatar {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 20px;
+  margin-right: 16px;
+}
+
+.members-text {
+  font-size: 14px;
+  color: #303133;
+  line-height: 1.6;
+}
+
+/* 报告区域 */
+.report-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.08);
+  border: 1px solid #ebeef5;
+}
+
+.report-info {
+  display: flex;
+  align-items: center;
+}
+
+.report-icon {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #f0f9ff 0%, #d0e8ff 100%);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #409EFF;
+  font-size: 24px;
+  margin-right: 16px;
+}
+
+.report-detail {
+  display: flex;
+  flex-direction: column;
+}
+
+.report-name {
+  font-size: 14px;
+  color: #303133;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.report-tip {
+  font-size: 12px;
+  color: #909399;
+}
+
+.download-btn {
+  transition: all 0.3s ease;
+}
+
+.download-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(67, 196, 58, 0.3);
+}
+
+.no-report {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  background: #f5f7fa;
+  border-radius: 8px;
+  color: #909399;
+  font-size: 14px;
+}
+
+.no-report i {
+  margin-right: 8px;
+  font-size: 18px;
+}
+
+/* 项目简介 */
+.description-wrapper {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.08);
+  border: 1px solid #ebeef5;
+  overflow: hidden;
+}
+
+.description-inner {
+  padding: 18px 20px;
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.8;
+  max-height: 180px;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #fafafa 0%, #ffffff 100%);
+}
+
+.description-inner::-webkit-scrollbar {
+  width: 6px;
+}
+
+.description-inner::-webkit-scrollbar-thumb {
+  background: #c0c4cc;
+  border-radius: 3px;
+}
+
+.description-inner::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.detail-btn {
+  transition: all 0.3s;
+}
+
+.detail-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .dialog-content {
