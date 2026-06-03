@@ -55,7 +55,7 @@
         <el-table-column prop="proChargeName" label="负责人" width="100" align="center" />
         <el-table-column prop="schoolDesc" label="所属单位" width="120" align="center" />
         <el-table-column prop="proSubject" label="学科" width="100" align="center" />
-        <el-table-column prop="statusDesc" label="项目状态" width="130" align="center">
+        <el-table-column prop="statusDesc" label="项目状态" width="200" align="center">
           <template slot-scope="scope">
             <el-tag :type="getStatusType(scope.row.statusDesc)" size="small">
               <i :class="getStatusIcon(scope.row.statusDesc)"></i>

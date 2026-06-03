@@ -12,19 +12,12 @@
     <el-card class="search-card" shadow="hover">
       <el-form :inline="true" :model="searchModel" label-width="90px" class="search-form">
         <el-row :gutter="20">
-          <el-col :span="9">
+          <el-col :span="12">
             <el-form-item label="项目名称" class="form-item">
               <el-input v-model="searchModel.proName" placeholder="请输入项目名称" clearable size="small" style="width: 100%;" prefix-icon="el-icon-document"/>
             </el-form-item>
           </el-col>
-          <el-col :span="9">
-            <el-form-item label="所属学院" class="form-item">
-              <el-select v-model="searchModel.proSchoolId" placeholder="请选择" filterable clearable size="small" style="width: 100%;">
-                <el-option v-for="item in schoolList" :key="item.schoolId" :label="item.schoolDesc" :value="item.schoolId" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6" class="button-col">
+          <el-col :span="12" class="button-col">
             <el-form-item class="button-item">
               <el-button type="primary" icon="el-icon-search" size="small" @click="getProList">查询</el-button>
               <el-button icon="el-icon-refresh" size="small" @click="resetSearch">重置</el-button>
@@ -62,8 +55,11 @@
         <el-table-column prop="endDate" label="结束日期" width="120" align="center" />
         <el-table-column label="操作" width="220" align="center" fixed="right">
           <template slot-scope="scope">
-            <el-tooltip v-if="canSubmitConclusion(scope.row)" content="申请结题" placement="top">
+            <el-tooltip v-if="canSubmitConclusion(scope.row, 10)" content="申请结题" placement="top">
               <el-button type="success" icon="el-icon-document-checked" size="mini" circle @click="openConclusionDialog(scope.row)" />
+            </el-tooltip>
+            <el-tooltip v-if="canSubmitConclusion(scope.row, 20)" content="重新申请" placement="top">
+              <el-button type="warning" icon="el-icon-refresh" size="mini" circle @click="openConclusionDialog(scope.row)" />
             </el-tooltip>
             <el-tooltip content="查看意见" placement="top">
               <el-button type="primary" icon="el-icon-view" size="mini" circle @click="viewConclusion(scope.row.proId)" />
@@ -195,11 +191,12 @@ export default {
     return {
       searchModel: {
         proName: '',
-        proSchoolId: null,
+        proChargeId: this.$store.state.user.userId,
         pageNo: 1,
         pageSize: 10
       },
-      conclusionStatusIds: [8, 16, 17, 18, 19, 20, 21],
+      schoolList: [],
+      conclusionStatusIds: [10, 16, 17, 18, 19, 20],
       proList: [],
       statusList: [],
       total: 0,
@@ -242,7 +239,6 @@ export default {
     resetSearch() {
       this.searchModel = {
         proName: '',
-        proSchoolId: null,
         pageNo: 1,
         pageSize: this.searchModel.pageSize
       }
@@ -287,8 +283,8 @@ export default {
       if (!value) return '-'
       return Number(value).toLocaleString('zh-CN')
     },
-    canSubmitConclusion(pro) {
-      return pro.proStatusId === 8 || pro.proStatusId === 20
+    canSubmitConclusion(pro, status) {
+      return pro.proStatusId === status
     },
     openConclusionDialog(pro) {
       this.conclusionForm.proId = pro.proId
