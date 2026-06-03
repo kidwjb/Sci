@@ -242,15 +242,41 @@ public class ProjectController {
     public Result<Map<String, Object>> getSuperiorAuditList(
             @RequestParam(value = "proName", required = false) String proName,
             @RequestParam(value = "proSchoolId", required = false) Integer proSchoolId,
-            @RequestParam(value = "proStatusId", required = false) Integer proStatusId,
             @RequestParam(value = "pageNo") Long pageNo,
             @RequestParam(value = "pageSize") Long pageSize) {
         LambdaQueryWrapper<Project> wrapper = new LambdaQueryWrapper<>();
         wrapper.like(org.springframework.util.StringUtils.hasLength(proName), Project::getProName, proName);
         wrapper.eq(proSchoolId != null, Project::getProSchoolId, proSchoolId);
-        wrapper.eq(proStatusId != null, Project::getProStatusId, proStatusId);
-        wrapper.in(Project::getProStatusId, 8, 9, 10);
+        wrapper.eq(Project::getProStatusId, 4);
         wrapper.orderByDesc(Project::getSubmitTime);
+
+        Page<Project> page = new Page<>(pageNo, pageSize);
+        projectService.page(page, wrapper);
+
+        page.getRecords().forEach(index -> {
+            index.setSchoolDesc(projectMapper.getSchoolDescByProId(index.getProId()));
+            index.setProChargeName(projectMapper.getChargeNameByProId(index.getProId()));
+            index.setStatusDesc(projectMapper.getProStatusDescByProId(index.getProId()));
+        });
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("total", page.getTotal());
+        data.put("records", page.getRecords());
+        return Result.success(data);
+    }
+
+    @ApiOperation("上级科研管理部门结题审核列表")
+    @GetMapping("/superiorConclusionList")
+    public Result<Map<String, Object>> getSuperiorConclusionList(
+            @RequestParam(value = "proName", required = false) String proName,
+            @RequestParam(value = "proSchoolId", required = false) Integer proSchoolId,
+            @RequestParam(value = "pageNo") Long pageNo,
+            @RequestParam(value = "pageSize") Long pageSize) {
+        LambdaQueryWrapper<Project> wrapper = new LambdaQueryWrapper<>();
+        wrapper.like(StringUtils.hasLength(proName), Project::getProName, proName);
+        wrapper.eq(proSchoolId != null, Project::getProSchoolId, proSchoolId);
+        wrapper.eq(Project::getProStatusId, 17);
+        wrapper.orderByDesc(Project::getUpdateTime);
 
         Page<Project> page = new Page<>(pageNo, pageSize);
         projectService.page(page, wrapper);
@@ -272,7 +298,7 @@ public class ProjectController {
     public Result<?> passProject(@PathVariable("id") Integer proId) {
         Project project = projectService.getProById(proId);
         if (project != null) {
-            project.setProStatusId(9);
+            project.setProStatusId(7);
             projectService.updatePro(project);
         }
         return Result.success("立项成功");

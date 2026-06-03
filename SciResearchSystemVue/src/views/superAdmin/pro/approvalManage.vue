@@ -9,7 +9,7 @@
       <div class="header-stats">
         <div class="stat-item stat-pending">
           <span class="stat-value">{{ projectTotal }}</span>
-          <span class="stat-label">待审批</span>
+          <span class="stat-label">待立项</span>
         </div>
         <div class="stat-item stat-pass">
           <span class="stat-value">{{ conclusionTotal }}</span>
@@ -33,9 +33,6 @@
                 <el-select v-model="projectSearch.proSchoolId" placeholder="所属学院" filterable clearable>
                   <el-option v-for="item in schoolList" :key="item.schoolId" :label="item.schoolName" :value="item.schoolId" />
                 </el-select>
-                <el-select v-model="projectSearch.proStatusId" placeholder="项目状态" filterable clearable>
-                  <el-option v-for="item in statusList" :key="item.statusId" :label="item.statusName" :value="item.statusId" />
-                </el-select>
                 <el-button type="primary" icon="el-icon-search" round @click="getProjectAuditList">查询</el-button>
               </el-col>
             </el-row>
@@ -47,9 +44,9 @@
               </el-table-column>
               <el-table-column prop="proName" label="项目名称" width="200" align="center" />
               <el-table-column prop="userName" label="负责人" width="100" align="center" />
-              <el-table-column prop="schoolName" label="所属学校" width="150" align="center" />
+              <el-table-column prop="schoolName" label="所属学院" width="150" align="center" />
               <el-table-column prop="proSubject" label="学科" width="100" align="center" />
-              <el-table-column prop="statusName" label="状态" width="120" align="center">
+              <el-table-column prop="statusName" label="状态" width="200" align="center">
                 <template slot-scope="scope"><el-tag>{{ scope.row.statusName }}</el-tag></template>
               </el-table-column>
               <el-table-column prop="submitTime" label="提交时间" width="110" align="center" />
@@ -80,9 +77,8 @@
             <el-row>
               <el-col :span="20">
                 <el-input v-model="conclusionSearch.proName" placeholder="项目名" clearable />
-                <el-select v-model="conclusionSearch.conclusionStatus" placeholder="结项状态" filterable clearable>
-                  <el-option label="已结项" value="已结项" />
-                  <el-option label="未结项" value="未结项" />
+                <el-select v-model="conclusionSearch.proSchoolId" placeholder="所属学院" filterable clearable>
+                  <el-option v-for="item in schoolList" :key="item.schoolId" :label="item.schoolName" :value="item.schoolId" />
                 </el-select>
                 <el-button type="primary" icon="el-icon-search" round @click="getConclusionList">查询</el-button>
               </el-col>
@@ -94,19 +90,19 @@
                 <template slot-scope="scope">{{ (conclusionSearch.pageNo - 1) * conclusionSearch.pageSize + scope.$index + 1 }}</template>
               </el-table-column>
               <el-table-column prop="proName" label="项目名称" width="200" align="center" />
+              <el-table-column prop="userName" label="负责人" width="100" align="center" />
               <el-table-column prop="schoolName" label="所属学院" width="150" align="center" />
-              <el-table-column prop="conclusionStatus" label="结项状态" width="100" align="center">
+              <el-table-column prop="statusName" label="结项状态" width="120" align="center">
                 <template slot-scope="scope">
-                  <el-tag :type="scope.row.conclusionStatus === '已结项' ? 'success' : 'info'">{{ scope.row.conclusionStatus }}</el-tag>
+                  <el-tag :type="scope.row.statusName === '已结题' ? 'success' : 'info'">{{ scope.row.statusName }}</el-tag>
                 </template>
               </el-table-column>
-              <el-table-column prop="conclusionDate" label="结项日期" width="120" align="center" />
-              <el-table-column prop="conclusionOpinion" label="结项意见" show-overflow-tooltip align="center" />
+              <el-table-column prop="updateTime" label="更新时间" width="120" align="center" />
               <el-table-column label="操作" width="180" align="center" fixed="right">
                 <template slot-scope="scope">
                   <el-button type="text" @click="viewConclusionDetail(scope.row)">查看</el-button>
-                  <el-button v-if="scope.row.conclusionStatus !== '已结项'" type="text" style="color: #409EFF;" @click="openOpinionDialog(scope.row)">意见</el-button>
-                  <el-button v-if="scope.row.conclusionStatus !== '已结项'" type="text" style="color: #67C23A;" @click="finalizeProject(scope.row)">结题</el-button>
+                  <el-button v-if="scope.row.statusName !== '已结题'" type="text" style="color: #409EFF;" @click="openOpinionDialog(scope.row)">意见</el-button>
+                  <el-button v-if="scope.row.statusName !== '已结题'" type="text" style="color: #67C23A;" @click="finalizeProject(scope.row)">结题</el-button>
                 </template>
               </el-table-column>
             </el-table>
@@ -704,13 +700,13 @@ export default {
       auditHistory: [],
       conclusionAuditHistory: [],
       extensionAuditHistory: [],
-      projectSearch: { proName: '', proSchoolId: null, proStatusId: null, pageNo: 1, pageSize: 10 },
+      projectSearch: { proName: '', proSchoolId: null, pageNo: 1, pageSize: 10 },
       projectList: [],
       projectTotal: 0,
-      conclusionSearch: { proName: '', conclusionStatus: '', pageNo: 1, pageSize: 10 },
+      conclusionSearch: { proName: '', proSchoolId: null, pageNo: 1, pageSize: 10 },
       conclusionList: [],
       conclusionTotal: 0,
-      extensionSearch: { proName: '', userName: '', statusId: null, pageNo: 1, pageSize: 10 },
+      extensionSearch: { proName: '', userName: '', statusId: 12, pageNo: 1, pageSize: 10 },
       extensionList: [],
       extensionTotal: 0,
       opinionForm: { proId: null, proName: '', conclusionType: '', conclusionResult: '', conclusionOpinion: '' },
@@ -752,7 +748,7 @@ export default {
     handleProjectSizeChange(size) { this.projectSearch.pageSize = size; this.getProjectAuditList() },
     handleProjectCurrentChange(pageNo) { this.projectSearch.pageNo = pageNo; this.getProjectAuditList() },
     getConclusionList() {
-      conclusionApi.getConclusionList(this.conclusionSearch).then(res => {
+      projectApi.getSuperiorConclusionList(this.conclusionSearch).then(res => {
         this.conclusionList = res.data.records
         this.conclusionTotal = res.data.total
       })

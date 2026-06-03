@@ -170,7 +170,19 @@ export const getSuperiorAuditList = (searchModel) => {
     params: {
       proName: searchModel.proName || '',
       proSchoolId: searchModel.proSchoolId || null,
-      proStatusId: searchModel.proStatusId || null,
+      pageNo: searchModel.pageNo || 1,
+      pageSize: searchModel.pageSize || 10
+    }
+  })
+}
+
+export const getSuperiorConclusionList = (searchModel) => {
+  return request({
+    url: '/pro/superiorConclusionList',
+    method: 'get',
+    params: {
+      proName: searchModel.proName || '',
+      proSchoolId: searchModel.proSchoolId || null,
       pageNo: searchModel.pageNo || 1,
       pageSize: searchModel.pageSize || 10
     }
@@ -194,5 +206,6 @@ export default {
   superiorAudit,
   passProject,
   rejectProject,
-  getSuperiorAuditList
+  getSuperiorAuditList,
+  getSuperiorConclusionList
 }

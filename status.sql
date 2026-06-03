@@ -11,7 +11,7 @@
  Target Server Version : 80034
  File Encoding         : 65001
 
- Date: 02/06/2026 20:10:13
+ Date: 03/06/2026 10:00:47
 */
 
 SET NAMES utf8mb4;
@@ -45,8 +45,8 @@ INSERT INTO `status` VALUES (8, '执行中', '项目正在执行中', 'project',
 INSERT INTO `status` VALUES (9, '中期检查待审核', '提交了中期检查报告，等待审核', 'project', '2026-06-02 12:25:36', '2026-06-02 12:25:36');
 INSERT INTO `status` VALUES (10, '中期检查通过', '中期检查审核通过', 'project', '2026-06-02 12:25:36', '2026-06-02 12:25:36');
 INSERT INTO `status` VALUES (11, '中期检查不通过', '中期检查审核不通过，需整改', 'project', '2026-06-02 12:25:36', '2026-06-02 12:25:36');
-INSERT INTO `status` VALUES (12, '延期待审批', '提交了延期申请，等待审批', 'project', '2026-06-02 12:25:36', '2026-06-02 12:25:36');
-INSERT INTO `status` VALUES (13, '延期批准', '延期申请已批准，新的结束时间已更新', 'project', '2026-06-02 12:25:36', '2026-06-02 12:25:36');
+INSERT INTO `status` VALUES (12, '延期待校级审批', '提交了延期申请，等待校级审批', 'project', '2026-06-02 12:25:36', '2026-06-02 23:46:17');
+INSERT INTO `status` VALUES (13, '延期待上级审批', '延期申请校级已批准，上传至上级进行审批', 'project', '2026-06-02 12:25:36', '2026-06-02 23:46:05');
 INSERT INTO `status` VALUES (14, '延期驳回', '延期申请被驳回', 'project', '2026-06-02 12:25:36', '2026-06-02 12:25:36');
 INSERT INTO `status` VALUES (15, '违约', '项目违约，触发信用惩戒', 'project', '2026-06-02 12:25:36', '2026-06-02 12:25:36');
 INSERT INTO `status` VALUES (16, '结题待审核', '提交了结题申请，等待审核', 'project', '2026-06-02 12:25:36', '2026-06-02 12:25:36');
@@ -61,5 +61,6 @@ INSERT INTO `status` VALUES (24, '成果待上级审核', '学校审核完毕待
 INSERT INTO `status` VALUES (25, '成果驳回', '成果审核不通过', 'result', '2026-06-02 12:25:36', '2026-06-02 12:25:36');
 INSERT INTO `status` VALUES (26, '成果已发布', '成果发布', 'result', '2026-06-02 20:08:10', '2026-06-02 20:09:20');
 INSERT INTO `status` VALUES (27, '成果校级驳回', '学校审核不通过请重新申请', 'result', '2026-06-02 20:09:10', '2026-06-02 20:09:15');
+INSERT INTO `status` VALUES (28, '延期批准', '延期申请已批准', 'project', '2026-06-02 23:46:45', '2026-06-02 23:46:45');
 
 SET FOREIGN_KEY_CHECKS = 1;
