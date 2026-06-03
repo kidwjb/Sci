@@ -63,7 +63,7 @@
             <el-tag type="primary" size="small" effect="plain">{{ scope.row.typeDesc }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="statusDesc" label="成果状态" width="130" align="center">
+        <el-table-column prop="statusDesc" label="成果状态" width="200" align="center">
           <template slot-scope="scope">
             <el-tag :type="getStatusType(scope.row.resultsStatusId)" size="small" effect="dark">{{ scope.row.statusDesc }}</el-tag>
           </template>
@@ -367,7 +367,7 @@ export default {
 
 /* 详情弹窗 */
 .results-detail-dialog >>> .el-dialog__header {
-  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
+  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
   padding: 15px 20px;
 }
 
@@ -408,12 +408,12 @@ export default {
 }
 
 .detail-tabs >>> .el-tabs__item.is-active {
-  color: #67c23a;
+  color: #409eff;
   font-weight: 600;
 }
 
 .detail-tabs >>> .el-tabs__active-bar {
-  background-color: #67c23a;
+  background-color: #409eff;
 }
 
 .detail-tabs >>> .el-tabs__nav-wrap::after {
@@ -449,7 +449,7 @@ export default {
 
 .section-header i {
   margin-right: 8px;
-  color: #67c23a;
+  color: #409eff;
   font-size: 15px;
 }
 
@@ -511,7 +511,7 @@ export default {
 
 .file-item i {
   margin-right: 10px;
-  color: #67c23a;
+  color: #409eff;
   font-size: 16px;
 }
 
