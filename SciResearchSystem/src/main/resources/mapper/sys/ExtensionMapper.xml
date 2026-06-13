@@ -8,8 +8,9 @@
     </select>
 
     <select id="getUserNameByProId" resultType="string">
-        SELECT username FROM project p, user u 
-        WHERE p.user_id = u.user_id AND p.pro_id = #{proId}
+        SELECT u.username FROM extension_request er, user u 
+        WHERE er.user_id = u.user_id AND er.pro_id = #{proId}
+        LIMIT 1
     </select>
 
     <select id="getProNameByProId" resultType="string">
@@ -18,6 +19,18 @@
 
     <select id="getStatusNameByStatusId" resultType="string">
         SELECT status_name FROM status WHERE status_id = #{statusId}
+    </select>
+
+    <select id="getProposalUrlByProId" resultType="string">
+        SELECT pro_proposal_url FROM project WHERE pro_id = #{proId}
+    </select>
+
+    <select id="getMidtermReportUrlByProId" resultType="string">
+        SELECT inter_inspect_url FROM project WHERE pro_id = #{proId}
+    </select>
+
+    <select id="getEndfileUrlByProId" resultType="string">
+        SELECT pro_endfile_url FROM project WHERE pro_id = #{proId}
     </select>
 
 </mapper>

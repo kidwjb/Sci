@@ -17,4 +17,10 @@ public interface ExtensionMapper extends BaseMapper<Extension> {
     String getProNameByProId(Integer proId);
 
     String getStatusNameByStatusId(Integer statusId);
+
+    String getProposalUrlByProId(Integer proId);
+
+    String getMidtermReportUrlByProId(Integer proId);
+
+    String getEndfileUrlByProId(Integer proId);
 }

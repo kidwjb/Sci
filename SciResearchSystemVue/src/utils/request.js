@@ -7,7 +7,7 @@ import { getToken } from '@/utils/auth'
 const service = axios.create({
   baseURL: process.env.VUE_APP_BASE_API, // url = base url + request url
   // withCredentials: true, // send cookies when cross-domain requests
-  timeout: 5000 // request timeout
+  timeout: 30000 // request timeout (30s for file downloads)
 })
 
 // request interceptor
@@ -43,6 +43,11 @@ service.interceptors.response.use(
    * You can also judge the status by HTTP Status Code
    */
   response => {
+    // 对于 blob 类型的响应（如 Excel 导出），直接返回 response，不解析 JSON
+    if (response.config.responseType === 'blob') {
+      return response
+    }
+
     const res = response.data
 
     // if the custom code is not 20000, it is judged as an error.

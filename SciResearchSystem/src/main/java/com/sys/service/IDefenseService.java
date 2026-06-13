@@ -11,4 +11,8 @@ public interface IDefenseService extends IService<Defense> {
     String getProNameByProId(Integer proId);
 
     String getPublisherNameById(Integer publisherId);
+
+    String getSchoolNameByProId(Integer proId);
+
+    String getUserNameByProId(Integer proId);
 }

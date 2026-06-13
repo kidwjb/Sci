@@ -18,6 +18,8 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -179,10 +181,13 @@ public class ProjectController {
 
         Map<String, Object> statistics = new HashMap<>();
         statistics.put("total", projectService.lambdaQuery().ne(Project::getProStatusId, 1).count());
-        statistics.put("pending", projectService.lambdaQuery().eq(Project::getProStatusId, 2).count());
+        // 待审核：等待上级部门进行立项审核的项目 (status=4)
+        statistics.put("pending", projectService.lambdaQuery().eq(Project::getProStatusId, 4).count());
         statistics.put("draft", 0);
-        statistics.put("inProgress", projectService.lambdaQuery().in(Project::getProStatusId, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15).count());
-        statistics.put("completed", projectService.lambdaQuery().eq(Project::getProStatusId, 16).count());
+        // 进行中：已立项后处于执行阶段但尚未结题的项目 (7,8,9,10,11,12,13,14,15,16,17,18,28,29)
+        statistics.put("inProgress", projectService.lambdaQuery().in(Project::getProStatusId, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 28, 29).count());
+        // 已完成：已正式结题的项目 (status=19)
+        statistics.put("completed", projectService.lambdaQuery().eq(Project::getProStatusId, 19).count());
 
         Map<String, Object> data = new HashMap<>();
         data.put("statistics", statistics);
@@ -224,9 +229,65 @@ public class ProjectController {
 
     @ApiOperation("根据项目id查询")  //Swagger文档注解
     @GetMapping("/{id}")
-    public Result<Project> getProById(@PathVariable("id") Integer proId){
+    public Result<Map<String, Object>> getProById(@PathVariable("id") Integer proId){
         Project pro = projectService.getProById(proId);
-        return Result.success(pro);
+        Map<String, Object> result = new HashMap<>();
+        result.put("proId", pro.getProId());
+        result.put("proName", pro.getProName());
+        result.put("proChargeId", pro.getProChargeId());
+        result.put("proSchoolId", pro.getProSchoolId());
+        result.put("proSubject", pro.getProSubject());
+        result.put("proStatusId", pro.getProStatusId());
+        result.put("members", pro.getMembers());
+        result.put("proLevel", pro.getProLevel());
+        result.put("proCategory", pro.getProCategory());
+        result.put("budget", pro.getBudget());
+        result.put("actualFund", pro.getActualFund());
+        result.put("startDate", pro.getStartDate());
+        result.put("endDate", pro.getEndDate());
+        result.put("purpose", pro.getPurpose());
+        result.put("expectedResult", pro.getExpectedResult());
+        result.put("schemeAnalysis", pro.getSchemeAnalysis());
+        result.put("proProposalUrl", pro.getProProposalUrl());
+        result.put("interInspectUrl", pro.getInterInspectUrl());
+        result.put("proEndfileUrl", pro.getProEndfileUrl());
+        result.put("updateTime", pro.getUpdateTime());
+        result.put("startTime", pro.getStartTime());
+        result.put("submitTime", pro.getSubmitTime());
+        result.put("rejectReason", pro.getRejectReason());
+        result.put("schoolDesc", pro.getSchoolDesc());
+        result.put("proChargeName", pro.getProChargeName());
+        result.put("statusDesc", pro.getStatusDesc());
+        result.put("auditHistory", buildProjectAuditHistory(pro));
+        return Result.success(result);
+    }
+
+    /**
+     * 拼装立项审核历史时间线
+     */
+    private List<Map<String, String>> buildProjectAuditHistory(Project pro) {
+        List<Map<String, String>> list = new ArrayList<>();
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+        // 1. 提交立项申请
+        Map<String, String> submit = new HashMap<>();
+        submit.put("auditTime", pro.getSubmitTime() != null ? pro.getSubmitTime().format(fmt) : "");
+        submit.put("auditType", "project_submit");
+        submit.put("auditorName", pro.getProChargeName() != null ? pro.getProChargeName() : "申请人");
+        submit.put("auditOpinion", "提交立项申请");
+        list.add(submit);
+
+        // 2. 驳回记录（如有）
+        if (pro.getRejectReason() != null && !pro.getRejectReason().isEmpty()) {
+            Map<String, String> reject = new HashMap<>();
+            reject.put("auditTime", pro.getUpdateTime() != null ? pro.getUpdateTime().format(fmt) : "");
+            reject.put("auditType", "project_reject");
+            reject.put("auditorName", "上级管理员");
+            reject.put("auditOpinion", pro.getRejectReason());
+            list.add(reject);
+        }
+
+        return list;
     }
 
     @ApiOperation("根据项目id删除")  //Swagger文档注解
@@ -257,6 +318,54 @@ public class ProjectController {
             pro.setStatusDesc(projectMapper.getProStatusDescByProId(pro.getProId()));
         }
         ExcelUtil.writeExcel("项目表",response, list, Project.class);
+    }
+
+    @ApiOperation("导出全量项目列表Excel（上级部门数据查询统计用）")
+    @GetMapping("/exportAllListExcel")
+    @ResponseBody
+    public void exportAllListExcel(HttpServletResponse response) throws IOException {
+        LambdaQueryWrapper<Project> wrapper = new LambdaQueryWrapper<>();
+        wrapper.ne(Project::getProStatusId, 1); // 排除草稿
+        wrapper.orderByDesc(Project::getUpdateTime);
+        List<Project> list = projectService.list(wrapper);
+        for (Project pro : list) {
+            pro.setSchoolDesc(projectMapper.getSchoolDescByProId(pro.getProId()));
+            pro.setProChargeName(projectMapper.getChargeNameByProId(pro.getProId()));
+            pro.setStatusDesc(projectMapper.getProStatusDescByProId(pro.getProId()));
+        }
+
+        // 自定义表头
+        List<List<String>> headList = new java.util.ArrayList<>();
+        headList.add(java.util.Collections.singletonList("序号"));
+        headList.add(java.util.Collections.singletonList("项目名称"));
+        headList.add(java.util.Collections.singletonList("负责人"));
+        headList.add(java.util.Collections.singletonList("所属学校"));
+        headList.add(java.util.Collections.singletonList("学科"));
+        headList.add(java.util.Collections.singletonList("项目层次"));
+        headList.add(java.util.Collections.singletonList("预算(元)"));
+        headList.add(java.util.Collections.singletonList("项目状态"));
+        headList.add(java.util.Collections.singletonList("开始日期"));
+        headList.add(java.util.Collections.singletonList("结束日期"));
+
+        // 构建数据行
+        List<List<Object>> dataList = new java.util.ArrayList<>();
+        int index = 1;
+        for (Project pro : list) {
+            List<Object> row = new java.util.ArrayList<>();
+            row.add(index++);
+            row.add(pro.getProName() != null ? pro.getProName() : "");
+            row.add(pro.getProChargeName() != null ? pro.getProChargeName() : "");
+            row.add(pro.getSchoolDesc() != null ? pro.getSchoolDesc() : "");
+            row.add(pro.getProSubject() != null ? pro.getProSubject() : "");
+            row.add(pro.getProLevel() != null ? pro.getProLevel() : "");
+            row.add(pro.getBudget() != null ? pro.getBudget().toString() : "");
+            row.add(pro.getStatusDesc() != null ? pro.getStatusDesc() : "");
+            row.add(pro.getStartDate() != null ? pro.getStartDate() : "");
+            row.add(pro.getEndDate() != null ? pro.getEndDate() : "");
+            dataList.add(row);
+        }
+
+        ExcelUtil.writeExcelWithHead("项目表", response, headList, dataList);
     }
 
     @ApiOperation("上级科研管理部门项目审批列表")
@@ -326,16 +435,83 @@ public class ProjectController {
         return Result.success("立项成功");
     }
 
+    @ApiOperation("校级提交至上级部门")
+    @PutMapping("/submitSuperior/{id}")
+    public Result<?> submitSuperior(@PathVariable("id") Integer proId) {
+        Project project = projectService.getProById(proId);
+        if (project != null) {
+            project.setProStatusId(4); // 待上级立项审核
+            project.setSubmitTime(LocalDateTime.now());
+            projectService.updatePro(project);
+        }
+        return Result.success("已提交至上级部门审核");
+    }
+
     @ApiOperation("驳回项目（上级审批）")
     @PutMapping("/reject/{id}")
     public Result<?> rejectProject(@PathVariable("id") Integer proId,
                                    @RequestParam(value = "reason", required = false) String reason) {
         Project project = projectService.getProById(proId);
         if (project != null) {
-            project.setProStatusId(10);
+            project.setProStatusId(5); // 上级驳回
             projectService.updatePro(project);
         }
         return Result.success("驳回成功");
+    }
+
+    @ApiOperation("暂缓立项（上级审批）")
+    @PutMapping("/suspend/{id}")
+    public Result<?> suspendProject(@PathVariable("id") Integer proId,
+                                    @RequestParam(value = "reason", required = false) String reason) {
+        Project project = projectService.getProById(proId);
+        if (project != null) {
+            project.setProStatusId(6); // 暂缓立项
+            projectService.updatePro(project);
+        }
+        return Result.success("暂缓成功");
+    }
+
+    @ApiOperation("批量通过立项（上级审批）")
+    @PutMapping("/batchPass")
+    public Result<?> batchPassProject(@RequestBody List<Integer> proIds) {
+        for (Integer proId : proIds) {
+            Project project = projectService.getProById(proId);
+            if (project != null && project.getProStatusId() == 4) {
+                project.setProStatusId(7); // 已立项
+                projectService.updatePro(project);
+            }
+        }
+        return Result.success("批量通过成功");
+    }
+
+    @ApiOperation("批量驳回立项（上级审批）")
+    @PutMapping("/batchReject")
+    @SuppressWarnings("unchecked")
+    public Result<?> batchRejectProject(@RequestBody Map<String, Object> params) {
+        List<Integer> proIds = (List<Integer>) params.get("proIds");
+        for (Integer proId : proIds) {
+            Project project = projectService.getProById(proId);
+            if (project != null && project.getProStatusId() == 4) {
+                project.setProStatusId(5); // 上级驳回
+                projectService.updatePro(project);
+            }
+        }
+        return Result.success("批量驳回成功");
+    }
+
+    @ApiOperation("批量暂缓立项（上级审批）")
+    @PutMapping("/batchSuspend")
+    @SuppressWarnings("unchecked")
+    public Result<?> batchSuspendProject(@RequestBody Map<String, Object> params) {
+        List<Integer> proIds = (List<Integer>) params.get("proIds");
+        for (Integer proId : proIds) {
+            Project project = projectService.getProById(proId);
+            if (project != null && project.getProStatusId() == 4) {
+                project.setProStatusId(6); // 暂缓立项
+                projectService.updatePro(project);
+            }
+        }
+        return Result.success("批量暂缓成功");
     }
 
     @ApiOperation("获取延期申请列表")
@@ -383,5 +559,12 @@ public class ProjectController {
             projectService.updatePro(project);
         }
         return Result.success("审核成功");
+    }
+
+    @ApiOperation("上级部门数据统计（图表数据）")
+    @GetMapping("/superiorStatistics")
+    public Result<Map<String, Object>> getSuperiorStatistics() {
+        Map<String, Object> statistics = projectService.getSuperiorStatistics();
+        return Result.success(statistics);
     }
 }

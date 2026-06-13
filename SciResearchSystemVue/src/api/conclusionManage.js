@@ -20,6 +20,12 @@ export default {
       method: 'get'
     })
   },
+  getConclusionDetail(proId) {
+    return request({
+      url: `/conclusion/detail/${proId}`,
+      method: 'get'
+    })
+  },
   addOpinion(opinion) {
     return request({
       url: '/conclusion/add',
@@ -50,6 +56,13 @@ export default {
     return request({
       url: `/conclusion/finalize/${proId}`,
       method: 'put'
+    })
+  },
+  rejectConclusion(proId, reason) {
+    return request({
+      url: `/conclusion/reject/${proId}`,
+      method: 'put',
+      params: { reason }
     })
   }
 }

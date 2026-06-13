@@ -21,4 +21,14 @@ public class DefenseServiceImpl extends ServiceImpl<DefenseMapper, Defense> impl
     public String getPublisherNameById(Integer publisherId) {
         return this.baseMapper.getPublisherNameById(publisherId);
     }
+
+    @Override
+    public String getSchoolNameByProId(Integer proId) {
+        return this.baseMapper.selectSchoolNameByProId(proId);
+    }
+
+    @Override
+    public String getUserNameByProId(Integer proId) {
+        return this.baseMapper.selectUserNameByProId(proId);
+    }
 }

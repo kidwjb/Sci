@@ -45,7 +45,44 @@
       </el-col>
     </el-row>
 
+    <!-- 图表统计区域 -->
+    <el-row :gutter="20" class="chart-row">
+      <el-col :span="12">
+        <el-card class="chart-card" shadow="hover">
+          <div slot="header" class="chart-header">
+            <span><i class="el-icon-bar-chart" /> 各学校项目统计</span>
+          </div>
+          <div id="schoolBarChart" class="chart-box" />
+        </el-card>
+      </el-col>
+      <el-col :span="12">
+        <el-card class="chart-card" shadow="hover">
+          <div slot="header" class="chart-header">
+            <span><i class="el-icon-pie-chart" /> 项目层次分布</span>
+          </div>
+          <div id="levelPieChart" class="chart-box" />
+        </el-card>
+      </el-col>
+    </el-row>
 
+    <el-row :gutter="20" class="chart-row">
+      <el-col :span="12">
+        <el-card class="chart-card" shadow="hover">
+          <div slot="header" class="chart-header">
+            <span><i class="el-icon-data-line" /> 项目申报趋势（近6个月）</span>
+          </div>
+          <div id="trendLineChart" class="chart-box" />
+        </el-card>
+      </el-col>
+      <el-col :span="12">
+        <el-card class="chart-card" shadow="hover">
+          <div slot="header" class="chart-header">
+            <span><i class="el-icon-money" /> 项目类别经费对比</span>
+          </div>
+          <div id="budgetBarChart" class="chart-box" />
+        </el-card>
+      </el-col>
+    </el-row>
 
     <!-- 结果列表 -->
     <el-card class="table-card">
@@ -202,7 +239,10 @@
                 <div class="file-item">
                   <i class="el-icon-file-text" />
                   <span class="file-name">项目申报书</span>
-                  <el-button v-if="projectDetail.proProposalUrl" type="text" size="small" @click="openUrl(projectDetail.proProposalUrl)"><i class="el-icon-view" />查看</el-button>
+                  <span v-if="projectDetail.proProposalUrl" class="file-actions">
+                    <el-button type="text" size="small" @click="previewFile(projectDetail.proProposalUrl, '项目申报书')"><i class="el-icon-view" />查看</el-button>
+                    <el-button type="text" size="small" @click="downloadFile(projectDetail.proProposalUrl, '项目申报书')"><i class="el-icon-download" />下载</el-button>
+                  </span>
                   <span v-else class="no-file">暂无附件</span>
                 </div>
               </el-card>
@@ -211,7 +251,10 @@
                 <div class="file-item">
                   <i class="el-icon-document" />
                   <span class="file-name">中期检查报告</span>
-                  <el-button v-if="projectDetail.interInspectUrl" type="text" size="small" @click="openUrl(projectDetail.interInspectUrl)"><i class="el-icon-view" />查看</el-button>
+                  <span v-if="projectDetail.interInspectUrl" class="file-actions">
+                    <el-button type="text" size="small" @click="previewFile(projectDetail.interInspectUrl, '中期检查报告')"><i class="el-icon-view" />查看</el-button>
+                    <el-button type="text" size="small" @click="downloadFile(projectDetail.interInspectUrl, '中期检查报告')"><i class="el-icon-download" />下载</el-button>
+                  </span>
                   <span v-else class="no-file">暂无附件</span>
                 </div>
               </el-card>
@@ -220,7 +263,10 @@
                 <div class="file-item">
                   <i class="el-icon-document-checked" />
                   <span class="file-name">项目结项书</span>
-                  <el-button v-if="projectDetail.proEndfileUrl" type="text" size="small" @click="openUrl(projectDetail.proEndfileUrl)"><i class="el-icon-view" />查看</el-button>
+                  <span v-if="projectDetail.proEndfileUrl" class="file-actions">
+                    <el-button type="text" size="small" @click="previewFile(projectDetail.proEndfileUrl, '项目结项书')"><i class="el-icon-view" />查看</el-button>
+                    <el-button type="text" size="small" @click="downloadFile(projectDetail.proEndfileUrl, '项目结项书')"><i class="el-icon-download" />下载</el-button>
+                  </span>
                   <span v-else class="no-file">暂无附件</span>
                 </div>
               </el-card>
@@ -240,11 +286,26 @@
       <div v-else class="loading-state"><i class="el-icon-loading" />加载中...</div>
       <div slot="footer" class="dialog-footer"><el-button icon="el-icon-close" @click="dialogVisible = false">关 闭</el-button></div>
     </el-dialog>
+
+    <!-- 文件在线预览弹窗 -->
+    <el-dialog :title="previewTitle" :visible.sync="previewVisible" width="80%" top="3vh" class="file-preview-dialog" :close-on-click-modal="false" @closed="previewContent = ''">
+      <div v-loading="previewLoading" class="preview-container">
+        <div v-if="!previewLoading && previewContent" class="preview-content" v-html="previewContent" />
+        <div v-if="!previewLoading && !previewContent" class="preview-empty">
+          <i class="el-icon-loading" /> 预览失败，请重试
+        </div>
+      </div>
+      <div slot="footer" class="dialog-footer">
+        <el-button icon="el-icon-close" @click="previewVisible = false">关 闭</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { getAllProList, getExcelFile } from '@/api/proManage'
+import * as echarts from 'echarts'
+import mammoth from 'mammoth'
+import { getAllProList, getSuperiorStatistics, exportAllProExcel } from '@/api/proManage'
 import { getAllSchool } from '@/api/schoolManage'
 import proApi from '@/api/proManage'
 
@@ -271,17 +332,28 @@ export default {
       currentProjectId: null,
       dialogTitle: '项目详情',
       projectDetail: {},
+      previewVisible: false,
+      previewTitle: '在线预览',
+      previewContent: '',
+      previewLoading: false,
       statistics: {
-        total: 128,
-        pending: 15,
-        inProgress: 68,
-        completed: 45
+        total: 0,
+        pending: 0,
+        inProgress: 0,
+        completed: 0
+      },
+      chartData: {
+        schoolProjectCount: [],
+        proLevelDistribution: [],
+        proSubmitTrend: [],
+        proCategoryBudget: []
       }
     }
   },
   created() {
     this.getAllSchool()
     this.getProjectList()
+    this.getChartData()
   },
   methods: {
     getAllSchool() { getAllSchool().then(res => { this.schoolList = res.data }) },
@@ -298,6 +370,198 @@ export default {
       }).catch(() => {
         this.loading = false
       })
+    },
+    getChartData() {
+      getSuperiorStatistics().then(res => {
+        if (res.data) {
+          this.chartData = res.data
+          this.$nextTick(() => {
+            this.initSchoolBarChart()
+            this.initLevelPieChart()
+            this.initTrendLineChart()
+            this.initBudgetBarChart()
+          })
+        }
+      }).catch(() => {
+        // 后端无数据时使用空数据初始化
+        this.$nextTick(() => {
+          this.initSchoolBarChart()
+          this.initLevelPieChart()
+          this.initTrendLineChart()
+          this.initBudgetBarChart()
+        })
+      })
+    },
+    // 1. 各学校项目统计（柱状图）
+    initSchoolBarChart() {
+      const el = document.getElementById('schoolBarChart')
+      if (!el) return
+      const chart = echarts.init(el)
+      const data = this.chartData.schoolProjectCount || []
+      const names = data.map(d => d.name)
+      const values = data.map(d => d.value)
+      const option = {
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        grid: { left: '3%', right: '4%', bottom: '3%', top: '10%', containLabel: true },
+        xAxis: {
+          type: 'category',
+          data: names,
+          axisLabel: { color: '#606266', rotate: names.length > 6 ? 30 : 0 },
+          axisLine: { lineStyle: { color: '#dcdfe6' } }
+        },
+        yAxis: {
+          type: 'value',
+          name: '项目数',
+          axisLabel: { color: '#606266' },
+          axisLine: { lineStyle: { color: '#dcdfe6' } },
+          splitLine: { lineStyle: { color: '#f0f0f0' } }
+        },
+        series: [{
+          type: 'bar',
+          barWidth: '50%',
+          itemStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: '#66b1ff' },
+              { offset: 1, color: '#409eff' }
+            ]),
+            borderRadius: [4, 4, 0, 0]
+          },
+          data: values,
+          label: { show: true, position: 'top', color: '#303133' }
+        }]
+      }
+      chart.setOption(option)
+      window.addEventListener('resize', () => chart.resize())
+    },
+    // 2. 项目层次分布（饼图）
+    initLevelPieChart() {
+      const el = document.getElementById('levelPieChart')
+      if (!el) return
+      const chart = echarts.init(el)
+      const data = this.chartData.proLevelDistribution || []
+      const colors = ['#409eff', '#67c23a', '#e6a23c', '#f56c6c', '#909399']
+      const pieData = data.map((d, i) => ({
+        value: d.value,
+        name: d.name,
+        itemStyle: { color: colors[i % colors.length] }
+      }))
+      const option = {
+        tooltip: { trigger: 'item', formatter: '{b}: {c}项 ({d}%)' },
+        legend: { orient: 'vertical', right: '5%', top: 'center', textStyle: { color: '#606266' } },
+        series: [{
+          type: 'pie',
+          radius: ['40%', '70%'],
+          center: ['40%', '50%'],
+          avoidLabelOverlap: false,
+          itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 2 },
+          label: { show: false },
+          emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold' } },
+          data: pieData
+        }]
+      }
+      chart.setOption(option)
+      window.addEventListener('resize', () => chart.resize())
+    },
+    // 3. 近6个月项目申报趋势（折线图）
+    initTrendLineChart() {
+      const el = document.getElementById('trendLineChart')
+      if (!el) return
+      const chart = echarts.init(el)
+      const data = this.chartData.proSubmitTrend || []
+      const months = data.map(d => d.name)
+      const values = data.map(d => d.value)
+      const option = {
+        tooltip: { trigger: 'axis' },
+        grid: { left: '3%', right: '4%', bottom: '3%', top: '10%', containLabel: true },
+        xAxis: {
+          type: 'category',
+          data: months,
+          axisLabel: { color: '#606266' },
+          axisLine: { lineStyle: { color: '#dcdfe6' } }
+        },
+        yAxis: {
+          type: 'value',
+          name: '申报数',
+          axisLabel: { color: '#606266' },
+          axisLine: { lineStyle: { color: '#dcdfe6' } },
+          splitLine: { lineStyle: { color: '#f0f0f0' } }
+        },
+        series: [{
+          type: 'line',
+          smooth: true,
+          symbol: 'circle',
+          symbolSize: 8,
+          lineStyle: { color: '#67c23a', width: 3 },
+          itemStyle: { color: '#67c23a' },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: 'rgba(103, 194, 58, 0.3)' },
+              { offset: 1, color: 'rgba(103, 194, 58, 0.05)' }
+            ])
+          },
+          data: values,
+          label: { show: true, color: '#303133' }
+        }]
+      }
+      chart.setOption(option)
+      window.addEventListener('resize', () => chart.resize())
+    },
+    // 4. 项目类别经费对比（分组柱状图）
+    initBudgetBarChart() {
+      const el = document.getElementById('budgetBarChart')
+      if (!el) return
+      const chart = echarts.init(el)
+      const data = this.chartData.proCategoryBudget || []
+      const names = data.map(d => d.name)
+      const budgets = data.map(d => d.budget)
+      const actualFunds = data.map(d => d.actualFund)
+      const option = {
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: { type: 'shadow' },
+          formatter: function(params) {
+            let tip = params[0].axisValue + '<br/>'
+            params.forEach(p => {
+              tip += p.marker + ' ' + p.seriesName + ': ¥' + (p.value || 0).toLocaleString() + '<br/>'
+            })
+            return tip
+          }
+        },
+        legend: {
+          data: ['预算经费', '实际经费'],
+          top: '5%',
+          textStyle: { color: '#606266' }
+        },
+        grid: { left: '3%', right: '4%', bottom: '3%', top: '25%', containLabel: true },
+        xAxis: {
+          type: 'category',
+          data: names,
+          axisLabel: { color: '#606266', rotate: names.length > 5 ? 30 : 0 },
+          axisLine: { lineStyle: { color: '#dcdfe6' } }
+        },
+        yAxis: {
+          type: 'value',
+          name: '金额(元)',
+          axisLabel: { color: '#606266' },
+          axisLine: { lineStyle: { color: '#dcdfe6' } },
+          splitLine: { lineStyle: { color: '#f0f0f0' } }
+        },
+        series: [{
+          name: '预算经费',
+          type: 'bar',
+          barWidth: '35%',
+          itemStyle: { color: '#409eff', borderRadius: [4, 4, 0, 0] },
+          data: budgets
+        }, {
+          name: '实际经费',
+          type: 'bar',
+          barWidth: '35%',
+          itemStyle: { color: '#e6a23c', borderRadius: [4, 4, 0, 0] },
+          data: actualFunds
+        }]
+      }
+      chart.setOption(option)
+      window.addEventListener('resize', () => chart.resize())
     },
     handleSizeChange(size) { this.searchModel.pageSize = size; this.getProjectList() },
     handleCurrentChange(pageNo) { this.searchModel.pageNo = pageNo; this.getProjectList() },
@@ -329,14 +593,101 @@ export default {
     },
     formatDateTime(dt) {
       if (!dt) return '暂无'
+      if (Array.isArray(dt)) {
+        const [y, m, d] = dt
+        const pad = n => String(n).padStart(2, '0')
+        return `${y}-${pad(m)}-${pad(d)}`
+      }
       if (typeof dt === 'string') return dt.substring(0, 19).replace('T', ' ')
       return dt
     },
     openUrl(url) {
       if (url) window.open(url, '_blank')
     },
+    previewFile(url, fileName) {
+      if (!url) return
+      const ext = url.substring(url.lastIndexOf('.')).toLowerCase()
+      // 非docx文件直接用新窗口打开
+      if (ext !== '.docx' && ext !== '.doc') {
+        window.open(url, '_blank')
+        return
+      }
+      // docx/doc文件用mammoth在线渲染
+      this.previewTitle = '在线预览 - ' + (fileName || '文件')
+      this.previewContent = ''
+      this.previewVisible = true
+      this.previewLoading = true
+      fetch(url)
+        .then(res => res.arrayBuffer())
+        .then(buffer => {
+          return mammoth.convertToHtml({ arrayBuffer: buffer })
+        })
+        .then(result => {
+          this.previewContent = result.value
+          this.previewLoading = false
+          if (result.messages && result.messages.length > 0) {
+            console.warn('mammoth warnings:', result.messages)
+          }
+        })
+        .catch(err => {
+          console.error('预览失败:', err)
+          this.previewContent = ''
+          this.previewLoading = false
+          this.$message.error('文件预览失败，请尝试下载后查看')
+        })
+    },
+    downloadFile(url, fileName) {
+      if (!url) return
+      // 从URL中提取文件扩展名
+      const urlPath = url.split('?')[0]
+      const ext = urlPath.substring(urlPath.lastIndexOf('.'))
+      // 通过fetch下载文件（/files/** 已放行JWT，无需token）
+      fetch(url)
+        .then(res => res.blob())
+        .then(blob => {
+          const blobUrl = window.URL.createObjectURL(blob)
+          const link = document.createElement('a')
+          link.href = blobUrl
+          link.download = fileName + ext
+          document.body.appendChild(link)
+          link.click()
+          document.body.removeChild(link)
+          window.URL.revokeObjectURL(blobUrl)
+          this.$message.success('下载成功')
+        })
+        .catch(() => {
+          this.$message.error('下载失败，请重试')
+        })
+    },
     exportExcel() {
-      this.$message.info('数据导出功能开发中')
+      this.$confirm('确认导出当前所有项目列表数据？', '导出确认', {
+        confirmButtonText: '确定导出',
+        cancelButtonText: '取消',
+        type: 'info'
+      }).then(() => {
+        const loading = this.$loading({
+          lock: true,
+          text: '正在生成Excel文件...',
+          spinner: 'el-icon-loading',
+          background: 'rgba(0, 0, 0, 0.7)'
+        })
+        exportAllProExcel().then(res => {
+          loading.close()
+          const blob = new Blob([res.data], { type: 'application/vnd.ms-excel' })
+          const url = window.URL.createObjectURL(blob)
+          const link = document.createElement('a')
+          link.href = url
+          link.download = '项目表.xlsx'
+          document.body.appendChild(link)
+          link.click()
+          document.body.removeChild(link)
+          window.URL.revokeObjectURL(url)
+          this.$message.success('导出成功')
+        }).catch(() => {
+          loading.close()
+          this.$message.error('导出失败，请重试')
+        })
+      }).catch(() => {})
     }
   }
 }
@@ -414,6 +765,31 @@ export default {
 .stat-pending { background: #fdf2e9; color: #c4935a; }
 .stat-progress { background: #e8f5e9; color: #5a9a6a; }
 .stat-completed { background: #e3f2fd; color: #5a7a9a; }
+
+/* 图表卡片 */
+.chart-row {
+  margin-bottom: 20px;
+}
+
+.chart-card {
+  border-radius: 10px;
+}
+
+.chart-header {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.chart-header i {
+  margin-right: 8px;
+  color: #409eff;
+}
+
+.chart-box {
+  width: 100%;
+  height: 320px;
+}
 
 .table-card {
   border-radius: 10px;
@@ -581,9 +957,57 @@ export default {
   color: #606266;
 }
 
+.file-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .no-file {
   color: #c0c4cc;
   font-size: 13px;
+}
+
+/* 文件预览弹窗 */
+.file-preview-dialog >>> .el-dialog__body {
+  padding: 0;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.preview-container {
+  min-height: 400px;
+  padding: 0 20px;
+}
+
+.preview-content {
+  padding: 20px 10px;
+  font-size: 14px;
+  color: #303133;
+  line-height: 1.8;
+  word-break: break-all;
+}
+
+/* docx渲染后的HTML样式 */
+.preview-content >>> h1 { font-size: 22px; margin: 16px 0 10px; border-bottom: 2px solid #409eff; padding-bottom: 8px; }
+.preview-content >>> h2 { font-size: 19px; margin: 14px 0 8px; border-bottom: 1px solid #dcdfe6; padding-bottom: 6px; }
+.preview-content >>> h3 { font-size: 16px; margin: 12px 0 6px; }
+.preview-content >>> h4, .preview-content >>> h5, .preview-content >>> h6 { font-size: 14px; margin: 10px 0 4px; }
+.preview-content >>> p { margin: 8px 0; text-indent: 2em; }
+.preview-content >>> table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+.preview-content >>> table td, .preview-content >>> table th { border: 1px solid #dcdfe6; padding: 8px 12px; }
+.preview-content >>> table th { background: #f5f7fa; font-weight: 600; }
+.preview-content >>> ul, .preview-content >>> ol { margin: 8px 0; padding-left: 2em; }
+.preview-content >>> img { max-width: 100%; height: auto; }
+.preview-content >>> blockquote { border-left: 4px solid #409eff; padding: 8px 16px; margin: 10px 0; background: #ecf5ff; }
+
+.preview-empty {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 400px;
+  color: #909399;
+  font-size: 14px;
 }
 
 .reject-card >>> .el-card__header {

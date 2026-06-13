@@ -138,6 +138,46 @@ public class Conclusion implements Serializable {
         this.proId = proId;
     }
 
+    public Integer getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Integer userId) {
+        this.userId = userId;
+    }
+
+    public Integer getUserSchoolId() {
+        return userSchoolId;
+    }
+
+    public void setUserSchoolId(Integer userSchoolId) {
+        this.userSchoolId = userSchoolId;
+    }
+
+    public Integer getConclusionScore() {
+        return conclusionScore;
+    }
+
+    public void setConclusionScore(Integer conclusionScore) {
+        this.conclusionScore = conclusionScore;
+    }
+
+    public Integer getAuditorId() {
+        return auditorId;
+    }
+
+    public void setAuditorId(Integer auditorId) {
+        this.auditorId = auditorId;
+    }
+
+    public LocalDateTime getAuditTime() {
+        return auditTime;
+    }
+
+    public void setAuditTime(LocalDateTime auditTime) {
+        this.auditTime = auditTime;
+    }
+
     public String getProName() {
         return proName;
     }

@@ -8,6 +8,8 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * <p>
@@ -31,13 +33,7 @@ public class ProjectServiceImpl extends ServiceImpl<ProjectMapper, Project> impl
 
     @Override
     public void updatePro(Project pro) {
-        //修改负责人
-//        String proChargeName = pro.getProChargeName();
-//        QueryWrapper<User> queryWrapper = new QueryWrapper<>();
-//        queryWrapper.eq("username",proChargeName);
-//        List<User> user = userMapper.selectList(queryWrapper);
-//        pro.setProChargeId(user.get(0).getUserId());
-//        projectMapper.updateById(pro);
+        this.baseMapper.updateById(pro);
     }
 
     @Override
@@ -52,5 +48,15 @@ public class ProjectServiceImpl extends ServiceImpl<ProjectMapper, Project> impl
     @Override
     public void deleteProById(Integer proId) {
 
+    }
+
+    @Override
+    public Map<String, Object> getSuperiorStatistics() {
+        Map<String, Object> result = new HashMap<>();
+        result.put("schoolProjectCount", projectMapper.getSchoolProjectCount());
+        result.put("proLevelDistribution", projectMapper.getProLevelDistribution());
+        result.put("proSubmitTrend", projectMapper.getProSubmitTrend());
+        result.put("proCategoryBudget", projectMapper.getProCategoryBudget());
+        return result;
     }
 }

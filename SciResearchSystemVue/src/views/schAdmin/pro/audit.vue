@@ -93,7 +93,7 @@
                   </el-tooltip>
                 </template>
               </el-table-column>
-              <el-table-column prop="proChargeName" label="负责人" width="120" align="center" />
+              <el-table-column prop="proChargeName" label="负责人" min-width="140" align="center" show-overflow-tooltip />
               <el-table-column prop="schoolDesc" label="所属学院" width="140" align="center" show-overflow-tooltip />
               <el-table-column prop="proSubject" label="学科" width="120" align="center" />
               <el-table-column prop="statusDesc" label="项目状态" width="250" align="center">
@@ -171,7 +171,7 @@
               <el-table-column type="selection" width="50" align="center" />
               <el-table-column label="序号" width="70" align="center"><template slot-scope="scope">{{ (interimSearchModel.pageNo - 1) * interimSearchModel.pageSize + scope.$index + 1 }}</template></el-table-column>
               <el-table-column prop="proName" label="项目名称" min-width="180" align="center" show-overflow-tooltip />
-              <el-table-column prop="proChargeName" label="负责人" width="100" align="center" />
+              <el-table-column prop="proChargeName" label="负责人" min-width="140" align="center" show-overflow-tooltip />
               <el-table-column prop="schoolDesc" label="所属单位" width="140" align="center" show-overflow-tooltip />
               <el-table-column prop="proSubject" label="学科" width="120" align="center" />
               <el-table-column prop="statusDesc" label="状态" width="250" align="center"><template slot-scope="scope"><el-tag :type="getStatusType(scope.row.proStatusId)" size="small" effect="light">{{ scope.row.statusDesc }}</el-tag></template></el-table-column>
@@ -234,7 +234,7 @@
             <el-table :data="conclProList" stripe border v-loading="conclLoading">
               <el-table-column type="index" label="序号" width="60" align="center" />
               <el-table-column prop="proName" label="项目名称" min-width="180" show-overflow-tooltip align="center" />
-              <el-table-column prop="proChargeName" label="项目负责人" width="100" align="center" />
+              <el-table-column prop="proChargeName" label="项目负责人" min-width="140" align="center" show-overflow-tooltip />
               <el-table-column prop="schoolDesc" label="所属学院" width="120" align="center" />
               <el-table-column prop="budget" label="项目预算(元)" width="120" align="center"><template slot-scope="scope"><span class="budget-text">{{ scope.row.budget | formatMoney }}</span></template></el-table-column>
               <el-table-column prop="statusDesc" label="项目状态" width="250" align="center"><template slot-scope="scope"><el-tag :type="getConclStatusType(scope.row.proStatusId)" size="small">{{ scope.row.statusDesc }}</el-tag></template></el-table-column>
@@ -750,6 +750,7 @@ import statusApi from '@/api/statusManage'
 import userApi from '@/api/userManage'
 import conclusionApi from '@/api/conclusionManage'
 import extensionApi from '@/api/extensionManage'
+import defenseApi from '@/api/defenseManage'
 
 import store from '@/store'
 
@@ -1037,13 +1038,22 @@ export default {
       this.$refs.conclAuditFormRef.validate(valid => {
         if (valid) {
           const loading = this.$loading({ text: '正在提交审核...' })
+          const isPass = this.conclAuditForm.proStatusId === 17
           proApi.updatePro({ proId: this.conclAuditForm.proId, proStatusId: this.conclAuditForm.proStatusId }).then(() => {
             conclusionApi.addConclusion({
               proId: this.conclAuditForm.proId, userId: this.conclAuditForm.userId,
               userSchoolId: this.$store.state.user.userSchoolId, conclusionType: '学校意见',
               conclusionContent: this.conclAuditForm.conclusionContent, conclusionScore: this.conclAuditForm.conclusionScore,
               auditorId: this.$store.state.user.userId
-            }).then(() => { loading.close(); this.$message.success('审核成功'); this.conclAuditVisible = false; this.getConclList() }).catch(() => { loading.close() })
+            }).then(() => {
+              // 校级结题审核通过(status=17)时，自动在答辩管理中生成待发布记录
+              if (isPass) {
+                defenseApi.addDefense({
+                  proId: this.conclAuditForm.proId
+                }).catch(() => {}) // 防止 defense 创建失败影响主流程
+              }
+              loading.close(); this.$message.success('审核成功，项目已上报至上级部门'); this.conclAuditVisible = false; this.getConclList()
+            }).catch(() => { loading.close() })
           }).catch(() => { loading.close() })
         }
       })
@@ -1074,7 +1084,7 @@ export default {
         type: 'info'
       }).then(() => {
         const loading = this.$loading({ text: '正在上报...' })
-        proApi.updatePro({ proId: row.proId, proStatusId: 18, submitTimeString: this.getCurrentDateTime() }).then(() => {
+        proApi.updatePro({ proId: row.proId, proStatusId: 17, submitTimeString: this.getCurrentDateTime() }).then(() => {
           loading.close()
           this.$message.success('已成功上报至上级部门')
           this.getConclList()

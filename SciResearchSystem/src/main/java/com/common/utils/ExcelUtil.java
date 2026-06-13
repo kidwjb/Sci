@@ -23,4 +23,24 @@ public class ExcelUtil {
         excelWriter.write(list, sheet);
         excelWriter.finish();
     }
+
+    /**
+     * 使用自定义表头和数据导出Excel
+     * @param filename 文件名
+     * @param response HttpServletResponse
+     * @param headList 表头列表，每个元素是一个List<String>，如 [["序号"], ["项目名称"], ...]
+     * @param dataList 数据列表，每个元素是一个List<Object>，与表头一一对应
+     */
+    public static void writeExcelWithHead(String filename, HttpServletResponse response,
+                                          List<List<String>> headList, List<List<Object>> dataList) throws IOException {
+        response.setContentType("application/vnd.ms-excel");
+        response.setCharacterEncoding("utf-8");
+        String fileName = URLEncoder.encode(filename, "UTF-8");
+        response.setHeader("Content-Disposition", "attachment; filename = " + fileName + ".xlsx");
+        EasyExcel.write(response.getOutputStream())
+                .head(headList)
+                .registerWriteHandler(new LongestMatchColumnWidthStyleStrategy())
+                .sheet("sheet")
+                .doWrite(dataList);
+    }
 }

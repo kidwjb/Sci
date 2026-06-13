@@ -19,4 +19,62 @@
         INNER JOIN `status` b ON a.pro_status_id = b.status_id
         WHERE a.pro_id=#{proId}
     </select>
+
+    <!-- ===== 上级部门统计 SQL ===== -->
+
+    <!-- 各学校项目统计（柱状图） -->
+    <select id="getSchoolProjectCount" resultType="java.util.HashMap">
+        SELECT s.school_desc AS name, COUNT(p.pro_id) AS value
+        FROM `school` s
+        LEFT JOIN `project` p ON p.user_school_id = s.school_id AND p.pro_status_id != 1
+        WHERE s.school_id != 1
+        GROUP BY s.school_id, s.school_desc
+        ORDER BY value DESC
+    </select>
+
+    <!-- 项目层次分布（饼图） -->
+    <select id="getProLevelDistribution" resultType="java.util.HashMap">
+        SELECT
+            CASE
+                WHEN pro_level IS NULL OR pro_level = '' THEN '未分类'
+                ELSE pro_level
+            END AS name,
+            COUNT(pro_id) AS value
+        FROM `project`
+        WHERE pro_status_id != 1
+        GROUP BY pro_level
+        ORDER BY value DESC
+    </select>
+
+    <!-- 近6个月项目申报趋势（折线图） -->
+    <select id="getProSubmitTrend" resultType="java.util.HashMap">
+        SELECT
+            DATE_FORMAT(submit_time, '%Y-%m') AS name,
+            COUNT(pro_id) AS value
+        FROM `project`
+        WHERE pro_status_id != 1
+          AND submit_time IS NOT NULL
+          AND submit_time >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+        GROUP BY DATE_FORMAT(submit_time, '%Y-%m')
+        ORDER BY name ASC
+    </select>
+
+    <!-- 按项目类别统计预算与实际经费（分组柱状图） -->
+    <select id="getProCategoryBudget" resultType="java.util.HashMap">
+        SELECT
+            CASE
+                WHEN pro_category IS NULL OR pro_category = '' THEN '未分类'
+                ELSE pro_category
+            END AS name,
+            COALESCE(SUM(budget), 0) AS budget,
+            COALESCE(SUM(actual_fund), 0) AS actualFund
+        FROM `project`
+        WHERE pro_status_id != 1
+        GROUP BY pro_category
+        ORDER BY budget DESC
+    </select>
+
+    <select id="getUserNameById" resultType="string">
+        SELECT username FROM user WHERE user_id = #{userId}
+    </select>
 </mapper>

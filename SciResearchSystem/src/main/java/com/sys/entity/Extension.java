@@ -44,6 +44,15 @@ public class Extension implements Serializable {
     @TableField(exist = false)
     private String statusName;
 
+    @TableField(exist = false)
+    private String proProposalUrl;
+
+    @TableField(exist = false)
+    private String interInspectUrl;
+
+    @TableField(exist = false)
+    private String proEndfileUrl;
+
     @JsonFormat(pattern = "yyyy-MM-dd")
     @TableField("original_end_date")
     private Date originalEndDate;

@@ -1,6 +1,7 @@
 import request from '@/utils/request'
 import axios from 'axios'
 import { serverIp } from '@/serverConfig'
+import { getToken } from '@/utils/auth'
 
 export const getProList = (searchModel) => {
   return request({
@@ -171,6 +172,38 @@ export const passProject = (proId) => {
   })
 }
 
+export const suspendProject = (proId, reason) => {
+  return request({
+    url: `/pro/suspend/${proId}`,
+    method: 'put',
+    params: { reason }
+  })
+}
+
+export const batchPassProject = (proIds) => {
+  return request({
+    url: '/pro/batchPass',
+    method: 'put',
+    data: proIds
+  })
+}
+
+export const batchRejectProject = (proIds) => {
+  return request({
+    url: '/pro/batchReject',
+    method: 'put',
+    data: { proIds }
+  })
+}
+
+export const batchSuspendProject = (proIds) => {
+  return request({
+    url: '/pro/batchSuspend',
+    method: 'put',
+    data: { proIds }
+  })
+}
+
 export const getSuperiorAuditList = (searchModel) => {
   return request({
     url: '/pro/superiorAuditList',
@@ -197,6 +230,21 @@ export const getSuperiorConclusionList = (searchModel) => {
   })
 }
 
+export const getSuperiorStatistics = () => {
+  return request({
+    url: '/pro/superiorStatistics',
+    method: 'get'
+  })
+}
+
+export const exportAllProExcel = () => {
+  const url = `http://${serverIp}:9999/pro/exportAllListExcel`
+  return axios.get(url, {
+    responseType: 'blob',
+    headers: { 'X-Token': getToken() }
+  })
+}
+
 export default {
   getProList,
   getProAuditList,
@@ -213,7 +261,12 @@ export default {
   getExtensionList,
   superiorAudit,
   passProject,
+  suspendProject,
+  batchPassProject,
+  batchRejectProject,
+  batchSuspendProject,
   rejectProject,
   getSuperiorAuditList,
-  getSuperiorConclusionList
+  getSuperiorConclusionList,
+  getSuperiorStatistics
 }

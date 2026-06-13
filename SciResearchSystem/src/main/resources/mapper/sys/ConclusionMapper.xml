@@ -16,4 +16,10 @@
         SELECT pro_name FROM project WHERE pro_id = #{proId}
     </select>
 
+    <select id="getAllOpinionsByProId" resultType="com.sys.entity.Conclusion">
+        SELECT * FROM conclusion_opinion
+        WHERE pro_id = #{proId}
+        ORDER BY audit_time ASC
+    </select>
+
 </mapper>

@@ -7,7 +7,9 @@ export default {
       method: 'get',
       params: {
         proName: searchModel.proName,
+        schoolId: searchModel.schoolId,
         defenseDate: searchModel.defenseDate,
+        defenseStatus: searchModel.defenseStatus,
         pageNo: searchModel.pageNo,
         pageSize: searchModel.pageSize
       }
@@ -55,6 +57,19 @@ export default {
     return request({
       url: `/defense/${defenseId}`,
       method: 'get'
+    })
+  },
+  exportDefenseExcel(searchModel) {
+    return request({
+      url: '/defense/exportExcel',
+      method: 'get',
+      params: {
+        proName: searchModel.proName,
+        schoolId: searchModel.schoolId,
+        defenseDate: searchModel.defenseDate,
+        defenseStatus: searchModel.defenseStatus
+      },
+      responseType: 'blob'
     })
   }
 }

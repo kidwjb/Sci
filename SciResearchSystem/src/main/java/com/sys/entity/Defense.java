@@ -77,6 +77,18 @@ public class Defense implements Serializable {
     private String publisherName;
 
     /**
+     * 所属学院名称（非数据库字段）
+     */
+    @TableField(exist = false)
+    private String schoolName;
+
+    /**
+     * 项目负责人（非数据库字段）
+     */
+    @TableField(exist = false)
+    private String proLeader;
+
+    /**
      * 答辩结果
      */
     @TableField("defense_result")

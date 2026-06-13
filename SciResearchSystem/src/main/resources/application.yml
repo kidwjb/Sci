@@ -6,8 +6,8 @@ server:
 spring:
   datasource:
     username: root
-    password: liao2004
-    url: jdbc:mysql://localhost:3306/sys_db?autoReconnect=true&useUnicode=true&characterEncoding=utf8&serverTimezone=GMT%2B8
+    password: Zhouhuan0391
+    url: jdbc:mysql://localhost:3306/sys_db?autoReconnect=true&useUnicode=true&characterEncoding=utf8&serverTimezone=GMT%2B8&allowMultiQueries=true&useSSL=false&allowPublicKeyRetrieval=true
   redis:
     port:6379
     host:localhost
